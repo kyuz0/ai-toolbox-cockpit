@@ -565,7 +565,7 @@
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
       "channel": "experimental",
       "maturity": "experimental",
-      "description": "Experimental Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8 and DeepSeek V4 Flash on Strix Halo",
+      "description": "Experimental Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8, DeepSeek V4 Flash and NPU speech on Strix Halo",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
@@ -574,9 +574,9 @@
         "models": "experimental"
       },
       "backend_config": {
-        "source_revision": "94b363816b7d3559fa41a8ca496d5232e91474c6",
-        "source_pr": "https://github.com/gufo-org/gufo/pull/1340",
-        "published_digest": "sha256:3edf7d010ca9567b84ce8742f4b8f88f2cf1483d2e6cfbbf7e7d7b5525f98fbd"
+        "source_revision": "00fd89c51e8882d4f2a086b1f32ff7bc021bd75a",
+        "source_pr": "https://github.com/kyuz0/amd-strix-halo-toolboxes/pull/147",
+        "published_digest": "sha256:22c520cef057123731199c33151a82e742c59f768346a8e4c4a06f6a3434d15d"
       }
     },
     {

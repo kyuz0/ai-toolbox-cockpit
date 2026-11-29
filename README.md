@@ -340,3 +340,18 @@ python -m pip wheel --no-deps --no-build-isolation . --wheel-dir dist
 ```
 
 Command tests cover toolbox operations and representative llama.cpp, DS4, Gufo, vLLM, and ComfyUI launch construction. The Textual smoke test mocks container inspection and the update network call.
+
+
+### Gufo NPU speech
+
+In **Models → Gufo**, download **Qwen3-TTS 1.7B VoiceDesign — NPU speech**. In **Server Mode → Gufo**, select that profile and start the server. The profile uses the normal Gufo toolbox, exposes the NPU device, and defaults to port 18081. The host must provide a working amdxdna driver and /dev/accel/accel0 with read/write access for your account. VoiceDesign’s fused NPU talker covers 4,096 positions; larger contexts use Gufo’s CPU/NPU path.
+
+Send speech requests to the selected port:
+
+```sh
+curl http://127.0.0.1:18081/v1/audio/speech -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-tts-12hz-1.7b-voice-design","input":"Hello from Gufo.","instructions":"A calm, clear English voice.","response_format":"wav"}' \
+  --output speech.wav
+```
+
+VoiceDesign runs as a separate Gufo service from a text model. A client sends the generated text to the speech endpoint. Upstream warns that simultaneous heavy GPU and NPU work can hang some Strix Halo hosts; run their requests sequentially. See [Gufo host setup](https://github.com/gufo-org/gufo/blob/main/docs/install.md).

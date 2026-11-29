@@ -13,7 +13,7 @@ CONTAINER_NAME = "gufo-cockpit-server"
 _OWNED_OPTIONS = {
     "--host", "--port", "--sessions", "--model", "--context", "--max-tokens",
     "--served-model-name", "--speculative", "--mtp-model", "--dflash-model",
-    "--dspark-model", "--mmproj",
+    "--dspark-model", "--mmproj", "--npu",
     "--draft-tokens", "--think", "--reasoning-effort", "--max-pending-per-client",
 }
 
@@ -25,6 +25,32 @@ def _extra_arguments(value: str) -> list[str]:
         if option in _OWNED_OPTIONS:
             raise ValueError(f"Use the dedicated Gufo control for {option}.")
     return arguments
+
+
+def _speech_engine_args(arguments: list[str]) -> list[str]:
+    result = []
+    index = 0
+    while index < len(arguments):
+        argument = arguments[index]
+        if argument == "--device" and index + 1 < len(arguments):
+            device = arguments[index + 1].split(":", 1)[0]
+            if device == "/dev/kfd" or device.startswith("/dev/dri"):
+                index += 2
+                continue
+        if argument.startswith("--device="):
+            device = argument.split("=", 1)[1].split(":", 1)[0]
+            if device == "/dev/kfd" or device.startswith("/dev/dri"):
+                index += 1
+                continue
+        if argument == "--ulimit" and index + 1 < len(arguments) and arguments[index + 1].startswith("memlock="):
+            index += 2
+            continue
+        if argument.startswith("--ulimit=memlock="):
+            index += 1
+            continue
+        result.append(argument)
+        index += 1
+    return result
 
 
 def build_server_cmd(
@@ -75,6 +101,24 @@ def build_server_cmd(
             "Download or repair the Gufo target first. Missing/incomplete: "
             + ", ".join(missing_targets)
         )
+    if model.get("modality") == "tts":
+        if speculation_mode != "baseline" or vision_enabled:
+            raise ValueError("Speech synthesis does not use speculative decoding or image input.")
+        directory = Path(resolved["model"]).parent
+        if any(Path(path) != directory / relative for relative, path in resolved["targets"].items()):
+            raise ValueError("Download or repair the complete speech model in one directory.")
+        command = [engine, "run", "--rm", "-it", "--name", "gufo-cockpit-tts-server"]
+        command.extend(upgrade_groups_for_podman(engine, _speech_engine_args(engine_args)))
+        command.extend(["--device", "/dev/accel/accel0", "--ulimit", "memlock=8589934592:8589934592"])
+        if engine == "podman":
+            command.extend(["--security-opt", "label=disable", "--userns=keep-id"])
+        mapping = f"{port}:{port}" if host == "0.0.0.0" else f"{host}:{port}:{port}"
+        command.extend(["-p", mapping, "-v", f"{directory}:/models/speech:ro", image,
+                        "gufo", "serve", "--host", "0.0.0.0", "--port", str(port),
+                        "tts", "--model", "/models/speech", "--npu", "--context", str(context),
+                        "--served-model-name", model["served_model_name"]])
+        command.extend(_extra_arguments(extra_args))
+        return command
     target_paths = [Path(path) for path in resolved["targets"].values()]
     target_parents = {path.parent for path in target_paths}
     if len(target_parents) != 1:

@@ -285,6 +285,11 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         if not isinstance(size, (int, float)) or size <= 0:
             raise CatalogError(f"{context}.size_gb must be positive")
     elif backend_id == "gufo":
+        modality = entry.get("modality", "llm")
+        if modality not in {"llm", "tts"}:
+            raise CatalogError(f"{context}.modality must be llm or tts")
+        if modality == "tts" and (entry.get("speculation") or entry.get("vision")):
+            raise CatalogError(f"{context}: speech profiles cannot use LLM sidecars")
         for key in (
             "repo", "revision", "family", "quant", "directory",
             "model_path", "served_model_name",
