@@ -4733,6 +4733,216 @@
           "drafter": "dspark/dspark.json"
         }
       ]
+    },
+    "loom": {
+      "kind": "loom_package",
+      "storage": {
+        "config_key": "models_dir",
+        "default": "~/models"
+      },
+      "models": [
+        {
+          "id": "loom-inkling-2-mini-q4xl",
+          "name": "Inkling 2 Mini \u2014 Q4 XL + DSpark",
+          "directory": "Inkling-2-Mini-Loom-53127fe1",
+          "package": "package/model.json",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "tested_input_tokens": 1048064,
+          "recommended": true,
+          "files": [
+            {
+              "path": "package/draft_weights.loom",
+              "size_bytes": 5414,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "draft_weights.loom"
+              }
+            },
+            {
+              "path": "package/head_weights.loom",
+              "size_bytes": 3846,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "head_weights.loom"
+              }
+            },
+            {
+              "path": "package/info.json",
+              "size_bytes": 27215,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "info.json"
+              }
+            },
+            {
+              "path": "package/llm_config.json",
+              "size_bytes": 5735,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "llm_config.json"
+              }
+            },
+            {
+              "path": "package/model.json",
+              "size_bytes": 2085,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "model.json"
+              }
+            },
+            {
+              "path": "package/model_depth1.json",
+              "size_bytes": 1740,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "model_depth1.json"
+              }
+            },
+            {
+              "path": "package/model_depth2.json",
+              "size_bytes": 1740,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "model_depth2.json"
+              }
+            },
+            {
+              "path": "package/model_depth3.json",
+              "size_bytes": 1740,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "model_depth3.json"
+              }
+            },
+            {
+              "path": "package/program/control.loom",
+              "size_bytes": 269767,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/control.loom"
+              }
+            },
+            {
+              "path": "package/program/llm.loom",
+              "size_bytes": 9173055,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/llm.loom"
+              }
+            },
+            {
+              "path": "package/program/prepare.loom",
+              "size_bytes": 19700,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/prepare.loom"
+              }
+            },
+            {
+              "path": "package/program/service.loom",
+              "size_bytes": 26042,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/service.loom"
+              }
+            },
+            {
+              "path": "package/program/storage.loom",
+              "size_bytes": 12748,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/storage.loom"
+              }
+            },
+            {
+              "path": "package/program/vision_control.loom",
+              "size_bytes": 8539,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/vision_control.loom"
+              }
+            },
+            {
+              "path": "package/program/vision_encoder.loom",
+              "size_bytes": 295912,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/vision_encoder.loom"
+              }
+            },
+            {
+              "path": "package/program/vision_prepare.loom",
+              "size_bytes": 1804,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/vision_prepare.loom"
+              }
+            },
+            {
+              "path": "package/program/vision_stages.loom",
+              "size_bytes": 916,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "program/vision_stages.loom"
+              }
+            },
+            {
+              "path": "package/tokenizer.json",
+              "size_bytes": 12242935,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "tokenizer.json"
+              }
+            },
+            {
+              "path": "package/weights.loom",
+              "size_bytes": 103772,
+              "source": {
+                "repo": "loom-fun/unsloth-Inkling-2-Mini-loom",
+                "revision": "53127fe1faac17eba76e1de3d608d41fbbadde99",
+                "path": "weights.loom"
+              }
+            },
+            {
+              "path": "package/parameter/Inkling-2-Mini-UD-Q4_K_XL.gguf",
+              "size_bytes": 17629760736,
+              "source": {
+                "repo": "unsloth/Inkling-2-Mini-GGUF",
+                "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+                "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf"
+              }
+            },
+            {
+              "path": "package/parameter/dspark-Inkling-2-Mini-Q8_0.gguf",
+              "size_bytes": 503889952,
+              "source": {
+                "repo": "unsloth/Inkling-2-Mini-GGUF",
+                "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+                "path": "dspark-Inkling-2-Mini-Q8_0.gguf"
+              }
+            }
+          ]
+        }
+      ]
     }
   }
 }

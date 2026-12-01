@@ -11,8 +11,9 @@ Choose the hardware platform once, then use one cockpit to:
 - install, update, enter, and delete compatible Toolbx/Distrobox containers;
 - manage llama.cpp, DS4, and Gufo GGUF files, R9V model packages, Halogen HGN bundles, Strata native packs, and Radiance containers;
 - inspect vLLM Hugging Face repositories and cache state;
+- download Loom's Inkling 2 Mini Q4 XL package and launch its native chat server with Disabled or DSpark speculative decoding;
 - open ComfyUI's workflow-aware model manager;
-- configure and launch llama.cpp, DS4, Gufo, R9V, vLLM, ComfyUI, Halogen Flash, Strata, or Radiance servers.
+- configure and launch llama.cpp, DS4, Gufo, Loom, R9V, vLLM, ComfyUI, Halogen Flash, Strata, or Radiance servers.
 
 The cockpit does not pretend these backends are interchangeable. Each backend owns its model semantics, server form, validation, and command builder. Shared container behavior lives in one runtime layer.
 
@@ -77,6 +78,12 @@ In **Server Mode**, select that model with llama.cpp ROCm 10.0 or Gufo. llama.cp
 
 ## Runtime requirements
 
+### Standalone Loom on Strix Halo
+
+Select **Loom** in Toolboxes, Models or Server Mode. The `rocm-10.0-loom` image uses the official Loom release and provides text inference for Inkling 2 Mini Q4 XL. Models downloads the revision-pinned Loom program package plus the matching Q4 target and Q8 DSpark drafter; complete local GGUFs are reused. The package is separate from the weights and requires both companions.
+
+Server Mode defaults to one active request, native adaptive DSpark and elastic memory backing. **Speculative decoding → Method** offers **DSpark** and **Disabled**; **Draft tokens** can retain Auto or use an explicit count. Context defaults to 1,048,576 and remains editable without an upper clamp. Chat clients can set temperature and `reasoning_effort`; the model's native default is high reasoning, with a 64-candidate sampling cap. The chat API is `/v1/chat/completions` and the dashboard is `/dashboard/` on the selected port. This is the standalone Loom server; `hrx-staging` remains a separate llama.cpp toolbox.
+
 AI Toolbox Cockpit supports either of these interactive-container combinations:
 
 - Podman with Toolbx;
@@ -121,6 +128,7 @@ Every server endpoint has its own source file and pure command builder under `ai
 | ComfyUI | Model/input/output/user paths, host/port, BF16 VAE, GPU-only mode, mmap/smart-memory behavior, and cache mode |
 | Gufo (experimental; Strix Halo only) | Revision-pinned Inkling 2 Mini Q4XL with DSpark, Qwen3.8 Flash Next Q4, Qwen3.8 Flash Next Uncensored Q4 Mix (text), Qwen3.8 27B Q4, and DeepSeek V4 Flash 0731 GGUF bundles. The standard Flash Next and 27B bundles offer optional BF16 vision projectors. MTP, DFlash2 or DSpark is selected by default when the matching sidecar is ready. Controls include context, concurrent requests, output limit, thinking effort (High by default), per-client queue limit, and localhost binding. |
 | Maya (experimental; Strix Halo only) | Pinned GLM-5.3-Flash Maya-S24 and DeepSeek-V4.1-Flash-1017 Maya-S downloads, native preparation, Disabled, MTP or DSpark speculative decoding, context and localhost binding. See the [Maya guide](docs/MAYA.md). |
+| Loom (experimental; Strix Halo only) | Pinned Inkling 2 Mini Q4 XL program package and weights, native chat API and dashboard, Disabled or adaptive DSpark, editable draft depth, context, memory backing and localhost binding. |
 | Halogen Flash (Strix Halo only) | Qwen3.8-Flash-Next W4B quality/speed bundle, model directory, image/engine, host/port, native request context, KV pool positions, concurrency, and prompt cache |
 
 The vLLM catalog imports the toolbox's model launch recipe rather than replacing it with generic defaults. Model-specific environment variables, parser flags, valid tensor-parallel sizes, eager mode, context, and locked attention implementations are applied by the command builder. DeepSeek V4, for example, keeps its model-specific sparse MLA path and does not receive a generic `--attention-backend` flag.
@@ -145,17 +153,18 @@ Server actions are enabled. Starting a server shows its generated command, suspe
 
 ## Model behavior
 
-`models.json` has seven backend-specific sections:
+`models.json` has backend-specific sections:
 
 - `llama_cpp.models`: curated GGUF repositories, inference profiles, MTP metadata, vision projector patterns, and compatibility;
 - `ds4.models`: exact filenames, sizes, repositories, family metadata, and server defaults;
 - `r9v.models`: revision-pinned IQ4_XS/FP8-MTP/Q8-vision package with SHA256 hashes and derived PLE metadata;
 - `halogen.models`: revision-pinned HGN bundles with checkpoint, precision overlay or n-gram table, tokenizer files, optional vision, and expected file sizes;
 - `gufo.models`: revision-pinned GGUF target bundles with exact file sizes, MTP/DFlash2/DSpark sidecars, and optional BF16 Qwen vision projectors;
+- `loom.models`: revision-pinned program packages, Q4 target and DSpark drafter files, expected sizes and model-specific context defaults;
 - `vllm.models`: Hugging Face repository IDs plus the launcher defaults imported from the vLLM toolbox;
 - `comfyui.bundles`: workflow/model families, variant choices, and the toolbox downloader script used by `model_manager`.
 
-The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
+The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, one Loom package, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
 
 llama.cpp, DS4, and Gufo downloads are explicit, confirmed Hugging Face CLI operations. A llama.cpp model can also declare auxiliary downloads, such as a fork-specific MTP sidecar repository, without presenting the sidecar as a standalone main model. The curated R9700 vLLM artifacts have explicit download/repair actions in Models; other vLLM repositories can download from Hub when `vllm serve` resolves them. ComfyUI downloads are delegated to the image's workflow-aware manager because one workflow may require several checkpoints, encoders, VAEs, and LoRAs.
 
@@ -260,7 +269,7 @@ The `toolbox_compatible: false` field in `toolboxes.json` selects the shared ser
 
 | Platform | Current catalog |
 | --- | --- |
-| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, experimental Gufo ROCm 10.0, and Halogen Flash |
+| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, experimental Gufo ROCm 10.0, standalone Loom, and Halogen Flash |
 | AMD Radeon AI PRO R9700 / gfx1201 | llama.cpp ROCm/Vulkan, Radiance ROCm 10.1, vLLM variants, R9V and experimental DS4 gfx1201 |
 | Intel Arc B70 | llama.cpp SYCL and Vulkan |
 | NVIDIA GB10 | [GB10 Toolboxes](https://github.com/kyuz0/gb10-toolboxes): llama.cpp CUDA 13, DS4 CUDA 13, and experimental vLLM CUDA 13 nightly |

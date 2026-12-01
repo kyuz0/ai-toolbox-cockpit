@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
-BACKEND_IDS = frozenset({"maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire"})
+BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire"})
 FEATURE_STATES = frozenset({"supported", "experimental", "unavailable"})
 FEATURE_IDS = frozenset({"interactive", "models", "server"})
 CHANNELS = frozenset({"stable", "development", "experimental"})
@@ -12,6 +12,7 @@ MATURITY_STATES = frozenset({"stable", "experimental"})
 LLAMA_KV_CACHE_TYPES = frozenset({"default", "f16", "q8_0", "q5_1", "q5_0", "q4_1", "q4_0"})
 LLAMA_LOAD_MODES = frozenset({"none", "mmap", "dio"})
 MODEL_KINDS = {
+    "loom": "loom_package",
     "maya": "maya_native_pack",
     "hipfire": "hipfire_mq2r",
     "affinity": "affinity_native",
@@ -47,7 +48,13 @@ def _required_string_list(data: dict, key: str, context: str) -> list[str]:
 
 def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) -> None:
     _required_string(entry, "name", context)
-    if backend_id == "maya":
+    if backend_id == "loom":
+        from ai_toolbox_cockpit.backends.loom.model_manager import LoomModel
+        try:
+            LoomModel.from_entry(entry)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CatalogError(f"{context}: {error}") from error
+    elif backend_id == "maya":
         from ai_toolbox_cockpit.backends.maya.model_manager import MayaModel
         try:
             MayaModel.from_entry(entry)

@@ -1,5 +1,7 @@
 from collections.abc import Collection
 
+from .loom.models import LoomModelPanel
+from .loom.server import LoomServerPanel
 from .maya.models import MayaModelPanel
 from .maya.server import MayaServerPanel
 from .base import BackendDefinition
@@ -40,6 +42,7 @@ BACKENDS: dict[str, BackendDefinition] = {
     "hipfire": BackendDefinition("hipfire", "hipfire", HipfireServerPanel, HipfireModelPanel),
     "affinity": BackendDefinition("affinity", "Affinity", AffinityServerPanel, AffinityModelPanel),
     "maya": BackendDefinition("maya", "Maya", MayaServerPanel, MayaModelPanel),
+    "loom": BackendDefinition("loom", "Loom", LoomServerPanel, LoomModelPanel),
 }
 
 

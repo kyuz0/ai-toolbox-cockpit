@@ -38,7 +38,7 @@ def main() -> None:
     existing = load(args.existing)
     retained = [
         item for item in existing["toolboxes"]
-        if item["backend"] in {"vllm", "comfyui", "r9v", "radiance"}
+        if item["backend"] in {"vllm", "comfyui", "r9v", "radiance", "loom"}
     ]
     toolboxes = []
     assignments: dict[str, list[str]] = {"strix-halo": [], "r9700": [], "gb10": [], "intel-b70": []}

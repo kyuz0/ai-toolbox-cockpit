@@ -159,7 +159,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 def option_values(select: SearchableSelect) -> set[str]:
                     return {value for _, value in select._options}
 
-                strix_backends = {"llama_cpp", "ds4", "vllm", "comfyui", "gufo", "halogen", "maya"}
+                strix_backends = {"llama_cpp", "ds4", "vllm", "comfyui", "gufo", "halogen", "maya", "loom"}
                 self.assertEqual(
                     option_values(toolbox_backend), {"all", *strix_backends}
                 )

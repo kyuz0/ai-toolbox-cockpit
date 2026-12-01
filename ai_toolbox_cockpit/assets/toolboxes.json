@@ -2256,6 +2256,24 @@
         "models": "experimental",
         "server": "experimental"
       }
+    },
+    {
+      "id": "strix-halo-loom-rocm-10-0",
+      "backend": "loom",
+      "name": "loom-rocm-10.0",
+      "container_name": "loom-rocm-10.0",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Standalone Loom with Inkling 2 Mini Q4 XL and DSpark on Strix Halo",
+      "runtime_profile": "amd-rocm",
+      "supports_load_mode": false,
+      "features": {
+        "interactive": "experimental",
+        "server": "experimental",
+        "models": "supported"
+      }
     }
   ],
   "platforms": [
@@ -2281,7 +2299,8 @@
         "strix-comfyui-latest",
         "strix-comfyui-dev",
         "strix-halo-halogen-flash",
-        "strix-halo-maya-rocm-10-0"
+        "strix-halo-maya-rocm-10-0",
+        "strix-halo-loom-rocm-10-0"
       ],
       "defaults": {
         "llama_cpp": "strix-halo-llama-rocm-10-0",
@@ -2290,7 +2309,8 @@
         "vllm": "strix-vllm-latest",
         "comfyui": "strix-comfyui-latest",
         "halogen": "strix-halo-halogen-flash",
-        "maya": "strix-halo-maya-rocm-10-0"
+        "maya": "strix-halo-maya-rocm-10-0",
+        "loom": "strix-halo-loom-rocm-10-0"
       }
     },
     {
