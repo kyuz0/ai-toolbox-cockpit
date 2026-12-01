@@ -84,6 +84,8 @@ Select **Loom** in Toolboxes, Models or Server Mode. The `rocm-10.0-loom` image 
 
 Server Mode defaults to one active request, native adaptive DSpark and elastic memory backing. **Speculative decoding → Method** offers **DSpark** and **Disabled**; **Draft tokens** can retain Auto or use an explicit count. Context defaults to 1,048,576 and remains editable without an upper clamp. Chat clients can set temperature and `reasoning_effort`; the model's native default is high reasoning, with a 64-candidate sampling cap. The chat API is `/v1/chat/completions` and the dashboard is `/dashboard/` on the selected port. This is the standalone Loom server; `hrx-staging` remains a separate llama.cpp toolbox.
 
+On the tested Ryzen AI Max+ 395 with 128 GB RAM, both decoding modes served 1,048,026 input tokens plus 166 output tokens within the configured 1,048,576-token window.
+
 AI Toolbox Cockpit supports either of these interactive-container combinations:
 
 - Podman with Toolbx;

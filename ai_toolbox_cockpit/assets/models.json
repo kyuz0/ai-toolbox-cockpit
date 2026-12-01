@@ -4748,7 +4748,7 @@
           "package": "package/model.json",
           "context_size": 1048576,
           "published_context_size": 1048576,
-          "tested_input_tokens": 1048064,
+          "tested_input_tokens": 1048026,
           "recommended": true,
           "files": [
             {
