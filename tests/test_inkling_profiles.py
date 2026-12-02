@@ -23,7 +23,10 @@ REPO = 'unsloth/Inkling-2-Mini-GGUF'
 REV = '8078d149286eec7193795413b9e0643da6d11fa1'
 TARGET = 'Inkling-2-Mini-UD-Q4_K_XL.gguf'
 Q8 = 'Inkling-2-Mini-UD-Q8_K_XL.gguf'
-DRAFT = 'dspark-Inkling-2-Mini-Q8_0.gguf'
+DSPARK_DRAFT = 'dspark-Inkling-2-Mini-Q8_0.gguf'
+DRAFT = 'Inkling-2-Mini-DFlash2-Q4_K_M.gguf'
+DRAFT_REPO = 'gufo-org/Inkling-2-Mini-DFlash2-GGUF'
+DRAFT_REV = '96e03104870e60b3ac1220ed24150bba9c4eb5a6'
 GUFO_ID = 'gufo-inkling-2-mini-ud-q4-k-xl'
 
 
@@ -33,7 +36,7 @@ def test_only_current_mainline_quants_are_offered_and_downloads_are_pinned(tmp_p
     source = next(s for s in get_download_sources(models) if s['repo'] == REPO)
     assert source['revision'] == REV
     assert source['allowed_patterns'] == [TARGET, Q8]
-    assert DRAFT not in source['allowed_patterns']
+    assert DSPARK_DRAFT not in source['allowed_patterns']
     for name in (TARGET, Q8):
         command = get_download_cmd(REPO, name, REV)
         assert command[command.index('--revision') + 1] == REV
@@ -52,16 +55,21 @@ def test_only_current_mainline_quants_are_offered_and_downloads_are_pinned(tmp_p
 def test_gufo_downloads_exact_target_and_matching_drafter(tmp_path):
     entry = get_model(GUFO_ID)
     commands = get_download_commands(entry, tmp_path)
-    assert len(commands) == 1
+    assert len(commands) == 2
     assert commands[0][commands[0].index('--revision') + 1] == REV
-    assert TARGET in commands[0] and DRAFT in commands[0]
+    assert TARGET in commands[0]
+    assert DRAFT in commands[1] and DRAFT_REPO in commands[1]
+    assert commands[1][commands[1].index('--revision') + 1] == DRAFT_REV
+    assert not any(DSPARK_DRAFT in command for command in commands)
     assert Q8 not in commands[0]
     assert entry['files'][0]['size_bytes'] == 17629760736
-    assert entry['speculation']['size_bytes'] == 503889952
+    assert entry['speculation']['size_bytes'] == 300207584
+    assert entry['speculation']['draft_tokens'] == 7
+    assert get_model(GUFO_ID + '-dspark')['speculation']['path'] == DSPARK_DRAFT
     assert entry['context_size'] == 1048576
 
 
-@pytest.mark.parametrize('mode', ['baseline', 'dspark'])
+@pytest.mark.parametrize('mode', ['baseline', 'dflash2'])
 @pytest.mark.parametrize('context', [None, 16777216])
 def test_gufo_launch_honors_method_unlimited_output_and_explicit_context(tmp_path, mode, context):
     entry = get_model(GUFO_ID)
@@ -79,10 +87,10 @@ def test_gufo_launch_honors_method_unlimited_output_and_explicit_context(tmp_pat
     assert cmd[cmd.index('--reasoning-effort') + 1] == 'high'
     if mode == 'baseline':
         assert cmd[cmd.index('--speculative') + 1] == 'off'
-        assert '--dspark-model' not in cmd
+        assert '--dflash-model' not in cmd
     else:
-        assert cmd[cmd.index('--dspark-model') + 1].endswith('/' + DRAFT)
-        assert '--draft-tokens' not in cmd  # Native policy is adaptive.
+        assert cmd[cmd.index('--dflash-model') + 1].endswith('/' + DRAFT)
+        assert cmd[cmd.index('--draft-tokens') + 1] == '7'
 
 
 @pytest.mark.parametrize('saved_context', [None, '16777216'])
@@ -104,15 +112,16 @@ def test_gufo_ui_defaults_and_saved_overrides_survive_refresh(tmp_path, monkeypa
                 await pilot.pause()
                 assert app.query_one('#gufo-context', Input).value == (saved_context or '1048576')
                 assert app.query_one('#gufo-max-tokens', Input).value == ('12345' if saved_context else '-1')
-                assert app.query_one('#gufo-speculation', SearchableSelect).value == ('baseline' if saved_context else 'dspark')
-                assert not app.query_one('#gufo-draft-row').display
+                assert app.query_one('#gufo-speculation', SearchableSelect).value == ('baseline' if saved_context else 'dflash2')
+                assert app.query_one('#gufo-draft-row').display
+                assert app.query_one('#gufo-draft-tokens', Input).value == '7'
                 if not saved_context and os.environ.get('COCKPIT_SCREENSHOTS_DIR'):
                     output = Path(os.environ['COCKPIT_SCREENSHOTS_DIR'])
                     output.mkdir(parents=True, exist_ok=True)
                     (output / 'gufo-inkling.svg').write_text(app.export_screenshot())
                 app.query_one('#gufo-context', Input).value = '16777216'
                 app.query_one('#gufo-max-tokens', Input).value = '4321'
-                mode = 'dspark' if saved_context else 'baseline'
+                mode = 'dflash2' if saved_context else 'baseline'
                 app.query_one('#gufo-speculation', SearchableSelect).value = mode
                 await pilot.pause()
                 app.query_one('#gufo-test', GufoServerPanel).refresh_model_inventory()

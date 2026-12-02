@@ -574,9 +574,9 @@
         "models": "experimental"
       },
       "backend_config": {
-        "source_revision": "00fd89c51e8882d4f2a086b1f32ff7bc021bd75a",
-        "source_pr": "https://github.com/kyuz0/amd-strix-halo-toolboxes/pull/147",
-        "published_digest": "sha256:22c520cef057123731199c33151a82e742c59f768346a8e4c4a06f6a3434d15d"
+        "source_revision": "1fefd8ff65c9b5cccda7d1cc3b1727c020a13aaf",
+        "source_pr": "https://github.com/gufo-org/gufo/pull/1527",
+        "published_digest": "sha256:9d65ed7fbefc14ff123940f888058835bcadbe496bf6b46d1e2968e1cca4a22c"
       }
     },
     {

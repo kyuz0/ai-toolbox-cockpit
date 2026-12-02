@@ -4089,6 +4089,38 @@
         },
         {
           "id": "gufo-inkling-2-mini-ud-q4-k-xl",
+          "name": "Inkling 2 Mini \u2014 UD-Q4_K_XL + DFlash2",
+          "family": "Inkling 2 Mini",
+          "quant": "UD-Q4_K_XL",
+          "repo": "unsloth/Inkling-2-Mini-GGUF",
+          "revision": "8078d149286eec7193795413b9e0643da6d11fa1",
+          "directory": "Inkling-2-Mini-GGUF",
+          "model_path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+          "served_model_name": "Inkling-2-Mini",
+          "context_size": 1048576,
+          "server_defaults": {
+            "max_tokens": -1
+          },
+          "files": [
+            {
+              "path": "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+              "size_bytes": 17629760736,
+              "sha256": "e64276656f072e9b2197a61723667cbdb71da66a716ffd966e572c21088f3cd3"
+            }
+          ],
+          "speculation": {
+            "mode": "dflash2",
+            "repo": "gufo-org/Inkling-2-Mini-DFlash2-GGUF",
+            "revision": "96e03104870e60b3ac1220ed24150bba9c4eb5a6",
+            "directory": "Inkling-2-Mini-DFlash2-96e03104",
+            "path": "Inkling-2-Mini-DFlash2-Q4_K_M.gguf",
+            "size_bytes": 300207584,
+            "sha256": "cdc7f89ee6e257a3639ec2a2eec202931ad83ef5c757d7885f6f32b4173ed421",
+            "draft_tokens": 7
+          }
+        },
+        {
+          "id": "gufo-inkling-2-mini-ud-q4-k-xl-dspark",
           "name": "Inkling 2 Mini \u2014 UD-Q4_K_XL + DSpark",
           "family": "Inkling 2 Mini",
           "quant": "UD-Q4_K_XL",

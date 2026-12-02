@@ -30,11 +30,11 @@ class GufoCatalogTests(unittest.TestCase):
         )
         self.assertEqual(
             toolbox.backend_config["source_revision"],
-            "00fd89c51e8882d4f2a086b1f32ff7bc021bd75a",
+            "1fefd8ff65c9b5cccda7d1cc3b1727c020a13aaf",
         )
         self.assertEqual(
             toolbox.backend_config["published_digest"],
-            "sha256:22c520cef057123731199c33151a82e742c59f768346a8e4c4a06f6a3434d15d",
+            "sha256:9d65ed7fbefc14ff123940f888058835bcadbe496bf6b46d1e2968e1cca4a22c",
         )
         self.assertIn(toolbox.id, toolbox_catalog.platform("strix-halo").toolbox_ids)
         self.assertEqual(
@@ -51,6 +51,7 @@ class GufoCatalogTests(unittest.TestCase):
                 "gufo-qwen38-27b-ud-q4-k-xl",
                 "gufo-deepseek-v4-flash-0731-iq2xxs",
                 "gufo-inkling-2-mini-ud-q4-k-xl",
+                "gufo-inkling-2-mini-ud-q4-k-xl-dspark",
                 "gufo-qwen3-tts-voicedesign-npu",
             },
         )
@@ -158,7 +159,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     model.value,
                     "gufo-qwen38-flash-next-ud-q4-k-xl",
                 )
-                self.assertEqual(len(model._options), 6)
+                self.assertEqual(len(model._options), 7)
                 self.assertEqual(profile.value, "mtp")
                 vision = app.query_one("#gufo-vision", SearchableSelect)
                 self.assertEqual(vision.value, "off")
