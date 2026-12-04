@@ -1142,6 +1142,148 @@
               "description": "Matching Q8_0 DSpark drafter for Inkling 2 Mini. Requires llama.cpp with Inkling DSpark support; tested build b12789."
             }
           ]
+        },
+        {
+          "id": "llama-unsloth-qwen4-35b-a3b-q4xl-q8-engram",
+          "name": "Qwen4-35B-A3B \u2014 UD-Q4_K_XL + Q8_0 Engram",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "recommended_pattern": "UD-Q4_K_XL + Q8_0 Engram",
+          "allowed_patterns": [
+            "UD-Q4_K_XL + Q8_0 Engram"
+          ],
+          "match_filename_patterns": [
+            "Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+            "Qwen4-35B-A3B-UD-Q4_K_XL-*-of-*.gguf"
+          ],
+          "description": "Text inference with a Q8_0 Engram table and embedded MTP.",
+          "download_bundles": {
+            "UD-Q4_K_XL + Q8_0 Engram": [
+              {
+                "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+                "size_bytes": 24719106144
+              },
+              {
+                "path": "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+                "size_bytes": 21760487616
+              }
+            ]
+          },
+          "toolbox_defaults": {
+            "strix-halo-llama-rocm-10-0": {
+              "context_size": 68096,
+              "batch_size": 2048,
+              "ubatch_size": 2048,
+              "parallel_sequences": 1,
+              "gpu_layers": null,
+              "kv_cache_type": "f16",
+              "flash_attention": true,
+              "load_mode": "mmap"
+            }
+          },
+          "compatible_toolboxes": [
+            "amd-strix-halo-toolboxes:rocm-10.0"
+          ],
+          "published_context_size": 1048576,
+          "default_inference_profile": "Thinking (Effort: High)",
+          "inference_profiles": {
+            "Thinking (Effort: High)": {
+              "description": "High thinking effort with temperature 1 and top-p 0.95.",
+              "args": "--temp 1 --top-p 0.95 --top-k 20 --min-p 0 --repeat-penalty 1 --presence-penalty 0 --reasoning-effort high --chat-template-kwargs '{\"reasoning_effort\":\"high\",\"preserve_thinking\":true}' --lazy-mode on -ot per_layer_token_embd=CPU --alias Qwen4-35B-A3B"
+            }
+          },
+          "mtp": {
+            "supported": true,
+            "default_draft_n": 2,
+            "default_np": 1
+          },
+          "engram": {
+            "required": true,
+            "patterns": [
+              "Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+            ],
+            "size_bytes": 21760487616,
+            "replaceable_last_shards": [
+              "Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf"
+            ]
+          },
+          "auxiliary_downloads": [
+            {
+              "name": "Q8_0 Engram table",
+              "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+              "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+              "role": "engram",
+              "recommended_filename": "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+              "recommended_pattern": "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+              "allowed_patterns": [
+                "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file"
+              ],
+              "download_bundles": {
+                "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file": [
+                  {
+                    "path": "engram/Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+                    "size_bytes": 21760487616
+                  }
+                ]
+              },
+              "description": "Q8_0 Engram table for the Qwen4 Q4 XL recipe."
+            }
+          ]
+        },
+        {
+          "id": "llama-unsloth-qwen4-35b-a3b-q8xl-q8-engram",
+          "name": "Qwen4-35B-A3B \u2014 UD-Q8_K_XL + Q8_0 Engram",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "recommended_pattern": "UD-Q8_K_XL + Q8_0 Engram",
+          "allowed_patterns": [
+            "UD-Q8_K_XL + Q8_0 Engram"
+          ],
+          "match_filename_patterns": [
+            "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+            "Qwen4-35B-A3B-UD-Q8_K_XL-*-of-*.gguf"
+          ],
+          "description": "Text inference with a Q8_0 Engram table and embedded MTP.",
+          "download_bundles": {
+            "UD-Q8_K_XL + Q8_0 Engram": [
+              {
+                "path": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
+                "size_bytes": 40530169952
+              },
+              {
+                "path": "UD-Q8_K_XL/Qwen4-35B-A3B-UD-Q8_K_XL-00002-of-00002.gguf",
+                "size_bytes": 21760487616
+              }
+            ]
+          },
+          "toolbox_defaults": {
+            "strix-halo-llama-rocm-10-0": {
+              "context_size": 68096,
+              "batch_size": 2048,
+              "ubatch_size": 2048,
+              "parallel_sequences": 1,
+              "gpu_layers": null,
+              "kv_cache_type": "f16",
+              "flash_attention": true,
+              "load_mode": "mmap"
+            }
+          },
+          "compatible_toolboxes": [
+            "amd-strix-halo-toolboxes:rocm-10.0"
+          ],
+          "published_context_size": 1048576,
+          "default_inference_profile": "Thinking (Effort: High)",
+          "inference_profiles": {
+            "Thinking (Effort: High)": {
+              "description": "High thinking effort with temperature 1 and top-p 0.95.",
+              "args": "--temp 1 --top-p 0.95 --top-k 20 --min-p 0 --repeat-penalty 1 --presence-penalty 0 --reasoning-effort high --chat-template-kwargs '{\"reasoning_effort\":\"high\",\"preserve_thinking\":true}' --lazy-mode on -ot per_layer_token_embd=CPU --alias Qwen4-35B-A3B"
+            }
+          },
+          "mtp": {
+            "supported": true,
+            "default_draft_n": 2,
+            "default_np": 1
+          }
         }
       ]
     },

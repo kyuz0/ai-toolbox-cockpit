@@ -554,6 +554,52 @@
         "interactive": "supported",
         "server": "supported",
         "models": "supported"
+      },
+      "backend_config": {
+        "launch_profiles": {
+          "strix-llama-qwen4-q4xl-q8-engram": {
+            "name": "Qwen4-35B-A3B \u00b7 UD-Q4_K_XL + Q8_0 Engram",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-unsloth-qwen4-35b-a3b-q4xl-q8-engram",
+              "model_filename_pattern": "Qwen4-35B-A3B-UD-Q4_K_XL-*-of-*.gguf",
+              "model_display_name": "Qwen4-35B-A3B UD-Q4_K_XL + Q8_0 Engram",
+              "message": "Qwen4 text inference with embedded MTP and a Q8_0 Engram table.",
+              "documentation_url": "https://unsloth.ai/docs/models/qwen4#mix-n-match-the-engram/",
+              "server_defaults": {
+                "context_size": 68096,
+                "batch_size": 2048,
+                "ubatch_size": 2048,
+                "parallel_sequences": 1,
+                "gpu_layers": null,
+                "kv_cache_type": "f16",
+                "flash_attention": true,
+                "load_mode": "mmap"
+              }
+            }
+          },
+          "strix-llama-qwen4-q8xl-q8-engram": {
+            "name": "Qwen4-35B-A3B \u00b7 UD-Q8_K_XL + Q8_0 Engram",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-unsloth-qwen4-35b-a3b-q8xl-q8-engram",
+              "model_filename_pattern": "Qwen4-35B-A3B-UD-Q8_K_XL-*-of-*.gguf",
+              "model_display_name": "Qwen4-35B-A3B UD-Q8_K_XL + Q8_0 Engram",
+              "message": "Qwen4 text inference with embedded MTP and a Q8_0 Engram table.",
+              "documentation_url": "https://unsloth.ai/docs/models/qwen4#mix-n-match-the-engram/",
+              "server_defaults": {
+                "context_size": 68096,
+                "batch_size": 2048,
+                "ubatch_size": 2048,
+                "parallel_sequences": 1,
+                "gpu_layers": null,
+                "kv_cache_type": "f16",
+                "flash_attention": true,
+                "load_mode": "mmap"
+              }
+            }
+          }
+        }
       }
     },
     {

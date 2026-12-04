@@ -76,6 +76,12 @@ Update the llama.cpp ROCm 10.0 or Gufo toolbox from **Toolboxes**, then choose t
 
 In **Server Mode**, select that model with llama.cpp ROCm 10.0 or Gufo. llama.cpp defaults to 262,144 tokens and the **Thinking (Effort: High)** profile. Gufo defaults to 1,048,576 tokens, **High** thinking effort, and **DSpark** when its sidecar is ready; choose **Disabled** for baseline decoding. Gufo's **Maximum output** defaults to `-1` (until EOS or the context is full). Both profiles use temperature 1 without sampling truncation. Context and output settings remain editable. In llama.cpp, choose **DSpark** under **Speculative decoding → Method** to enable it; **Disabled** keeps baseline decoding. DSpark uses three draft tokens by default, with editable draft count and GPU placement. An older same-named drafter is incompatible; use the pinned Models download.
 
+## Qwen4 on Strix Halo
+
+In llama.cpp **Models**, choose **Qwen4-35B-A3B** with UD-Q4_K_XL + Q8_0 Engram (46.48 GB combined) or the UD-Q8_K_XL stock pair (62.29 GB combined). The pinned download bundles include both required files. Q4 uses the **Engram table** selector; Q8 loads its original second shard automatically.
+
+In **Server Mode**, select the matching Qwen4 profile under **llama-rocm-10.0**. Both profiles use high thinking effort, a 68,096-token context, F16 KV cache and batch/ubatch 2,048. **Speculative decoding → Method** defaults to **MTP** with two draft tokens; choose **Disabled** for baseline decoding. Context remains editable.
+
 ## Runtime requirements
 
 ### Standalone Loom on Strix Halo
