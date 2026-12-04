@@ -11,11 +11,18 @@ import pytest
 
 
 @pytest.mark.parametrize("context", [262144, 1000000, 16777216])
-@pytest.mark.parametrize("backend", ["radiance", "affinity", "hipfire", "strata", "strata_dsv41", "maya", "gufo", "halogen", "r9v", "llama_embedding", "llama_chat", "ds4", "vllm"])
+@pytest.mark.parametrize("backend", ["loom", "radiance", "affinity", "hipfire", "strata", "strata_dsv41", "maya", "gufo", "halogen", "r9v", "llama_embedding", "llama_chat", "ds4", "vllm"])
 def test_explicit_context_reaches_engine_unchanged(tmp_path, backend, context):
     common = dict(engine="podman", image="example/engine:test", engine_args=[])
     flag = "--context"
-    if backend == "radiance":
+    if backend == "loom":
+        from test_loom import fixture
+        from ai_toolbox_cockpit.backends.loom.server_runner import build_server_cmd
+        bundle = fixture(tmp_path)
+        with patch("ai_toolbox_cockpit.backends.loom.server_runner.get_bundle", return_value=bundle):
+            command = build_server_cmd(**common, platform_id="strix-halo", model_id=bundle["id"],
+                                       models_dir=tmp_path, context_size=context)
+    elif backend == "radiance":
         from ai_toolbox_cockpit.backends.radiance.model_manager import get_model
         from ai_toolbox_cockpit.backends.radiance.server_runner import build_server_cmd
         model = replace(get_model("radiance-qwen38-flash-iqrv4-679c9432"), size_bytes=4)

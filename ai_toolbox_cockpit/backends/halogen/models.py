@@ -10,13 +10,13 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, DataTable, Input, Label, Static
 
 from ai_toolbox_cockpit.backends.base import BackendModelPanel
-from ai_toolbox_cockpit.huggingface import get_hf_token, huggingface_environment, save_hf_token
+from ai_toolbox_cockpit.huggingface import HubTokenChoice, huggingface_environment
 from ai_toolbox_cockpit.runtime.terminal import pause_after_failure
 from ai_toolbox_cockpit.storage import disk_space_for_path, disk_space_text, download_space_note
 from ai_toolbox_cockpit.widgets import ConfirmModal, HfTokenModal, SearchableSelect
 
 from .model_manager import (
-    bundle_size, get_bundle, get_download_cmd, get_models_dir, incomplete_files, save_models_dir,
+    bundle_size, fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, save_models_dir,
 )
 
 
@@ -25,8 +25,7 @@ class HalogenModelPanel(BackendModelPanel):
 
     def __init__(self, catalog, **kwargs) -> None:
         super().__init__(catalog, **kwargs)
-        self._hf_token = get_hf_token()
-        self._hf_token_prompted = False
+        self._hf_token: HubTokenChoice = ""
         self._pending_bundle: dict = {}
         self._pending_directory = Path()
 
@@ -44,6 +43,7 @@ class HalogenModelPanel(BackendModelPanel):
                 yield Label("Model / precision", id="halogen-download-model-label", classes="inline-label")
                 yield SearchableSelect("Select Halogen bundle", id="halogen-download-model")
                 yield Button("Download / Repair", id="halogen-download", variant="success")
+            yield Button("Download faster MTP head (1.39 GiB)", id="halogen-download-fast-head")
         with Vertical(classes="model-zone"):
             yield Label("Local Halogen files", classes="zone-title")
             with Horizontal(classes="inline-row"):
@@ -91,10 +91,26 @@ class HalogenModelPanel(BackendModelPanel):
     def scan_pressed(self) -> None:
         self.refresh_all_model_controls()
 
+    @on(SearchableSelect.Changed, "#halogen-download-model")
+    def update_fast_head_visibility(self, event: SearchableSelect.Changed) -> None:
+        self.query_one("#halogen-download-fast-head").display = bool(
+            event.value and get_bundle(event.value).get("fast_draft_head")
+        )
+
+    @on(Button.Pressed, "#halogen-download-fast-head")
+    def download_fast_head_pressed(self) -> None:
+        self._prepare_download(fast_head=True)
+
     @on(Button.Pressed, "#halogen-download")
     def download_pressed(self) -> None:
+        self._prepare_download(fast_head=False)
+
+    def _prepare_download(self, *, fast_head: bool) -> None:
         try:
-            self._pending_bundle = get_bundle(self.query_one("#halogen-download-model", SearchableSelect).value)
+            bundle = get_bundle(self.query_one("#halogen-download-model", SearchableSelect).value)
+            if fast_head and not bundle.get("fast_draft_head"):
+                raise ValueError("Select a v2 bundle to download the faster MTP head.")
+            self._pending_bundle = fast_draft_download(bundle) if fast_head else bundle
             value = self.query_one("#halogen-models-dir", Input).value.strip()
             if not value:
                 raise ValueError("Enter a model directory.")
@@ -102,19 +118,12 @@ class HalogenModelPanel(BackendModelPanel):
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error")
             return
-        self._hf_token = self._hf_token or get_hf_token()
-        if not self._hf_token and not self._hf_token_prompted:
-            self.app.push_screen(HfTokenModal(), self._hf_token_received)
-            return
-        self._confirm_download()
+        self.app.push_screen(HfTokenModal(), self._hf_token_received)
 
-    def _hf_token_received(self, choice: tuple[str, bool] | None) -> None:
+    def _hf_token_received(self, choice: HubTokenChoice | None) -> None:
         if choice is None:
             return
-        self._hf_token, remember = choice
-        self._hf_token_prompted = True
-        if self._hf_token and remember and not save_hf_token(self._hf_token):
-            self.notify("Could not save the token; using it for this session.", severity="warning")
+        self._hf_token = choice
         self._confirm_download()
 
     def _confirm_download(self) -> None:
@@ -122,14 +131,17 @@ class HalogenModelPanel(BackendModelPanel):
         missing = incomplete_files(bundle, directory)
         space = disk_space_for_path(directory)
         note = download_space_note(sum(item["size_bytes"] for item in missing), space.free if space else None)
-        command = get_download_cmd(bundle, directory)
-        companion = "selected overlay" if bundle.get("overlay") else "n-gram table"
+        commands = get_download_commands(bundle, directory)
+        if not commands:
+            self.notify("The selected Halogen download is already complete.")
+            return
+        preview = "\n".join(shlex.join(command) for command in commands)
         self.app.push_screen(
             ConfirmModal(
                 f"Download / repair {bundle['name']} into {directory}?\n"
-                f"Includes checkpoint, {companion} and tokenizer. Existing files are reused.\n\n"
-                f"{note}\n\n{shlex.join(command)}", yes_text="Download",
-                copy_text=shlex.join(command),
+                "Existing complete files are reused.\n\n"
+                f"{note}\n\n{preview}", yes_text="Download",
+                copy_text=preview,
             ), self._download_confirmed,
         )
 
@@ -143,8 +155,9 @@ class HalogenModelPanel(BackendModelPanel):
         failed = False
         with self.app.suspend():
             try:
-                subprocess.run(get_download_cmd(bundle, directory),
-                               env=huggingface_environment(self._hf_token), check=True)
+                env = huggingface_environment(self._hf_token)
+                for command in get_download_commands(bundle, directory):
+                    subprocess.run(command, env=env, check=True)
             except KeyboardInterrupt:
                 failed = True
             except (OSError, subprocess.SubprocessError) as error:
@@ -154,6 +167,6 @@ class HalogenModelPanel(BackendModelPanel):
         if failed:
             self.notify("Download interrupted or failed; Download / Repair resumes it.", severity="warning")
         elif incomplete_files(bundle, directory):
-            self.notify("Download finished but required files are missing or incomplete.", severity="error")
+            self.notify("Download finished but some files are missing or incomplete.", severity="error")
         else:
-            self.notify("Halogen bundle download complete.")
+            self.notify(f"{bundle['name']} download complete.")

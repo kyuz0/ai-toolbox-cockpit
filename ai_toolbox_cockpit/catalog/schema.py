@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
-BACKEND_IDS = frozenset({"maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire"})
+BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire"})
 FEATURE_STATES = frozenset({"supported", "experimental", "unavailable"})
 FEATURE_IDS = frozenset({"interactive", "models", "server"})
 CHANNELS = frozenset({"stable", "development", "experimental"})
@@ -12,6 +12,7 @@ MATURITY_STATES = frozenset({"stable", "experimental"})
 LLAMA_KV_CACHE_TYPES = frozenset({"default", "f16", "q8_0", "q5_1", "q5_0", "q4_1", "q4_0"})
 LLAMA_LOAD_MODES = frozenset({"none", "mmap", "dio"})
 MODEL_KINDS = {
+    "loom": "loom_package",
     "maya": "maya_native_pack",
     "hipfire": "hipfire_mq2r",
     "affinity": "affinity_native",
@@ -45,9 +46,39 @@ def _required_string_list(data: dict, key: str, context: str) -> list[str]:
     return value
 
 
+def _validate_llama_download_bundles(data: dict, context: str) -> None:
+    if "download_bundles" not in data:
+        return
+    bundles = data["download_bundles"]
+    if not isinstance(bundles, dict) or not bundles:
+        raise CatalogError(f"{context}.download_bundles must be a non-empty object")
+    for name, files in bundles.items():
+        if not isinstance(name, str) or not name.strip() or not isinstance(files, list) or not files:
+            raise CatalogError(f"{context}.download_bundles needs named, non-empty file lists")
+        seen = set()
+        for file in files:
+            if not isinstance(file, dict):
+                raise CatalogError(f"{context}.download_bundles files must be objects")
+            path = _required_string(file, "path", context)
+            if (PurePosixPath(path).is_absolute() or ".." in path.split("/") or "\\" in path
+                    or path.startswith("-") or any(char in path for char in "*?[]") or path in seen):
+                raise CatalogError(f"{context}.download_bundles has an invalid or duplicate exact path")
+            if not path.endswith((".gguf", ".gguf_file")):
+                raise CatalogError(f"{context}.download_bundles paths must be GGUF files")
+            if type(file.get("size_bytes")) is not int or file["size_bytes"] <= 0:
+                raise CatalogError(f"{context}.download_bundles.size_bytes must be a positive integer")
+            seen.add(path)
+
+
 def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) -> None:
     _required_string(entry, "name", context)
-    if backend_id == "maya":
+    if backend_id == "loom":
+        from ai_toolbox_cockpit.backends.loom.model_manager import LoomModel
+        try:
+            LoomModel.from_entry(entry)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CatalogError(f"{context}: {error}") from error
+    elif backend_id == "maya":
         from ai_toolbox_cockpit.backends.maya.model_manager import MayaModel
         try:
             MayaModel.from_entry(entry)
@@ -79,6 +110,7 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             raise CatalogError(f"{context}: {error}") from error
     elif backend_id == "llama_cpp":
         _required_string(entry, "repo", context)
+        _validate_llama_download_bundles(entry, context)
         profiles = entry.get("inference_profiles", {})
         if not isinstance(profiles, dict):
             raise CatalogError(f"{context}.inference_profiles must be an object")
@@ -102,8 +134,23 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
                 raise CatalogError(f"{download_context} must be an object")
             for key in ("name", "repo", "role", "recommended_filename", "description"):
                 _required_string(download, key, download_context)
-            if download["role"] not in {"mtp", "vision_projector", "dspark"}:
+            if download["role"] not in {"mtp", "vision_projector", "dspark", "engram"}:
                 raise CatalogError(f"{download_context}.role is unsupported")
+            _validate_llama_download_bundles(download, download_context)
+        engram = entry.get("engram")
+        if engram is not None:
+            if not isinstance(engram, dict):
+                raise CatalogError(f"{context}.engram must be an object")
+            _required_string_list(engram, "patterns", f"{context}.engram")
+            if "required" in engram and not isinstance(engram["required"], bool):
+                raise CatalogError(f"{context}.engram.required must be boolean")
+            if "size_bytes" in engram and (type(engram["size_bytes"]) is not int or engram["size_bytes"] <= 0):
+                raise CatalogError(f"{context}.engram.size_bytes must be a positive integer")
+            if "replaceable_last_shards" in engram:
+                for name in _required_string_list(engram, "replaceable_last_shards", f"{context}.engram"):
+                    match = re.fullmatch(r".+-(\d{5})-of-(\d{5})\.gguf", name)
+                    if not match or int(match[1]) <= 1 or match[1] != match[2]:
+                        raise CatalogError(f"{context}.engram may replace only an explicitly named final shard")
         for toolbox_id, defaults in [(None, server_defaults), *toolbox_defaults.items()]:
             defaults_context = f"{context}.server_defaults" if toolbox_id is None else f"{context}.toolbox_defaults.{toolbox_id}"
             if toolbox_id is not None and (not isinstance(toolbox_id, str) or not toolbox_id.strip()):
@@ -212,11 +259,26 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
     elif backend_id == "halogen":
         for key in ("repo", "revision", "quant", "checkpoint", "tokenizer_dir"):
             _required_string(entry, key, context)
+        if "served_model_name" in entry:
+            _required_string(entry, "served_model_name", context)
+        defaults = entry.get("server_defaults", {})
+        if (not isinstance(defaults, dict) or defaults.keys() - {"context", "pool", "slots"}
+                or any(type(value) is not int or value < 1 for value in defaults.values())):
+            raise CatalogError(f"{context}.server_defaults must contain positive integer allocations")
         files = entry.get("files")
         if not isinstance(files, list) or not files:
             raise CatalogError(f"{context}.files must be a non-empty array")
+        fast_head = entry.get("fast_draft_head")
+        if "fast_draft_head" in entry:
+            if not isinstance(fast_head, dict) or "source" not in fast_head or "ngram_table" not in entry:
+                raise CatalogError(f"{context}.fast_draft_head requires a pinned source and a separate n-gram table")
+            head_path = _required_string(fast_head, "path", f"{context}.fast_draft_head")
+            expected = PurePosixPath(entry["checkpoint"]).parent / "qwen38-flash-next-drafter-r2-ht4.hgn"
+            if PurePosixPath(head_path) != expected:
+                raise CatalogError(f"{context}.fast_draft_head must use the Halogen filename beside the checkpoint")
         paths: set[str] = set()
-        for item in files:
+        files_to_check = [*files, fast_head] if fast_head else files
+        for item in files_to_check:
             if not isinstance(item, dict):
                 raise CatalogError(f"{context}.files must contain objects")
             path = _required_string(item, "path", context)
@@ -227,17 +289,30 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             size = item.get("size_bytes")
             if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
                 raise CatalogError(f"{context}.files.size_bytes must be a positive integer")
-        if ("overlay" in entry) == ("ngram_table" in entry):
-            raise CatalogError(f"{context} requires exactly one of overlay or ngram_table")
-        companion_key = "overlay" if "overlay" in entry else "ngram_table"
-        companion = _required_string(entry, companion_key, context)
-        required = {entry["checkpoint"], companion,
-                    f"{entry['tokenizer_dir']}/tokenizer.json",
+            if "source" in item:
+                source = item["source"]
+                if not isinstance(source, dict):
+                    raise CatalogError(f"{context}.files.source must be a repository and pinned revision")
+                repo = _required_string(source, "repo", f"{context}.files.source")
+                revision = _required_string(source, "revision", f"{context}.files.source")
+                if repo.startswith("-") or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+                    raise CatalogError(f"{context}.files.source.repo must identify a Hugging Face repository")
+                if not re.fullmatch(r"[0-9a-f]{40}", revision):
+                    raise CatalogError(f"{context}.files.source.revision must pin a full commit SHA")
+        if "embedded_ngram" in entry and type(entry["embedded_ngram"]) is not bool:
+            raise CatalogError(f"{context}.embedded_ngram must be a boolean")
+        companions = [key for key in ("overlay", "ngram_table") if key in entry]
+        if len(companions) + bool(entry.get("embedded_ngram")) != 1:
+            raise CatalogError(f"{context} requires exactly one of overlay or ngram_table, or an embedded n-gram table")
+        hgn_files = {entry["checkpoint"], *(_required_string(entry, key, context) for key in companions)}
+        required = {*hgn_files, f"{entry['tokenizer_dir']}/tokenizer.json",
                     f"{entry['tokenizer_dir']}/tokenizer_config.json"}
+        if fast_head:
+            paths.remove(fast_head["path"])
         if not required.issubset(paths):
-            raise CatalogError(f"{context}.files must include checkpoint, {companion_key} and tokenizer")
-        if not entry["checkpoint"].endswith(".hgn") or not companion.endswith(".hgn"):
-            raise CatalogError(f"{context} requires HGN checkpoint and {companion_key} files")
+            raise CatalogError(f"{context}.files must include checkpoint, required companion files and tokenizer")
+        if any(not path.endswith(".hgn") for path in hgn_files):
+            raise CatalogError(f"{context} requires HGN checkpoint and companion files")
         if "vision_tower" in entry:
             tower = _required_string(entry, "vision_tower", context)
             if tower not in paths or not tower.endswith(".hgn"):
@@ -257,6 +332,11 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         if not isinstance(size, (int, float)) or size <= 0:
             raise CatalogError(f"{context}.size_gb must be positive")
     elif backend_id == "gufo":
+        modality = entry.get("modality", "llm")
+        if modality not in {"llm", "tts"}:
+            raise CatalogError(f"{context}.modality must be llm or tts")
+        if modality == "tts" and (entry.get("speculation") or entry.get("vision")):
+            raise CatalogError(f"{context}: speech profiles cannot use LLM sidecars")
         for key in (
             "repo", "revision", "family", "quant", "directory",
             "model_path", "served_model_name",
@@ -270,6 +350,12 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         context_size = entry.get("context_size")
         if not isinstance(context_size, int) or context_size <= 0:
             raise CatalogError(f"{context}.context_size must be a positive integer")
+        defaults = entry.get("server_defaults", {})
+        if not isinstance(defaults, dict) or set(defaults).difference({"max_tokens"}):
+            raise CatalogError(f"{context}.server_defaults supports max_tokens only")
+        output_tokens = defaults.get("max_tokens", 32768)
+        if type(output_tokens) is not int or (output_tokens != -1 and not 1 <= output_tokens <= 262144):
+            raise CatalogError(f"{context}.server_defaults.max_tokens must be -1 or between 1 and 262144")
         files = entry.get("files")
         if not isinstance(files, list) or not files:
             raise CatalogError(f"{context}.files must be a non-empty array")
@@ -341,11 +427,12 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             if digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
                 raise CatalogError(f"{context}.speculation.sha256 must be a SHA256 digest")
             draft_tokens = speculation.get("draft_tokens")
-            if speculation["mode"] in {"mtp", "dflash2"}:
+            mode = speculation["mode"]
+            if mode == "dflash2" or (mode == "mtp" and "draft_tokens" in speculation):
                 if not isinstance(draft_tokens, int) or isinstance(draft_tokens, bool) or not 1 <= draft_tokens <= 7:
                     raise CatalogError(
                         f"{context}.speculation.draft_tokens must be between 1 and 7 "
-                        f"for {speculation['mode']}"
+                        f"for {mode}"
                     )
             elif draft_tokens is not None:
                 raise CatalogError(

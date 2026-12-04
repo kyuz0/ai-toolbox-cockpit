@@ -113,8 +113,16 @@ def main() -> None:
     # Preserve backend catalogs that are curated directly in Cockpit rather than
     # imported from one of the source files above.
     shipped_models = Path(__file__).resolve().parents[1] / "ai_toolbox_cockpit/assets/models.json"
-    for backend in ("gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "maya"):
-        output["backends"][backend] = load_json(shipped_models)["backends"][backend]
+    shipped = load_json(shipped_models)["backends"]
+    for backend in ("loom", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "maya"):
+        output["backends"][backend] = shipped[backend]
+    # Native USB4 checkpoints are curated here, not in the generic toolbox table.
+    curated = [entry for entry in shipped["vllm"]["models"]
+               if entry.get("preparation") == "vllm-amd-deepseek-native"]
+    curated_ids = {entry["id"] for entry in curated}
+    output["backends"]["vllm"]["models"] = [
+        entry for entry in vllm_entries if entry["id"] not in curated_ids
+    ] + curated
     args.output.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
 
 

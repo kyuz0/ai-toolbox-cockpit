@@ -78,6 +78,15 @@ class AmdParentPanelTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertFalse(controls.display)
                 self.assertTrue(panel.query_one("#vllm-standard-limits").display)
+                panel.query_one("#vllm-local-model", Input).value = ""
+                panel.query_one("#vllm-custom-model", Input).value = "example/model"
+                panel._prepare_start()
+                await pilot.pause()
+                from ai_toolbox_cockpit.widgets import HfTokenModal
+                self.assertIsInstance(app.screen, HfTokenModal)
+                self.assertIsNone(panel._pending_amd)
+                app.screen.dismiss(None)
+                await pilot.pause()
 
 
 class AmdControlTests(IsolatedAsyncioTestCase):

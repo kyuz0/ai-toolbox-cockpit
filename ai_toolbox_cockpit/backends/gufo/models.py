@@ -11,9 +11,8 @@ from textual.widgets import Button, DataTable, Input, Label, Static
 
 from ai_toolbox_cockpit.backends.base import BackendModelPanel
 from ai_toolbox_cockpit.huggingface import (
-    get_hf_token,
+    HubTokenChoice,
     huggingface_environment,
-    save_hf_token,
 )
 from ai_toolbox_cockpit.runtime.terminal import pause_after_failure
 from ai_toolbox_cockpit.storage import disk_space_for_path, disk_space_text, download_space_note
@@ -36,16 +35,15 @@ class GufoModelPanel(BackendModelPanel):
 
     def __init__(self, catalog, **kwargs) -> None:
         super().__init__(catalog, **kwargs)
-        self._hf_token = get_hf_token()
-        self._hf_token_prompted = False
+        self._hf_token: HubTokenChoice = ""
         self._pending_model: dict = {}
         self._pending_directory = Path()
         self._pending_vision = False
 
     def compose(self) -> ComposeResult:
         yield Static(
-            "Curated Gufo profiles use the exact GGUF targets and MTP, DFlash2 or DSpark "
-            "sidecars validated on Strix Halo. Qwen profiles offer optional BF16 vision projectors. "
+            "Download Gufo text models, optional MTP, DFlash2 or DSpark "
+            "sidecars, or Qwen3-TTS VoiceDesign for NPU speech. "
             "File-size checks reuse compatible files under "
             "the configured model directory and ~/ds4.",
             classes="panel-copy",
@@ -56,7 +54,7 @@ class GufoModelPanel(BackendModelPanel):
                 yield Label("Model / quant", id="gufo-download-model-label", classes="inline-label")
                 yield SearchableSelect("Select Gufo model profile", id="gufo-download-model")
                 yield Button("Download / Repair", id="gufo-download", variant="success")
-            with Horizontal(classes="inline-row"):
+            with Horizontal(id="gufo-download-vision-row", classes="inline-row"):
                 yield Label("Image support", id="gufo-download-vision-label", classes="inline-label")
                 yield SearchableSelect("Select image support", id="gufo-download-vision")
         with Vertical(classes="model-zone"):
@@ -103,6 +101,7 @@ class GufoModelPanel(BackendModelPanel):
             model = get_model(event.value)
         except ValueError:
             return
+        self.query_one("#gufo-download-vision-row").display = model.get("modality") != "tts"
         select = self.query_one("#gufo-download-vision", SearchableSelect)
         previous = select.value
         options = [("Text only", "off")]
@@ -138,19 +137,12 @@ class GufoModelPanel(BackendModelPanel):
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error")
             return
-        self._hf_token = self._hf_token or get_hf_token()
-        if not self._hf_token and not self._hf_token_prompted:
-            self.app.push_screen(HfTokenModal(), self._hf_token_received)
-            return
-        self._confirm_download()
+        self.app.push_screen(HfTokenModal(), self._hf_token_received)
 
-    def _hf_token_received(self, choice: tuple[str, bool] | None) -> None:
+    def _hf_token_received(self, choice: HubTokenChoice | None) -> None:
         if choice is None:
             return
-        self._hf_token, remember = choice
-        self._hf_token_prompted = True
-        if self._hf_token and remember and not save_hf_token(self._hf_token):
-            self.notify("Could not save the token; using it for this session.", severity="warning")
+        self._hf_token = choice
         self._confirm_download()
 
     def _confirm_download(self) -> None:
@@ -169,12 +161,16 @@ class GufoModelPanel(BackendModelPanel):
         note = download_space_note(required, space.free if space else None)
         commands = get_download_commands(model, directory, include_vision=self._pending_vision, missing_only=True)
         rendered = "\n".join(shlex.join(command) for command in commands)
+        details = ["Existing complete files are reused."]
+        if speculation:
+            details.append("The bundle includes a speculative decoding sidecar.")
+        if self._pending_vision:
+            details.append("The bundle includes the matching BF16 vision projector.")
+        summary = " ".join(details)
         self.app.push_screen(
             ConfirmModal(
                 f"Download / repair {model['name']} into {directory / model['directory']}?\n"
-                "Pinned target files and the tested speculative sidecar are downloaded together. "
-                "The matching vision projector is included when Text + images is selected. "
-                "Existing complete files are reused.\n\n"
+                f"{summary}\n\n"
                 f"{note}\n\n{rendered}",
                 yes_text="Download",
                 copy_text=rendered,

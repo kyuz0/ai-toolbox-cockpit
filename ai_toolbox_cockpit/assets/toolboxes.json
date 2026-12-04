@@ -554,6 +554,52 @@
         "interactive": "supported",
         "server": "supported",
         "models": "supported"
+      },
+      "backend_config": {
+        "launch_profiles": {
+          "strix-llama-qwen4-q4xl-q8-engram": {
+            "name": "Qwen4-35B-A3B \u00b7 UD-Q4_K_XL + Q8_0 Engram",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-unsloth-qwen4-35b-a3b-q4xl-q8-engram",
+              "model_filename_pattern": "Qwen4-35B-A3B-UD-Q4_K_XL-*-of-*.gguf",
+              "model_display_name": "Qwen4-35B-A3B UD-Q4_K_XL + Q8_0 Engram",
+              "message": "Qwen4 text inference with embedded MTP and a Q8_0 Engram table.",
+              "documentation_url": "https://unsloth.ai/docs/models/qwen4#mix-n-match-the-engram/",
+              "server_defaults": {
+                "context_size": 68096,
+                "batch_size": 2048,
+                "ubatch_size": 2048,
+                "parallel_sequences": 1,
+                "gpu_layers": null,
+                "kv_cache_type": "f16",
+                "flash_attention": true,
+                "load_mode": "mmap"
+              }
+            }
+          },
+          "strix-llama-qwen4-q8xl-q8-engram": {
+            "name": "Qwen4-35B-A3B \u00b7 UD-Q8_K_XL + Q8_0 Engram",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-unsloth-qwen4-35b-a3b-q8xl-q8-engram",
+              "model_filename_pattern": "Qwen4-35B-A3B-UD-Q8_K_XL-*-of-*.gguf",
+              "model_display_name": "Qwen4-35B-A3B UD-Q8_K_XL + Q8_0 Engram",
+              "message": "Qwen4 text inference with embedded MTP and a Q8_0 Engram table.",
+              "documentation_url": "https://unsloth.ai/docs/models/qwen4#mix-n-match-the-engram/",
+              "server_defaults": {
+                "context_size": 68096,
+                "batch_size": 2048,
+                "ubatch_size": 2048,
+                "parallel_sequences": 1,
+                "gpu_layers": null,
+                "kv_cache_type": "f16",
+                "flash_attention": true,
+                "load_mode": "mmap"
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -565,7 +611,7 @@
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
       "channel": "experimental",
       "maturity": "experimental",
-      "description": "Experimental Gufo ROCm 10.0 backend for Qwen3.8 Flash Next, Qwen3.8 27B and DeepSeek V4 Flash 0731 on Strix Halo",
+      "description": "Experimental Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8, DeepSeek V4 Flash and NPU speech on Strix Halo",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
@@ -574,9 +620,9 @@
         "models": "experimental"
       },
       "backend_config": {
-        "source_revision": "b42fa8c89cbbeb0941f8deb7947f598702ed5125",
-        "source_pr": "https://github.com/gufo-org/gufo/pull/286",
-        "published_digest": "sha256:cf41f792fe1594121178974fa3354fad9f88be798bdecc3583422d6e84481295"
+        "source_revision": "1fefd8ff65c9b5cccda7d1cc3b1727c020a13aaf",
+        "source_pr": "https://github.com/gufo-org/gufo/pull/1527",
+        "published_digest": "sha256:9d65ed7fbefc14ff123940f888058835bcadbe496bf6b46d1e2968e1cca4a22c"
       }
     },
     {
@@ -2258,6 +2304,24 @@
       }
     },
     {
+      "id": "strix-halo-loom-rocm-10-0",
+      "backend": "loom",
+      "name": "loom-rocm-10.0",
+      "container_name": "loom-rocm-10.0",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Standalone Loom with Inkling 2 Mini Q4 XL and DSpark on Strix Halo",
+      "runtime_profile": "amd-rocm",
+      "supports_load_mode": false,
+      "features": {
+        "interactive": "experimental",
+        "server": "experimental",
+        "models": "supported"
+      }
+    },
+    {
       "id": "strix-vllm-amd-usb4",
       "backend": "vllm",
       "name": "vLLM-AMD USB4",
@@ -2311,6 +2375,7 @@
         "strix-comfyui-dev",
         "strix-halo-halogen-flash",
         "strix-halo-maya-rocm-10-0",
+        "strix-halo-loom-rocm-10-0",
         "strix-vllm-amd-usb4"
       ],
       "defaults": {
@@ -2320,7 +2385,8 @@
         "vllm": "strix-vllm-latest",
         "comfyui": "strix-comfyui-latest",
         "halogen": "strix-halo-halogen-flash",
-        "maya": "strix-halo-maya-rocm-10-0"
+        "maya": "strix-halo-maya-rocm-10-0",
+        "loom": "strix-halo-loom-rocm-10-0"
       }
     },
     {

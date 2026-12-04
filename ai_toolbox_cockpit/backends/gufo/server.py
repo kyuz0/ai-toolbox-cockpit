@@ -29,6 +29,7 @@ class GufoServerPanel(BackendServerPanel):
         self.platform_id = ""
         self._pending_command: list[str] = []
         self._pending_settings: dict = {}
+        self._context_model_id: str | None = None
         self._next_speculation_preference: str | None = None
         self._next_vision_preference: str | None = None
 
@@ -36,10 +37,7 @@ class GufoServerPanel(BackendServerPanel):
         with VerticalScroll():
             yield Label(self.backend_label, classes="panel-title")
             yield Static(
-                "Experimental Strix Halo backend for the source-pinned Gufo ROCm 10.0 image. "
-                "The curated profiles cover Qwen3.8 Flash Next Q4 with optional MTP-7, "
-                "Qwen3.8 27B Q4 with optional DFlash2-7, and DeepSeek V4 Flash 0731 "
-                "with optional DSpark.",
+                "Run local Gufo text models or NPU speech.",
                 classes="panel-copy",
             )
             for control, label in (
@@ -50,28 +48,31 @@ class GufoServerPanel(BackendServerPanel):
                 ("think", "Thinking effort"),
                 ("vision", "Image input"),
             ):
-                with Horizontal(classes="inline-row"):
+                with Horizontal(id=f"gufo-{control}-row", classes="inline-row"):
                     yield Label(label, id=f"gufo-{control}-label", classes="inline-label")
                     yield SearchableSelect(f"Select {label.lower()}", id=f"gufo-{control}")
             for fields in (
                 (("host", "Host", "127.0.0.1"), ("port", "Port", "18080")),
-                (("context", "Context", "262144"), ("sessions", "Concurrent sessions", "1")),
-                (("max-tokens", "Maximum output", "32768"), ("max-pending-per-client", "Queued requests / client", "4")),
-                (("draft-tokens", "Speculative draft cap", "7"),),
+                (("context", "Context", "262144"), ("sessions", "Concurrent requests", "1")),
+                (("max-tokens", "Maximum output (-1: unlimited)", "32768"), ("max-pending-per-client", "Queued requests / client", "4")),
             ):
                 with Horizontal(classes="compact-fields"):
                     for control, label, default in fields:
-                        with Vertical(classes="compact-field"):
+                        with Vertical(id=f"gufo-{control}-field", classes="compact-field"):
                             yield Label(label, id=f"gufo-{control}-label", classes="field-label")
                             yield Input(value=default, id=f"gufo-{control}")
+            with Horizontal(id="gufo-draft-row", classes="compact-fields"):
+                with Vertical(classes="compact-field"):
+                    yield Label("Speculative draft cap", id="gufo-draft-tokens-label", classes="field-label")
+                    yield Input(value="7", id="gufo-draft-tokens")
             with Horizontal(classes="extra-args-row"):
                 yield Label("Extra Gufo args", id="gufo-extra-args-label", classes="inline-label")
                 yield TextArea(id="gufo-extra-args", soft_wrap=True)
             yield Static(
-                "The server binds inside the container and publishes only the selected host/port. "
-                "Target directories and selected sidecars are mounted read-only. Ctrl+C stops it.",
+                "Model files are mounted read-only. Ctrl+C stops the server.",
                 classes="panel-copy",
             )
+            yield Static("", id="gufo-speech-info", classes="panel-copy")
             yield Button("Start Gufo", id="gufo-start", variant="primary")
 
     def on_mount(self) -> None:
@@ -147,7 +148,11 @@ class GufoServerPanel(BackendServerPanel):
             for entry in models
         ])
         ids = {entry["id"] for entry in models}
-        preference = settings.get("speculation_mode")
+        preference = (
+            self.query_one("#gufo-speculation", SearchableSelect).value
+            if previous and previous == self._context_model_id
+            else settings.get("speculation_mode")
+        )
         self._next_speculation_preference = (
             str(preference)
             if preference in {"baseline", "mtp", "dflash2", "dspark"}
@@ -178,9 +183,10 @@ class GufoServerPanel(BackendServerPanel):
             ))
             if sidecar_ready:
                 default = mode
-            self.query_one("#gufo-context", Input).value = str(model["context_size"])
-            if speculation.get("draft_tokens"):
-                self.query_one("#gufo-draft-tokens", Input).value = str(speculation["draft_tokens"])
+        draft_tokens = speculation.get("draft_tokens") if speculation else None
+        self.query_one("#gufo-draft-row").display = draft_tokens is not None
+        if draft_tokens is not None:
+            self.query_one("#gufo-draft-tokens", Input).value = str(draft_tokens)
         select = self.query_one("#gufo-speculation", SearchableSelect)
         select.set_options(options)
         values = {value for _, value in options}
@@ -205,8 +211,39 @@ class GufoServerPanel(BackendServerPanel):
 
     @on(SearchableSelect.Changed, "#gufo-model")
     def model_changed(self, event: SearchableSelect.Changed) -> None:
+        model_changed = bool(event.value and event.value != self._context_model_id)
+        if model_changed:
+            model = get_model(event.value)
+            settings = get_backend_settings("gufo")
+            context = model["context_size"]
+            if settings.get("model_id") == event.value:
+                context = settings.get("context", context)
+            self.query_one("#gufo-context", Input).value = str(context)
+            max_tokens = model.get("server_defaults", {}).get("max_tokens", 32768)
+            if settings.get("model_id") == event.value:
+                max_tokens = settings.get("max_tokens", max_tokens)
+            self.query_one("#gufo-max-tokens", Input).value = str(max_tokens)
+            self.query_one("#gufo-max-tokens", Input).tooltip = "Use -1 to generate until EOS or the context is full."
+            self._context_model_id = event.value
+        selected = get_model(event.value) if event.value else {}
+        speech = selected.get("modality") == "tts"
+        for control in ("speculation", "think", "vision"):
+            self.query_one(f"#gufo-{control}-row").display = not speech
+        for control in ("sessions", "max-tokens", "max-pending-per-client"):
+            self.query_one(f"#gufo-{control}-field").display = not speech
+        info = self.query_one("#gufo-speech-info", Static)
+        info.display = speech
+        info.update("NPU speech: send text and a voice description to /v1/audio/speech.")
+        if model_changed:
+            default_port = "18081" if speech else "18080"
+            if settings.get("model_id") != event.value:
+                self.query_one("#gufo-port", Input).value = default_port
         preference = self._next_speculation_preference
         self._next_speculation_preference = None
+        if model_changed and settings.get("model_id") == event.value:
+            preference = settings.get("speculation_mode", preference)
+        elif preference is None and not model_changed:
+            preference = self.query_one("#gufo-speculation", SearchableSelect).value
         self._refresh_speculation(preference)
         vision_preference = self._next_vision_preference
         self._next_vision_preference = None
@@ -227,7 +264,7 @@ class GufoServerPanel(BackendServerPanel):
                 key: self.query_one(f"#gufo-{key.replace('_', '-')}", Input).value.strip()
                 for key in (
                     "host", "port", "context", "sessions", "max_tokens",
-                    "max_pending_per_client", "draft_tokens",
+                    "max_pending_per_client",
                 )
             }
             engine = self.query_one("#gufo-engine", SearchableSelect).value
@@ -236,6 +273,12 @@ class GufoServerPanel(BackendServerPanel):
             thinking_effort = self.query_one("#gufo-think", SearchableSelect).value
             vision_enabled = self.query_one("#gufo-vision", SearchableSelect).value == "on"
             extra_args = self.query_one("#gufo-extra-args", TextArea).text.strip()
+            if self.query_one("#gufo-draft-row").display:
+                values["draft_tokens"] = self.query_one("#gufo-draft-tokens", Input).value.strip()
+            speech = get_model(model_id).get("modality") == "tts"
+            if speech:
+                speculation_mode, thinking_effort, vision_enabled = "baseline", "auto", False
+                values.update(sessions="1", max_tokens="-1", max_pending_per_client="4")
             self._pending_command = build_server_cmd(
                 engine=engine,
                 image=toolbox.image,
@@ -253,7 +296,7 @@ class GufoServerPanel(BackendServerPanel):
                 thinking_effort=thinking_effort,
                 vision_enabled=vision_enabled,
                 max_pending_per_client=int(values["max_pending_per_client"]),
-                draft_tokens=int(values["draft_tokens"]),
+                draft_tokens=int(values["draft_tokens"]) if "draft_tokens" in values else None,
                 extra_args=extra_args,
             )
             self._pending_settings = {
@@ -285,4 +328,4 @@ class GufoServerPanel(BackendServerPanel):
             self.notify("Could not save settings; using them for this session.", severity="warning")
         command = self._pending_command
         with self.app.suspend():
-            run_foreground_server(command, command[0], CONTAINER_NAME)
+            run_foreground_server(command, command[0], command[command.index("--name") + 1])

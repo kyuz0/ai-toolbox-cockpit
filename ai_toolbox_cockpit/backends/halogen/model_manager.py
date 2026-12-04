@@ -1,4 +1,4 @@
-"""Curated HGN bundles: a checkpoint, an overlay or n-gram table, and a flat tokenizer."""
+"""Curated HGN bundles and their companion files."""
 
 import shutil
 import sys
@@ -37,28 +37,53 @@ def get_bundle(bundle_id: str) -> dict:
 
 
 def incomplete_files(bundle: dict, directory: Path) -> list[dict]:
-    """Size checks catch missing/partial downloads without reading the model weights."""
+    """Check local artifact sizes and any required file signature."""
     incomplete = []
     root = directory.expanduser().resolve()
+    signature = bundle.get("file_signature")
     for item in bundle["files"]:
         path = root / item["path"]
         try:
             complete = (path.resolve().is_relative_to(root) and path.is_file()
                         and path.stat().st_size == item["size_bytes"])
-        except OSError:
+            if complete and signature:
+                with path.open("rb") as stream:
+                    complete = stream.read(len(signature)) == signature
+        except (OSError, RuntimeError):
             complete = False
         if not complete:
             incomplete.append(item)
     return incomplete
 
 
+def fast_draft_download(bundle: dict) -> dict:
+    head = bundle["fast_draft_head"]
+    return {"name": "Faster MTP head", "files": [head], "file_signature": b"HGN1"}
+
+
 def bundle_size(bundle: dict) -> int:
     return sum(item["size_bytes"] for item in bundle["files"])
 
 
-def get_download_cmd(bundle: dict, directory: Path) -> list[str]:
+def get_server_defaults(bundle: dict) -> dict[str, int]:
+    return {"context": 262144, "pool": 524288, "slots": 4} | bundle.get("server_defaults", {})
+
+
+def _download_cmd(repo: str, revision: str, files: list[str], directory: Path) -> list[str]:
     executable = Path(sys.executable).with_name("hf")
     hf = str(executable) if executable.is_file() else (shutil.which("hf") or "hf")
-    return huggingface_download_command([hf, "download", bundle["repo"],
-            *(item["path"] for item in bundle["files"]),
-            "--revision", bundle["revision"], "--local-dir", str(directory.expanduser().resolve())])
+    return huggingface_download_command(
+        [hf, "download", repo, *files, "--revision", revision,
+         "--local-dir", str(directory.expanduser().resolve())]
+    )
+
+
+def get_download_commands(bundle: dict, directory: Path) -> list[list[str]]:
+    sources: dict[tuple[str, str], list[str]] = {}
+    for item in incomplete_files(bundle, directory):
+        source = item.get("source", bundle)
+        sources.setdefault((source["repo"], source["revision"]), []).append(item["path"])
+    return [
+        _download_cmd(repo, revision, files, directory)
+        for (repo, revision), files in sources.items()
+    ]

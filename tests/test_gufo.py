@@ -8,7 +8,7 @@ from unittest.mock import patch
 from textual.widgets import Input
 
 from ai_toolbox_cockpit.app import AiToolboxCockpitApp
-from ai_toolbox_cockpit.backends.gufo.model_manager import get_download_commands, missing_files, model_size, resolved_files
+from ai_toolbox_cockpit.backends.gufo.model_manager import get_download_commands, get_model, missing_files, model_size, resolved_files
 from ai_toolbox_cockpit.backends.gufo.server_runner import build_server_cmd
 from ai_toolbox_cockpit.catalog import CatalogError, ModelCatalog, load_model_catalog, load_toolbox_catalog
 from ai_toolbox_cockpit.widgets import SearchableSelect
@@ -30,11 +30,11 @@ class GufoCatalogTests(unittest.TestCase):
         )
         self.assertEqual(
             toolbox.backend_config["source_revision"],
-            "b42fa8c89cbbeb0941f8deb7947f598702ed5125",
+            "1fefd8ff65c9b5cccda7d1cc3b1727c020a13aaf",
         )
         self.assertEqual(
             toolbox.backend_config["published_digest"],
-            "sha256:cf41f792fe1594121178974fa3354fad9f88be798bdecc3583422d6e84481295",
+            "sha256:9d65ed7fbefc14ff123940f888058835bcadbe496bf6b46d1e2968e1cca4a22c",
         )
         self.assertIn(toolbox.id, toolbox_catalog.platform("strix-halo").toolbox_ids)
         self.assertEqual(
@@ -47,10 +47,36 @@ class GufoCatalogTests(unittest.TestCase):
             {entry["id"] for entry in models.entries},
             {
                 "gufo-qwen38-flash-next-ud-q4-k-xl",
+                "gufo-qwen38-flash-next-uncensored-q4mix",
                 "gufo-qwen38-27b-ud-q4-k-xl",
                 "gufo-deepseek-v4-flash-0731-iq2xxs",
+                "gufo-inkling-2-mini-ud-q4-k-xl",
+                "gufo-inkling-2-mini-ud-q4-k-xl-dspark",
+                "gufo-qwen3-tts-voicedesign-npu",
             },
         )
+        model = next(entry for entry in models.entries if entry["id"].endswith("-uncensored-q4mix"))
+        commands = get_download_commands(model, Path("/tmp/gufo models"))
+        self.assertEqual(len(commands), 2)
+        self.assertEqual(commands[0][2:4], [model["repo"], model["model_path"]])
+        self.assertEqual(commands[0][commands[0].index("--revision") + 1], model["revision"])
+        sidecar_command = commands[1]
+        self.assertEqual(sidecar_command[2:], [
+            "jcbtc/Qwen3.8-Flash-CIRU-STRIX-Orca",
+            "mtp/Qwen3.8-Flash-CIRU-STRIX-Orca-MTP-Q8_0.gguf",
+            "--revision", "e1756b930f34bae4fa506927a363caa02c23e511",
+            "--local-dir", "/tmp/gufo models/" + model["directory"],
+        ])
+        self.assertEqual(model_size(model), 109776678624 + 4135893440)
+        self.assertEqual(model["context_size"], 262144)
+        with patch("ai_toolbox_cockpit.backends.gufo.model_manager.resolved_files", return_value={
+            "targets": {model["model_path"]: Path("/retained") / model["model_path"]},
+            "sidecar": None,
+        }):
+            self.assertEqual(
+                get_download_commands(model, Path("/tmp/gufo models"), missing_only=True),
+                [sidecar_command],
+            )
 
 
 class GufoModelDiscoveryTests(unittest.TestCase):
@@ -133,7 +159,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     model.value,
                     "gufo-qwen38-flash-next-ud-q4-k-xl",
                 )
-                self.assertEqual(len(model._options), 3)
+                self.assertEqual(len(model._options), 7)
                 self.assertEqual(profile.value, "mtp")
                 vision = app.query_one("#gufo-vision", SearchableSelect)
                 self.assertEqual(vision.value, "off")
@@ -174,6 +200,69 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     app.query_one("#gufo-start").press()
                     await pilot.pause()
                     self.assertTrue(build.call_args.kwargs["vision_enabled"])
+                    app.pop_screen()
+
+                model.value = "gufo-qwen38-flash-next-uncensored-q4mix"
+                await pilot.pause()
+                self.assertEqual({value for _, value in profile._options}, {"baseline", "mtp"})
+                self.assertEqual(profile.value, "mtp")
+                self.assertFalse(app.query_one("#gufo-draft-row").display)
+                self.assertFalse(vision.disabled)
+                self.assertIn("projector missing", vision._options[1][0])
+                context = app.query_one("#gufo-context", Input)
+                self.assertEqual(context.value, "262144")
+                profile.value = "baseline"
+                await pilot.pause()
+                self.assertEqual(context.value, "262144")
+                profile.value = "mtp"
+                await pilot.pause()
+                self.assertEqual(context.value, "262144")
+
+                panel = app.query_one("GufoServerPanel")
+                context.value = "300000"
+                panel.refresh_model_inventory()
+                await pilot.pause()
+                self.assertEqual(context.value, "300000")
+
+                with (
+                    patch(
+                        "ai_toolbox_cockpit.backends.gufo.server.get_backend_settings",
+                        return_value={"model_id": model.value, "context": "300000"},
+                    ),
+                    patch("ai_toolbox_cockpit.backends.gufo.server_runner.resolved_files") as resolve,
+                ):
+                    model.value = "gufo-qwen38-27b-ud-q4-k-xl"
+                    await pilot.pause()
+                    model.value = "gufo-qwen38-flash-next-uncensored-q4mix"
+                    await pilot.pause()
+                    self.assertEqual(context.value, "300000")
+                    filename = "Qwen3.8-Flash-Next-Uncensored-Gufo-Q4Mix.gguf"
+                    target = Path("/tmp") / filename
+                    resolve.return_value = {
+                        "targets": {filename: target}, "model": target, "sidecar": None,
+                    }
+                    profile.value = "baseline"
+                    app.query_one("#gufo-engine", SearchableSelect).value = "podman"
+                    app.query_one("#gufo-start").press()
+                    await pilot.pause()
+                    command = panel._pending_command
+                    self.assertEqual(command[command.index("--context") + 1], "300000")
+                    self.assertEqual(command[command.index("--model") + 1], f"/models/target/{filename}")
+                    self.assertIn(f"{target}:/models/target/{filename}:ro", command)
+                    self.assertEqual(command[command.index("--speculative") + 1], "off")
+                    app.pop_screen()
+
+                    sidecar = Path("/tmp/mtp/Qwen3.8-Flash-CIRU-STRIX-Orca-MTP-Q8_0.gguf")
+                    resolve.return_value["sidecar"] = sidecar
+                    profile.value = "mtp"
+                    app.query_one("#gufo-start").press()
+                    await pilot.pause()
+                    command = panel._pending_command
+                    self.assertEqual(command[command.index("--context") + 1], "300000")
+                    self.assertEqual(command[command.index("--speculative") + 1], "mtp")
+                    self.assertEqual(command[command.index("--mtp-model") + 1], f"/models/speculation/{sidecar.name}")
+                    self.assertIn(f"{sidecar.parent}:/models/speculation:ro", command)
+                    self.assertNotIn("--draft-tokens", command)
 
 
 class GufoModelPanelTests(unittest.IsolatedAsyncioTestCase):
@@ -195,13 +284,15 @@ class GufoModelPanelTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(str(app.query_one("#gufo-download-vision-label", Label).render()), "Image support")
                 vision.value = "on"
                 panel = app.query_one("#model-panel-gufo")
-                panel._hf_token = "test-token"
                 app.query_one("#gufo-models-dir", Input).value = directory
                 with patch("ai_toolbox_cockpit.backends.gufo.models.get_download_commands", return_value=[
                     ["hf", "download", "mmproj-BF16.gguf"]
                 ]) as commands, patch("ai_toolbox_cockpit.backends.gufo.models.missing_files", return_value=["mmproj-BF16.gguf"]):
                     panel.download_pressed()
                     await pilot.pause()
+                    await pilot.click("#hf-token-anonymous")
+                    await pilot.pause()
+                    self.assertIs(panel._hf_token, False)
                     self.assertTrue(panel._pending_vision)
                     self.assertTrue(commands.call_args.kwargs["include_vision"])
                     self.assertTrue(commands.call_args.kwargs["missing_only"])
@@ -209,6 +300,10 @@ class GufoModelPanelTests(unittest.IsolatedAsyncioTestCase):
                 model.value = "gufo-deepseek-v4-flash-0731-iq2xxs"
                 await pilot.pause()
                 self.assertTrue(vision.disabled)
+                self.assertEqual(vision.value, "off")
+                model.value = "gufo-qwen38-flash-next-uncensored-q4mix"
+                await pilot.pause()
+                self.assertFalse(vision.disabled)
                 self.assertEqual(vision.value, "off")
 
 
@@ -267,7 +362,7 @@ class GufoCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             command = self.build(directory)
         self.assertEqual(command[command.index("gufo"):command.index("gufo") + 2], ["gufo", "serve"])
-        self.assertIn(f"{directory}:/models/target:ro", command)
+        self.assertIn(f"{directory}/target.gguf:/models/target/target.gguf:ro", command)
         self.assertEqual(command[command.index("--model") + 1], "/models/target/target.gguf")
         self.assertEqual(command[command.index("--context") + 1], "133760")
         self.assertEqual(command[command.index("--max-tokens") + 1], "16384")
@@ -275,7 +370,7 @@ class GufoCommandTests(unittest.TestCase):
         self.assertEqual(command[command.index("--think") + 1], "on")
         self.assertEqual(command[command.index("--reasoning-effort") + 1], "high")
         self.assertEqual(command[command.index("--max-pending-per-client") + 1], "4")
-        self.assertNotIn("--speculative", command)
+        self.assertEqual(command[command.index("--speculative") + 1], "off")
         self.assertNotIn("--mtp-model", command)
         self.assertIn("keep-groups", command)
 
@@ -283,7 +378,7 @@ class GufoCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             command = self.build(directory, mode="mtp")
         self.assertEqual(command[command.index("--speculative") + 1], "mtp")
-        self.assertEqual(command[command.index("--mtp-model") + 1], "/models/target/sidecar.gguf")
+        self.assertEqual(command[command.index("--mtp-model") + 1], "/models/speculation/sidecar.gguf")
         self.assertEqual(command[command.index("--draft-tokens") + 1], "7")
 
     def test_thinking_and_client_queue_are_configurable(self) -> None:
@@ -393,12 +488,14 @@ class GufoCommandTests(unittest.TestCase):
 
 
 class GufoVisionTests(unittest.TestCase):
-    def models(self):
-        return load_model_catalog().backends["gufo"].entries
-
     def test_projectors_match_the_exact_target_revision_and_are_opt_in(self):
-        for model in self.models()[:2]:
-            with self.subTest(model=model["id"]):
+        for model_id in (
+            "gufo-qwen38-flash-next-ud-q4-k-xl",
+            "gufo-qwen38-27b-ud-q4-k-xl",
+            "gufo-qwen38-flash-next-uncensored-q4mix",
+        ):
+            with self.subTest(model=model_id):
+                model = get_model(model_id)
                 vision = model["vision"]
                 self.assertEqual(vision["repo"], model["repo"])
                 self.assertEqual(vision["revision"], model["revision"])
@@ -410,10 +507,11 @@ class GufoVisionTests(unittest.TestCase):
                 self.assertEqual(command[command.index("--local-dir") + 1], "/tmp/gufo models/" + vision["directory"])
                 self.assertEqual(model_size(model, include_vision=True) - model_size(model), vision["size_bytes"])
         with self.assertRaisesRegex(ValueError, "no vision profile"):
-            get_download_commands(self.models()[2], Path("/tmp"), include_vision=True)
+            get_download_commands(get_model("gufo-deepseek-v4-flash-0731-iq2xxs"),
+                                  Path("/tmp"), include_vision=True)
 
     def test_vision_repair_reuses_complete_targets_and_predictor(self):
-        model = self.models()[0]
+        model = get_model("gufo-qwen38-flash-next-uncensored-q4mix")
         with patch("ai_toolbox_cockpit.backends.gufo.model_manager.resolved_files", return_value={
             "targets": {item["path"]: Path("/existing") / Path(item["path"]).name for item in model["files"]},
             "sidecar": Path("/existing/mtp.gguf"), "vision": None,

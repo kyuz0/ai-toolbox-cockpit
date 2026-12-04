@@ -73,6 +73,8 @@ def get_model_config(selected_path: str) -> dict | None:
         return explicit[0]
     candidates = []
     for m in curated:
+        if m.get("match_filename_patterns"):
+            continue
         repo_basename = m["repo"].split("/")[-1].lower()
         
         # 1. Exact repo_basename in path (e.g. folder name match)
