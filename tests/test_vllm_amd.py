@@ -130,3 +130,33 @@ def test_unselected_or_incompatible_profile_is_rejected():
         AmdNodeOptions(role='head',coordinator='192.0.2.10',local_address='192.0.2.10',control_interface='eth0',profile_id='unknown')
     with pytest.raises(ValueError,match='supported speculative'):
         AmdNodeOptions(role='head',coordinator='192.0.2.10',local_address='192.0.2.10',control_interface='eth0',profile_id='qwen38',speculation='dspark')
+
+
+def test_public_driver_data_stream_keys_preserve_exact_generated_command(layout):
+    original = command(layout, options())
+    rows = json.loads(layout.read_text())
+    layout.write_text(json.dumps({key.rsplit('/',1)[0]+'/data'+key.rsplit('/',1)[1]: value
+                                 for key,value in rows.items()}))
+    assert usb4_devices(layout) == tuple('/dev/tbstream'+str(i) for i in range(4))
+    assert command(layout, options()) == original
+
+
+@pytest.mark.parametrize('alias', ['0', 'data0'])
+def test_duplicate_normalized_streams_are_rejected(layout, alias):
+    rows = json.loads(layout.read_text())
+    if alias == '0':
+        rows['1-2.0/data0'] = rows['1-2.0/0']
+    else:
+        rows['1-2.0/data0'] = rows.pop('1-2.0/0')
+        rows['1-2.0/0'] = rows['1-2.0/data0']
+    layout.write_text(json.dumps(rows))
+    with pytest.raises(ValueError, match='repeats a stream'):
+        usb4_devices(layout)
+
+
+def test_unrecognized_public_stream_name_is_rejected(layout):
+    rows = json.loads(layout.read_text())
+    rows['1-2.0/data2'] = rows.pop('1-2.0/0')
+    layout.write_text(json.dumps(rows))
+    with pytest.raises(ValueError, match='invalid stream'):
+        usb4_devices(layout)

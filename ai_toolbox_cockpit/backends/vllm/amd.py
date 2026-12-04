@@ -29,10 +29,15 @@ def usb4_devices(layout: Path) -> tuple[str, ...]:
             if "/" not in key or not row.get("openable"):
                 continue
             link, stream = key.rsplit("/", 1)
+            if stream in {"data0", "data1"}:
+                stream = stream[-1]
             device = row["device"]
             if stream not in {"0", "1"} or not re.fullmatch(r"/dev/tbstream[0-9]+", device):
                 raise ValueError("USB4 layout contains an invalid stream.")
-            links.setdefault(link, {})[stream] = device
+            slots = links.setdefault(link, {})
+            if stream in slots:
+                raise ValueError("USB4 layout repeats a stream on the same link.")
+            slots[stream] = device
         if len(links) != 2 or any(set(streams) != {"0", "1"} for streams in links.values()):
             raise ValueError("Choose a USB4 layout with two links and two available streams per link.")
         devices = tuple(links[link][stream] for link in sorted(links) for stream in ("0", "1"))
