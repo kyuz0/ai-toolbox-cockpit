@@ -47,7 +47,11 @@ def test_named_native_engine_exposes_only_the_qualified_artifact():
     toolbox = load_toolbox_catalog().toolboxes["strix-vllm-amd-usb4"]
     assert toolbox.backend_config["supported_model_ids"] == [entry()["id"]]
     assert toolbox.backend_config["engine_selector"]["id"] == "vllm-amd"
-    assert toolbox.backend_config["local_image"]
+    assert not toolbox.backend_config.get("local_image", False)
+    assert toolbox.image.startswith("docker.io/kyuz0/vllm-therock-gfx1151@sha256:")
+    from ai_toolbox_cockpit.runtime.engines import ContainerEngine
+    from ai_toolbox_cockpit.runtime.images import ImageCommands
+    assert ImageCommands(ContainerEngine.PODMAN).pull(toolbox.image) == ["podman", "pull", toolbox.image]
     assert not toolbox.toolbox_compatible
 
 

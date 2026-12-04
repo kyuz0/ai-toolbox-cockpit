@@ -2327,7 +2327,7 @@
       "name": "vLLM-AMD USB4",
       "container_name": "vllm-amd-usb4",
       "group": "Dev/Experimental Toolboxes",
-      "image": "localhost/vllm-amd:631bf2a-vllm6fd5354-rocm103-20261203",
+      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:90b5c4ed68fc3bbc1404817d6530a0fbba96d8369a6774b48aa742a29d0eaaec",
       "channel": "experimental",
       "maturity": "experimental",
       "description": "Two-node gfx1151 inference over two USB4 cables.",
@@ -2338,7 +2338,6 @@
         "models": "experimental"
       },
       "backend_config": {
-        "local_image": true,
         "checkpoint_preparation": "vllm-amd-deepseek-native",
         "engine_selector": {
           "id": "vllm-amd",
