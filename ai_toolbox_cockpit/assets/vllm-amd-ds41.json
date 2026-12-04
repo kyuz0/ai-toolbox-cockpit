@@ -1,0 +1,1523 @@
+{
+  "plugin_revision": "631bf2a37e61f30b8865b9f3ba1ac933370c8e0d",
+  "vllm_revision": "6fd5354d2ec7a258e84354bf98b892673476a641",
+  "served_name": "deepseek-v4.1-flash-strix",
+  "model_mount": "/models/deepseek",
+  "args": [
+    "--max-model-len",
+    "262144",
+    "--max-num-seqs",
+    "2",
+    "--max-num-batched-tokens",
+    "4096",
+    "--kv-cache-memory-bytes",
+    "2147483648",
+    "--limit-mm-per-prompt",
+    "{\"image\":32}",
+    "--mm-encoder-tp-mode",
+    "data",
+    "--mm-encoder-attn-backend",
+    "TRITON_ATTN",
+    "--safetensors-load-strategy",
+    "eager",
+    "--attention-config",
+    "{\"sparse_mla_shard_q_min_tokens\":256}",
+    "--enable-auto-tool-choice",
+    "--tool-call-parser",
+    "deepseek_v41",
+    "--reasoning-parser",
+    "deepseek_v41"
+  ],
+  "env": {
+    "VLLM_ROCM_USE_AITER": "0",
+    "VLLM_NO_USAGE_STATS": "1",
+    "PYTORCH_ROCM_ARCH": "gfx1151",
+    "PYTORCH_HIP_ALLOC_CONF": "expandable_segments:True",
+    "VLLM_STRIX_QUANT": "1",
+    "VLLM_STRIX_PLATFORM": "1",
+    "VLLM_STRIX_AR_RMS": "1",
+    "VLLM_STRIX_USB4_LOAD": "1",
+    "VLLM_STRIX_LOAD_CLONE": "1",
+    "VLLM_TUNED_CONFIG_FOLDER": "/opt/vllm-strix/vllm_strix/configs",
+    "VLLM_STRIX_W8_PAD": "1",
+    "VLLM_STRIX_DS41_REPLAY": "2",
+    "VLLM_STRIX_DS41_ENGRAM_DEFER": "1",
+    "VLLM_SPARSE_INDEXER_MAX_LOGITS_MB": "256"
+  },
+  "speculation": {
+    "method": "dspark",
+    "model": "{draft}",
+    "num_speculative_tokens": 4,
+    "enable_adaptive_verification": true
+  },
+  "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+  "expected_metadata": {
+    "chat_template.jinja": "95b7033a693b321ceaefb6f89ad07d1e0cf2b095305711f934a4ac649456739d",
+    "config.json": "8be45ce0476004a3f529fd896115a4a2e800a129ad2d3ec05b16050f52e21879",
+    "tokenizer.json": "c90dfa01249db1be4245780a052ede752e1361c612ac6d08e2bdada7d599476b",
+    "tokenizer_config.json": "6ac8c8dc065ed118161d02dd532749ae3f52c243deac27872134fae2f50d8547"
+  },
+  "index_sha256": "236a62088c4e7f092cfa005fc5031cd2a5384c0dbe1129e5c8cb59ff23600676",
+  "expected_files": {
+    "model-00001-of-00048.safetensors": 970533624,
+    "model-00002-of-00048.safetensors": 1323858272,
+    "model-00003-of-00048.safetensors": 7389759032,
+    "model-00004-of-00048.safetensors": 7389759032,
+    "model-00005-of-00048.safetensors": 7405953784,
+    "model-00006-of-00048.safetensors": 7389759032,
+    "model-00007-of-00048.safetensors": 7389759032,
+    "model-00008-of-00048.safetensors": 7389759032,
+    "model-00009-of-00048.safetensors": 7389759032,
+    "model-00010-of-00048.safetensors": 7389759032,
+    "model-00011-of-00048.safetensors": 7405953784,
+    "model-00012-of-00048.safetensors": 7389759032,
+    "model-00013-of-00048.safetensors": 7389761368,
+    "model-00014-of-00048.safetensors": 7389761368,
+    "model-00015-of-00048.safetensors": 7389761368,
+    "model-00016-of-00048.safetensors": 7389761368,
+    "model-00017-of-00048.safetensors": 7405956128,
+    "model-00018-of-00048.safetensors": 7389761368,
+    "model-00019-of-00048.safetensors": 7389761368,
+    "model-00020-of-00048.safetensors": 7389761368,
+    "model-00021-of-00048.safetensors": 7389761368,
+    "model-00022-of-00048.safetensors": 7389761368,
+    "model-00023-of-00048.safetensors": 7400713088,
+    "model-00024-of-00048.safetensors": 7389761368,
+    "model-00025-of-00048.safetensors": 7389761368,
+    "model-00026-of-00048.safetensors": 7389761368,
+    "model-00027-of-00048.safetensors": 7395337384,
+    "model-00028-of-00048.safetensors": 7389761368,
+    "model-00029-of-00048.safetensors": 7389761368,
+    "model-00030-of-00048.safetensors": 7389761368,
+    "model-00031-of-00048.safetensors": 7395337384,
+    "model-00032-of-00048.safetensors": 7389761368,
+    "model-00033-of-00048.safetensors": 7389761368,
+    "model-00034-of-00048.safetensors": 7389761368,
+    "model-00035-of-00048.safetensors": 7395337384,
+    "model-00036-of-00048.safetensors": 7389761368,
+    "model-00037-of-00048.safetensors": 7389761368,
+    "model-00038-of-00048.safetensors": 7389761368,
+    "model-00039-of-00048.safetensors": 7395337384,
+    "model-00040-of-00048.safetensors": 7389761368,
+    "model-00041-of-00048.safetensors": 7389761368,
+    "model-00042-of-00048.safetensors": 7389761368,
+    "model-00043-of-00048.safetensors": 1323837624,
+    "model-00044-of-00048.safetensors": 2652728736,
+    "model-00045-of-00048.safetensors": 2573998176,
+    "model-00046-of-00048.safetensors": 2706402896,
+    "engram-projections-L1.safetensors": 157522408,
+    "engram-projections-L14.safetensors": 157522408
+  },
+  "engram_layers": {
+    "1": {
+      "primes": [
+        16000057,
+        16000079,
+        16000081,
+        16000097,
+        16000121,
+        16000129,
+        16000133,
+        16000183,
+        16000189,
+        16000207,
+        16000211,
+        16000253,
+        16000277,
+        16000289,
+        16000307,
+        16000321,
+        16000339,
+        16000381,
+        16000393,
+        16000399,
+        16000403,
+        16000409,
+        16000447,
+        16000463
+      ],
+      "samples": [
+        {
+          "layer": 1,
+          "head": 0,
+          "local_row": 0,
+          "global_row": 0,
+          "row264_sha256": "0f1af285e5acae0c605ad7648c61cb2174ae6c6055ab7af83ab52ae259472a5c"
+        },
+        {
+          "layer": 1,
+          "head": 0,
+          "local_row": 7219375,
+          "global_row": 7219375,
+          "row264_sha256": "08f62d77db821292d276a9830c4546d113a9b3dc7b4e3f6a70ef8a1212c761d0"
+        },
+        {
+          "layer": 1,
+          "head": 0,
+          "local_row": 10532789,
+          "global_row": 10532789,
+          "row264_sha256": "4cc886712d07b43dfa95d5c82346f8f7d11da253f12c76d0a95b9a2ca2fafd06"
+        },
+        {
+          "layer": 1,
+          "head": 0,
+          "local_row": 16000056,
+          "global_row": 16000056,
+          "row264_sha256": "c5938c61581de49e5ce0568f935918b210b54dfcf0283c7322b76798b8a4bf9c"
+        },
+        {
+          "layer": 1,
+          "head": 1,
+          "local_row": 0,
+          "global_row": 16000057,
+          "row264_sha256": "29715d3296606fb4d46ad8013bc6e9923309d8761a2772d1402d9dd44ad93845"
+        },
+        {
+          "layer": 1,
+          "head": 1,
+          "local_row": 278747,
+          "global_row": 16278804,
+          "row264_sha256": "acb5a9c1a35cc83d1f24f16e5be83f0bf01a61c9b0ecd4e95ad932531bdcec2c"
+        },
+        {
+          "layer": 1,
+          "head": 1,
+          "local_row": 2651820,
+          "global_row": 18651877,
+          "row264_sha256": "f18dcbba6caec2c3135471bd97bdda015f6c2aec474249a76d0b15ee68d35393"
+        },
+        {
+          "layer": 1,
+          "head": 1,
+          "local_row": 16000078,
+          "global_row": 32000135,
+          "row264_sha256": "90796fdcdf096116db9c9beda6a25e8cd35a16e7c6eafee5f2bec977c13330c5"
+        },
+        {
+          "layer": 1,
+          "head": 2,
+          "local_row": 0,
+          "global_row": 32000136,
+          "row264_sha256": "97144358a2ebdfd6713a14f428ed8bfcdb2e3a24bc69c175bc182123bb09b328"
+        },
+        {
+          "layer": 1,
+          "head": 2,
+          "local_row": 7253473,
+          "global_row": 39253609,
+          "row264_sha256": "e71917d740247ddd16376641a41e5c8716b5bc52449cd9bec56325d2be5fe1bb"
+        },
+        {
+          "layer": 1,
+          "head": 2,
+          "local_row": 13959795,
+          "global_row": 45959931,
+          "row264_sha256": "0fe2c6035f32865ffdec503b447cecd24209db8fae5c6f551eb7ffba946305c5"
+        },
+        {
+          "layer": 1,
+          "head": 2,
+          "local_row": 16000080,
+          "global_row": 48000216,
+          "row264_sha256": "9cd154feec24bebf54afc3080046971f6f2fa10d668a7877cc72c05d64e8f75d"
+        },
+        {
+          "layer": 1,
+          "head": 3,
+          "local_row": 0,
+          "global_row": 48000217,
+          "row264_sha256": "d75ce7b8a4484eb96a2cbafa70612ac5ddc50c92545e83960448fc9710f292cc"
+        },
+        {
+          "layer": 1,
+          "head": 3,
+          "local_row": 4350035,
+          "global_row": 52350252,
+          "row264_sha256": "fc90f9b61d234b669e98d7f641580b54dde9c8ffc21c7f57fe38da477f0b79b5"
+        },
+        {
+          "layer": 1,
+          "head": 3,
+          "local_row": 9800632,
+          "global_row": 57800849,
+          "row264_sha256": "4e40d98b563aa4803b1d25aaca9cf378b9118fb89dfce07d7ce148ef4fcdd60a"
+        },
+        {
+          "layer": 1,
+          "head": 3,
+          "local_row": 16000096,
+          "global_row": 64000313,
+          "row264_sha256": "610b24af5fd198b4fff6a9c52f9aee50452a2b1a3de7b63270d4b99ea160c9c9"
+        },
+        {
+          "layer": 1,
+          "head": 4,
+          "local_row": 0,
+          "global_row": 64000314,
+          "row264_sha256": "a7d355891df45a138480beb7b9a4ecd9d3b7538b837917b3a54eca252b103c76"
+        },
+        {
+          "layer": 1,
+          "head": 4,
+          "local_row": 1702430,
+          "global_row": 65702744,
+          "row264_sha256": "f978d91f3824d06eb4a0df529fd9dd72565cf3fe00c9ebe36bbc5ad38255afdd"
+        },
+        {
+          "layer": 1,
+          "head": 4,
+          "local_row": 9621337,
+          "global_row": 73621651,
+          "row264_sha256": "8f53495d66504869c03a2b7741e4695f27429e80b72e91fce55cbe78b9bdacd7"
+        },
+        {
+          "layer": 1,
+          "head": 4,
+          "local_row": 16000120,
+          "global_row": 80000434,
+          "row264_sha256": "a4ee6ed751356829891e6128ca993784515d39967f8575287f206513cc6fdae6"
+        },
+        {
+          "layer": 1,
+          "head": 5,
+          "local_row": 0,
+          "global_row": 80000435,
+          "row264_sha256": "9754228b28137ac80ed9db70d6ca2d2eeb56d53b8333a11bf54b1373985f0538"
+        },
+        {
+          "layer": 1,
+          "head": 5,
+          "local_row": 13255903,
+          "global_row": 93256338,
+          "row264_sha256": "6b8738032dbc49a076f98a7d0400e3c52a95e4c37565b2b5ecc631ba816c4684"
+        },
+        {
+          "layer": 1,
+          "head": 5,
+          "local_row": 13826124,
+          "global_row": 93826559,
+          "row264_sha256": "656822cd634a1413ba6a2cb53db06f6927a1650b05f916254f10144c012c25bb"
+        },
+        {
+          "layer": 1,
+          "head": 5,
+          "local_row": 16000128,
+          "global_row": 96000563,
+          "row264_sha256": "74f64c4a4f9cc18ccd9108e4f25bf07930d12d9207ad65c9311ec346e100279a"
+        },
+        {
+          "layer": 1,
+          "head": 6,
+          "local_row": 0,
+          "global_row": 96000564,
+          "row264_sha256": "6e26108fb9fe9feaaa5e32ca3fbcd1810290016c90fb4a77b82575ebae7e5e4e"
+        },
+        {
+          "layer": 1,
+          "head": 6,
+          "local_row": 3820905,
+          "global_row": 99821469,
+          "row264_sha256": "2c7d55d46119944455d1f248af4d44182a2f78f2eeb65733723a0e1308e0150d"
+        },
+        {
+          "layer": 1,
+          "head": 6,
+          "local_row": 5536376,
+          "global_row": 101536940,
+          "row264_sha256": "5fee8c4d561cc4852f14759873ebf934b17cdfe2b4e1a160372701338010b6e3"
+        },
+        {
+          "layer": 1,
+          "head": 6,
+          "local_row": 16000132,
+          "global_row": 112000696,
+          "row264_sha256": "14086d2a0a7f8ea48a8059c45ce4d209a872ecabf1b79d67fdd75be710fac952"
+        },
+        {
+          "layer": 1,
+          "head": 7,
+          "local_row": 0,
+          "global_row": 112000697,
+          "row264_sha256": "a4313be632e9011feb8457b9cc881df147d7785b9676d7bd2575dad8f53d5594"
+        },
+        {
+          "layer": 1,
+          "head": 7,
+          "local_row": 1053348,
+          "global_row": 113054045,
+          "row264_sha256": "7e8fe0cc09e5019aadab8fdf3a5422d5429692de36f7c4387a4bb8b8f4fd678c"
+        },
+        {
+          "layer": 1,
+          "head": 7,
+          "local_row": 2623307,
+          "global_row": 114624004,
+          "row264_sha256": "a01804ce98d186e8da52bef17359cbb70c1a1490d9d57b849ba4c08b44009d99"
+        },
+        {
+          "layer": 1,
+          "head": 7,
+          "local_row": 16000182,
+          "global_row": 128000879,
+          "row264_sha256": "2ba0bf4a145c22e5650bacf7695fbb940ef732c522e50cd8a0649fe7f1fcb4c0"
+        },
+        {
+          "layer": 1,
+          "head": 8,
+          "local_row": 0,
+          "global_row": 128000880,
+          "row264_sha256": "b0290520d565337bfeeab6baf2fe12d8a4cf764273a8d3112785f6802784c8ce"
+        },
+        {
+          "layer": 1,
+          "head": 8,
+          "local_row": 2010230,
+          "global_row": 130011110,
+          "row264_sha256": "1efdc2e67ab4affcb6658d4d1d44c60eab767b3d159b686e2dc1205b02e6ede2"
+        },
+        {
+          "layer": 1,
+          "head": 8,
+          "local_row": 2981899,
+          "global_row": 130982779,
+          "row264_sha256": "22ef44d3dc75007c1765debc6dc5ae85167f5fb6c2f5e39f5cef34092cfc52ce"
+        },
+        {
+          "layer": 1,
+          "head": 8,
+          "local_row": 16000188,
+          "global_row": 144001068,
+          "row264_sha256": "4252ab4db904b96f7fab8263bcc53983152e6d9ffe774e96edfb5c64df0ec729"
+        },
+        {
+          "layer": 1,
+          "head": 9,
+          "local_row": 0,
+          "global_row": 144001069,
+          "row264_sha256": "9067c5b734ffb114f476132a81f63cb50d945523eaa17b88d0df0609ded169ab"
+        },
+        {
+          "layer": 1,
+          "head": 9,
+          "local_row": 2677287,
+          "global_row": 146678356,
+          "row264_sha256": "b5bd20fc256d7d55dca79383172a013bde9533feb661863cac098a60ef61c7dd"
+        },
+        {
+          "layer": 1,
+          "head": 9,
+          "local_row": 10328409,
+          "global_row": 154329478,
+          "row264_sha256": "a416d490b0e65c9fa3801321b49705d9379aa31ec31091617aa884686a233a0c"
+        },
+        {
+          "layer": 1,
+          "head": 9,
+          "local_row": 16000206,
+          "global_row": 160001275,
+          "row264_sha256": "3ae0545bc9f69dee0f4e5122e0defef3254faa9772fc8794cd4b3f37367ad788"
+        },
+        {
+          "layer": 1,
+          "head": 10,
+          "local_row": 0,
+          "global_row": 160001276,
+          "row264_sha256": "e86f58fc004062c6e690c21d3e77bbec4e8a86f7cdec103e41edb549dac17bf2"
+        },
+        {
+          "layer": 1,
+          "head": 10,
+          "local_row": 1995853,
+          "global_row": 161997129,
+          "row264_sha256": "1db9a71f9e19b4cac78363a624c11f90926c395984fc273cb0753e6df0d87286"
+        },
+        {
+          "layer": 1,
+          "head": 10,
+          "local_row": 14674508,
+          "global_row": 174675784,
+          "row264_sha256": "38a1425eed6f7d0f4eb029af3c8a0f61ccbcb3b3d8405001da114f721e120190"
+        },
+        {
+          "layer": 1,
+          "head": 10,
+          "local_row": 16000210,
+          "global_row": 176001486,
+          "row264_sha256": "585fe80cc43ce1436d502b6ff8b7c15d5bf45f9b083ddb574a7df10d3e8f6826"
+        },
+        {
+          "layer": 1,
+          "head": 11,
+          "local_row": 0,
+          "global_row": 176001487,
+          "row264_sha256": "971277c4bc2f1d559bb828761feffecd613703b081b3434f65528996827f5a77"
+        },
+        {
+          "layer": 1,
+          "head": 11,
+          "local_row": 12303848,
+          "global_row": 188305335,
+          "row264_sha256": "2cd2e51d17fa599780bc7689a4d358994cc88ad560884f72c4a4ba1e5c54f835"
+        },
+        {
+          "layer": 1,
+          "head": 11,
+          "local_row": 15753495,
+          "global_row": 191754982,
+          "row264_sha256": "d5b3c52210aaa85786682099d9122991115013b6fecdbdb0505336b7e637c3cd"
+        },
+        {
+          "layer": 1,
+          "head": 11,
+          "local_row": 16000252,
+          "global_row": 192001739,
+          "row264_sha256": "73f22df0a62c34b1b6cfc41bac44c52d581db7c2da9c53bf2456f66024eb5b7e"
+        },
+        {
+          "layer": 1,
+          "head": 12,
+          "local_row": 0,
+          "global_row": 192001740,
+          "row264_sha256": "6ac04c876a4d5dfa0f6016ed9046e587d2f500a7631eea0b297e3e74e6f98462"
+        },
+        {
+          "layer": 1,
+          "head": 12,
+          "local_row": 4804292,
+          "global_row": 196806032,
+          "row264_sha256": "c8cfa743952d57e9593eb816d4fb5f71fd80802519fd5386cea251dec162c9fc"
+        },
+        {
+          "layer": 1,
+          "head": 12,
+          "local_row": 12432505,
+          "global_row": 204434245,
+          "row264_sha256": "0030334ee09404806cca1eaedb74620775d6676a6becaa9c6181e3fafd9a574b"
+        },
+        {
+          "layer": 1,
+          "head": 12,
+          "local_row": 16000276,
+          "global_row": 208002016,
+          "row264_sha256": "76291e4fc4f919d4afffd7cd8a577bc58546a4f3cc752cbd2652b96d11010431"
+        },
+        {
+          "layer": 1,
+          "head": 13,
+          "local_row": 0,
+          "global_row": 208002017,
+          "row264_sha256": "2aafe0a2c5dc4239dd0c71e5a44433b0440f7c693f4bf1cee309c89589c4f743"
+        },
+        {
+          "layer": 1,
+          "head": 13,
+          "local_row": 2616544,
+          "global_row": 210618561,
+          "row264_sha256": "280df570822e5afd5382841893837e05429fb37c885895dee6c006a81823f8c3"
+        },
+        {
+          "layer": 1,
+          "head": 13,
+          "local_row": 12272779,
+          "global_row": 220274796,
+          "row264_sha256": "0369385d4a325297d66c90e8e3fd8325e78afd96a780140b8cdb6a578d44f344"
+        },
+        {
+          "layer": 1,
+          "head": 13,
+          "local_row": 16000288,
+          "global_row": 224002305,
+          "row264_sha256": "125a652db3b885c162d2d7d15b5ccbf900d45acb9e94de5a1832ed9262c62639"
+        },
+        {
+          "layer": 1,
+          "head": 14,
+          "local_row": 0,
+          "global_row": 224002306,
+          "row264_sha256": "34bf9ec65bfb84be9181b91fa5a26f7fd40c78b96a5514ba42a812395b442a3e"
+        },
+        {
+          "layer": 1,
+          "head": 14,
+          "local_row": 7416271,
+          "global_row": 231418577,
+          "row264_sha256": "b1643e2b7f216da996bd64a98b8949985c1d31dfd065a5f82a1b12306e088df0"
+        },
+        {
+          "layer": 1,
+          "head": 14,
+          "local_row": 10384582,
+          "global_row": 234386888,
+          "row264_sha256": "67e7d0a7fd0d3d253f98621f46eb7da9a1806e7b3a2000ffdb0db780cc955088"
+        },
+        {
+          "layer": 1,
+          "head": 14,
+          "local_row": 16000306,
+          "global_row": 240002612,
+          "row264_sha256": "80790870f81ba749673b968c5c715adf4a085d7271cb3c5f00ea6c5afaade936"
+        },
+        {
+          "layer": 1,
+          "head": 15,
+          "local_row": 0,
+          "global_row": 240002613,
+          "row264_sha256": "1cb48f0cbb9b85250f1d267918741bd6d6edf0e7ecab52516d1533bc5c70693b"
+        },
+        {
+          "layer": 1,
+          "head": 15,
+          "local_row": 7242074,
+          "global_row": 247244687,
+          "row264_sha256": "cd583cab0268a6f24cbc781ec66ed5c1e145ad5549cca3f588883bfd4f4dc6b5"
+        },
+        {
+          "layer": 1,
+          "head": 15,
+          "local_row": 9941437,
+          "global_row": 249944050,
+          "row264_sha256": "c5c6a76c8a0c8561cd77da88e0c3419bcc1c6e24cf3d0cdc185926b67547a980"
+        },
+        {
+          "layer": 1,
+          "head": 15,
+          "local_row": 16000320,
+          "global_row": 256002933,
+          "row264_sha256": "6b4742f63e593587d71503705897b131e80ad3c524fdc647deca20d6b2bf09bf"
+        },
+        {
+          "layer": 1,
+          "head": 16,
+          "local_row": 0,
+          "global_row": 256002934,
+          "row264_sha256": "33c15ad77966f7bc126efb8c883007de42aeac7d5f5f4fefafb6d27dc9dc7c56"
+        },
+        {
+          "layer": 1,
+          "head": 16,
+          "local_row": 4344045,
+          "global_row": 260346979,
+          "row264_sha256": "79068c174d4317a2add15c091c5e0ffafea133bad4fa6afbcde2ce436db6af50"
+        },
+        {
+          "layer": 1,
+          "head": 16,
+          "local_row": 13788022,
+          "global_row": 269790956,
+          "row264_sha256": "458b62fd837da543f1f805a5cedddc11d0eee7846f4ecfba5d81af3624f67206"
+        },
+        {
+          "layer": 1,
+          "head": 16,
+          "local_row": 16000338,
+          "global_row": 272003272,
+          "row264_sha256": "0aa267240fccd0c8b640886bd3ba07ab95b54bfcd1cbc801ca971ae985e66ea6"
+        },
+        {
+          "layer": 1,
+          "head": 17,
+          "local_row": 0,
+          "global_row": 272003273,
+          "row264_sha256": "de2e851a962ec7d4842898154c5a9ccbe5f145bce7478a526867d4d75aef1365"
+        },
+        {
+          "layer": 1,
+          "head": 17,
+          "local_row": 3401592,
+          "global_row": 275404865,
+          "row264_sha256": "79536c007065728f56860126811b141d538a3235d93052d6591ba0e10e5b40a1"
+        },
+        {
+          "layer": 1,
+          "head": 17,
+          "local_row": 14292524,
+          "global_row": 286295797,
+          "row264_sha256": "ed91a86aa7dd8347819a0f97414442892fee86c2d7192f9511847fbc8a3f5c53"
+        },
+        {
+          "layer": 1,
+          "head": 17,
+          "local_row": 16000380,
+          "global_row": 288003653,
+          "row264_sha256": "503bd03d7daba173e1f62c2cf80fc3cbf643748942f97a7725d4148d1a68f560"
+        },
+        {
+          "layer": 1,
+          "head": 18,
+          "local_row": 0,
+          "global_row": 288003654,
+          "row264_sha256": "066df0eaecbd57901ac2b43006ac4da88865df629e354018bd4d55ce416583f8"
+        },
+        {
+          "layer": 1,
+          "head": 18,
+          "local_row": 12884773,
+          "global_row": 300888427,
+          "row264_sha256": "7dbd4767c8fd735c4df460492d535404798f3ae9a8871dbb559398358d9ef8a8"
+        },
+        {
+          "layer": 1,
+          "head": 18,
+          "local_row": 14967157,
+          "global_row": 302970811,
+          "row264_sha256": "d9dd2ca91760ddc73b02091c0a73386ccc8a2f57b711e5e5725e26e4d8610f46"
+        },
+        {
+          "layer": 1,
+          "head": 18,
+          "local_row": 16000392,
+          "global_row": 304004046,
+          "row264_sha256": "934b69e4a3d99dddb91c4cd19ef9d608d5899d26bdd180fda5b4f7be2d7341b3"
+        },
+        {
+          "layer": 1,
+          "head": 19,
+          "local_row": 0,
+          "global_row": 304004047,
+          "row264_sha256": "0882be6fba9a2b0509ff265c4a25ab2f30a78f1b20c3206cea4b9c6bfd9e6d97"
+        },
+        {
+          "layer": 1,
+          "head": 19,
+          "local_row": 675426,
+          "global_row": 304679473,
+          "row264_sha256": "3c83930e8895cf4c1d1d1f542487fffc5518e72e6e5078b734a9137a90715f45"
+        },
+        {
+          "layer": 1,
+          "head": 19,
+          "local_row": 8454251,
+          "global_row": 312458298,
+          "row264_sha256": "454af9d20fc3f92486059bb4bfc97aac4b847d7f38cc2c47927f3eb189df68a7"
+        },
+        {
+          "layer": 1,
+          "head": 19,
+          "local_row": 16000398,
+          "global_row": 320004445,
+          "row264_sha256": "f9c2e22a99d9717ecf8c6aeb19c56ec332fa6f4a8ed8b40362da954cecdd3b14"
+        },
+        {
+          "layer": 1,
+          "head": 20,
+          "local_row": 0,
+          "global_row": 320004446,
+          "row264_sha256": "8feae3ade028aa6eb85f5205e1aa0437e9677d628d9396b5d2003506c7a9a3ae"
+        },
+        {
+          "layer": 1,
+          "head": 20,
+          "local_row": 2246556,
+          "global_row": 322251002,
+          "row264_sha256": "8d66ed46b23d7136fc30cc235d37a34c7e2279ec7725fd92d4538dfb319ee147"
+        },
+        {
+          "layer": 1,
+          "head": 20,
+          "local_row": 9134510,
+          "global_row": 329138956,
+          "row264_sha256": "8df728c95a2fb92ce318433485dcd921c376c4af9d62bc5c8d918c0efd34d155"
+        },
+        {
+          "layer": 1,
+          "head": 20,
+          "local_row": 16000402,
+          "global_row": 336004848,
+          "row264_sha256": "4a61106939c3d16c3e1f8ec2be49bfead25ae0c3a30694aaa8c0742bd028d633"
+        },
+        {
+          "layer": 1,
+          "head": 21,
+          "local_row": 0,
+          "global_row": 336004849,
+          "row264_sha256": "7ccb89ce6c88439092e67fd95ff4679d23e0ca06f97abb8d5e7cefd54607c0a2"
+        },
+        {
+          "layer": 1,
+          "head": 21,
+          "local_row": 442452,
+          "global_row": 336447301,
+          "row264_sha256": "4be97e0260d9c42dc241c35b8d715620560369b47e5dfcace1c3bce129b1ec2e"
+        },
+        {
+          "layer": 1,
+          "head": 21,
+          "local_row": 10946918,
+          "global_row": 346951767,
+          "row264_sha256": "bf32b2c0c201ab00f44d2e25fe548dfc4e49681f04393a42a5f64a4b613fa53b"
+        },
+        {
+          "layer": 1,
+          "head": 21,
+          "local_row": 16000408,
+          "global_row": 352005257,
+          "row264_sha256": "2ee2eccec6d8b8c8cba2a28ac995a71e3c7350514a1738305e957add0e07b884"
+        },
+        {
+          "layer": 1,
+          "head": 22,
+          "local_row": 0,
+          "global_row": 352005258,
+          "row264_sha256": "907ccd087b265d6820e4ec59e734275ed409479388abad87339112d7ef4e6eef"
+        },
+        {
+          "layer": 1,
+          "head": 22,
+          "local_row": 1921493,
+          "global_row": 353926751,
+          "row264_sha256": "313e1e3a2dbd2354c0abcadae033b3a65a3b5cee84e22f1040cb32b40b6eb3ec"
+        },
+        {
+          "layer": 1,
+          "head": 22,
+          "local_row": 4881757,
+          "global_row": 356887015,
+          "row264_sha256": "251d41e2390328285b79d40191ab62b4f7402502132f2a89203d38234867222c"
+        },
+        {
+          "layer": 1,
+          "head": 22,
+          "local_row": 16000446,
+          "global_row": 368005704,
+          "row264_sha256": "a6574f2c5d4f7f3e56da98c4fa3657b8e26535679a1c5dd1cbfa7b8bccf6cb95"
+        },
+        {
+          "layer": 1,
+          "head": 23,
+          "local_row": 0,
+          "global_row": 368005705,
+          "row264_sha256": "3584d46d687151844afcea474dfe199127a339cf8bbacf52cfbdc2ec5f542179"
+        },
+        {
+          "layer": 1,
+          "head": 23,
+          "local_row": 1367778,
+          "global_row": 369373483,
+          "row264_sha256": "09a9aa351c9a300000ed3394706f20232ddab402b355405e1df74abf7fb0b111"
+        },
+        {
+          "layer": 1,
+          "head": 23,
+          "local_row": 4043220,
+          "global_row": 372048925,
+          "row264_sha256": "416b5c53df4afda6214b3c93254d10a705446173e6ffbf90b600057d64c3eb63"
+        },
+        {
+          "layer": 1,
+          "head": 23,
+          "local_row": 16000462,
+          "global_row": 384006167,
+          "row264_sha256": "5dec0886d0a6b5dcda925e8dddaaeab0807b11285ba7d8ab867d0236270a6d5b"
+        }
+      ]
+    },
+    "14": {
+      "primes": [
+        16000477,
+        16000487,
+        16000499,
+        16000507,
+        16000511,
+        16000573,
+        16000609,
+        16000627,
+        16000667,
+        16000669,
+        16000693,
+        16000697,
+        16000711,
+        16000729,
+        16000759,
+        16000769,
+        16000781,
+        16000799,
+        16000813,
+        16000819,
+        16000841,
+        16000877,
+        16000879,
+        16000889
+      ],
+      "samples": [
+        {
+          "layer": 14,
+          "head": 0,
+          "local_row": 0,
+          "global_row": 0,
+          "row264_sha256": "6d3845f5fba53fa1f9140b7bd0df9a678c18eb3268ee682c861266cbd0a00891"
+        },
+        {
+          "layer": 14,
+          "head": 0,
+          "local_row": 5694456,
+          "global_row": 5694456,
+          "row264_sha256": "49aa10305de20925a4ed855d9b8fef779ef6a805a1ee421baf506a77ca343ebc"
+        },
+        {
+          "layer": 14,
+          "head": 0,
+          "local_row": 8335584,
+          "global_row": 8335584,
+          "row264_sha256": "28a6cbbda57ea1810fd7c95bdd45dccfcb8b7eac450617f06912b775cbac2a35"
+        },
+        {
+          "layer": 14,
+          "head": 0,
+          "local_row": 16000476,
+          "global_row": 16000476,
+          "row264_sha256": "1e7d95aa415fa26bc419e33ad0cab7fd151f26259e87ad20b2704d7a738cb485"
+        },
+        {
+          "layer": 14,
+          "head": 1,
+          "local_row": 0,
+          "global_row": 16000477,
+          "row264_sha256": "2175bae3bbd707c6e8adf7f7f421e8860eb19dfe6f59bd5e57645b882b6c9c60"
+        },
+        {
+          "layer": 14,
+          "head": 1,
+          "local_row": 1872638,
+          "global_row": 17873115,
+          "row264_sha256": "62a6f33a082d97c115674b6b16cb61c11457eda543b9c4061c05fbd3c3ead1a1"
+        },
+        {
+          "layer": 14,
+          "head": 1,
+          "local_row": 6973549,
+          "global_row": 22974026,
+          "row264_sha256": "2c1447e217309b341baeb90fe11804985f77807dd77726af6c01ceb586f69cde"
+        },
+        {
+          "layer": 14,
+          "head": 1,
+          "local_row": 16000486,
+          "global_row": 32000963,
+          "row264_sha256": "3178d3026783295c7b8c874fc2781ec1cb532f617241b90c4bc4a598297cf77b"
+        },
+        {
+          "layer": 14,
+          "head": 2,
+          "local_row": 0,
+          "global_row": 32000964,
+          "row264_sha256": "b3ece3f0896a03695db06a03e3b91d1507d6e1a20b1e44a760ef0d06c30af70a"
+        },
+        {
+          "layer": 14,
+          "head": 2,
+          "local_row": 6656340,
+          "global_row": 38657304,
+          "row264_sha256": "093555e2cd84000294e2e0ee42d2de1c93e977941ce6abbce85414cd3fe1d022"
+        },
+        {
+          "layer": 14,
+          "head": 2,
+          "local_row": 13592168,
+          "global_row": 45593132,
+          "row264_sha256": "52d8b21d971f4230e902434498295db5f9783e80902e93f9cbf6398a7ac867c8"
+        },
+        {
+          "layer": 14,
+          "head": 2,
+          "local_row": 16000498,
+          "global_row": 48001462,
+          "row264_sha256": "0549c8332847e8be2df4d7ac6a5474276705e7ce86909a6edba3f9224413091a"
+        },
+        {
+          "layer": 14,
+          "head": 3,
+          "local_row": 0,
+          "global_row": 48001463,
+          "row264_sha256": "7e948fa02446e0a585b33c95b1720e2d6f98a3830fbab8335fff62884ad103a6"
+        },
+        {
+          "layer": 14,
+          "head": 3,
+          "local_row": 6066028,
+          "global_row": 54067491,
+          "row264_sha256": "3f57ac0eada8b459b24cab4a9813f02091a8f6672b09eb8385593c69e75299be"
+        },
+        {
+          "layer": 14,
+          "head": 3,
+          "local_row": 11015645,
+          "global_row": 59017108,
+          "row264_sha256": "1e9c2e0778167d29757c9b7869ac20b0fa2f3f1e7230daabec8db67292c3e5f0"
+        },
+        {
+          "layer": 14,
+          "head": 3,
+          "local_row": 16000506,
+          "global_row": 64001969,
+          "row264_sha256": "42fe4135d97d8ee6c54f7e05cd3ad74e9b582b8598dfa06e58ce5909d0e549f7"
+        },
+        {
+          "layer": 14,
+          "head": 4,
+          "local_row": 0,
+          "global_row": 64001970,
+          "row264_sha256": "f512fcf16428e0d37cc7460ead51947b68ef171ae82bc849dc49ea2fd822b03d"
+        },
+        {
+          "layer": 14,
+          "head": 4,
+          "local_row": 2420254,
+          "global_row": 66422224,
+          "row264_sha256": "df7f3eec5c8c1c5b2bbf15c9767ed769cc5cd14b286449979048ccf76c72d35f"
+        },
+        {
+          "layer": 14,
+          "head": 4,
+          "local_row": 7316533,
+          "global_row": 71318503,
+          "row264_sha256": "25644992f0abd8310df4c5876f71419bd3dc8d76ef2f3640a21e2aa5090638ed"
+        },
+        {
+          "layer": 14,
+          "head": 4,
+          "local_row": 16000510,
+          "global_row": 80002480,
+          "row264_sha256": "3bea300c1848d7206c5057e1c4bfc3f364595831532caf7a28c610e4ab3057f6"
+        },
+        {
+          "layer": 14,
+          "head": 5,
+          "local_row": 0,
+          "global_row": 80002481,
+          "row264_sha256": "546b69816ede5ec6987e3a492e5627a485ca05df1c70b223d0dbb55c2dec7aaf"
+        },
+        {
+          "layer": 14,
+          "head": 5,
+          "local_row": 2634560,
+          "global_row": 82637041,
+          "row264_sha256": "d494b59e5ee8455fe8515c498005c618281a2bc01df1f80aa17806dea0e77720"
+        },
+        {
+          "layer": 14,
+          "head": 5,
+          "local_row": 3275553,
+          "global_row": 83278034,
+          "row264_sha256": "c9d3395597d7c6924e8daa1dcbd4f12eb52fef521c91962e0b2b369396f087f3"
+        },
+        {
+          "layer": 14,
+          "head": 5,
+          "local_row": 16000572,
+          "global_row": 96003053,
+          "row264_sha256": "80f796100c54c3c577dcde8f8128ddc6ad4ee9544a8b9bf7510ef24a808670b1"
+        },
+        {
+          "layer": 14,
+          "head": 6,
+          "local_row": 0,
+          "global_row": 96003054,
+          "row264_sha256": "2d2e268897b5c5c4152504c92a04a82dbbc5e0c3d315440f48e66b3a5f09020c"
+        },
+        {
+          "layer": 14,
+          "head": 6,
+          "local_row": 6659520,
+          "global_row": 102662574,
+          "row264_sha256": "9390cb2d7b52e9c3b5f6327341327e586e6dbbd9d9bf3ec1fc609f1446e9ee31"
+        },
+        {
+          "layer": 14,
+          "head": 6,
+          "local_row": 14274511,
+          "global_row": 110277565,
+          "row264_sha256": "71c2f8e67d456d9bc12067ed764f32f5e37d95694467e466f66a6c062fc54fdd"
+        },
+        {
+          "layer": 14,
+          "head": 6,
+          "local_row": 16000608,
+          "global_row": 112003662,
+          "row264_sha256": "b6cc15ec4918f3187e30b00bfab7d0359a4f69830edf01ea6e07ecd225c1dd2f"
+        },
+        {
+          "layer": 14,
+          "head": 7,
+          "local_row": 0,
+          "global_row": 112003663,
+          "row264_sha256": "181eb5cf0689a370df8895b7c0621b00f105fa326a206181bdbb64b6407ead57"
+        },
+        {
+          "layer": 14,
+          "head": 7,
+          "local_row": 10197913,
+          "global_row": 122201576,
+          "row264_sha256": "32e0389e15b35a05aff966c10669d4c70a15664d9c556e9a15be776ac45ac4b1"
+        },
+        {
+          "layer": 14,
+          "head": 7,
+          "local_row": 11443657,
+          "global_row": 123447320,
+          "row264_sha256": "b856c75be9aa77f82047f9806de8143020b66cab2d29f58432c8793c801a63ab"
+        },
+        {
+          "layer": 14,
+          "head": 7,
+          "local_row": 16000626,
+          "global_row": 128004289,
+          "row264_sha256": "5882bc4975f6c57a6901affeebe8ed7c885541b59d84d9216ecbba0992c90353"
+        },
+        {
+          "layer": 14,
+          "head": 8,
+          "local_row": 0,
+          "global_row": 128004290,
+          "row264_sha256": "1e4e8439f3278863478dd42213d10c3050f6541a393a8648e1d1beb95aba3eae"
+        },
+        {
+          "layer": 14,
+          "head": 8,
+          "local_row": 10461153,
+          "global_row": 138465443,
+          "row264_sha256": "ec9616db07d57c89fb0c2ae0bfe053a69cbc04c7de7971182a185ed4fcf07faa"
+        },
+        {
+          "layer": 14,
+          "head": 8,
+          "local_row": 15953523,
+          "global_row": 143957813,
+          "row264_sha256": "0d641ce807555954aed3ef337157a05dca65eb32f03104b0b5c060fd30344f09"
+        },
+        {
+          "layer": 14,
+          "head": 8,
+          "local_row": 16000666,
+          "global_row": 144004956,
+          "row264_sha256": "598865844a8878c7f2a3d91a99f63fc0c953042149fc879984ca9715ab7851ee"
+        },
+        {
+          "layer": 14,
+          "head": 9,
+          "local_row": 0,
+          "global_row": 144004957,
+          "row264_sha256": "85650b3de480c9f04684601d71096365bf211a04357710c9f541d2380cb01ac9"
+        },
+        {
+          "layer": 14,
+          "head": 9,
+          "local_row": 507871,
+          "global_row": 144512828,
+          "row264_sha256": "0c0f7ceb2c6a6f1bf528de8eb559723945806a09f0c9e38e5bda691b7ac55ff7"
+        },
+        {
+          "layer": 14,
+          "head": 9,
+          "local_row": 5548483,
+          "global_row": 149553440,
+          "row264_sha256": "1e32552a57d59082a0d28324fcf8dc4cd08ffb87804c704648e8414c3f1eaa8a"
+        },
+        {
+          "layer": 14,
+          "head": 9,
+          "local_row": 16000668,
+          "global_row": 160005625,
+          "row264_sha256": "8329b1e8443953dbc9fa92cabc71c896728dc9f630c5944a8478b9728dedcbdf"
+        },
+        {
+          "layer": 14,
+          "head": 10,
+          "local_row": 0,
+          "global_row": 160005626,
+          "row264_sha256": "bb921fd95753409fa00eedfee1735eec4c54bf217f8e68e32a725284d507165c"
+        },
+        {
+          "layer": 14,
+          "head": 10,
+          "local_row": 48052,
+          "global_row": 160053678,
+          "row264_sha256": "70331349bb1bd0890a2beab913a14d633a08bb7cb1a65f1470cfd27270907d64"
+        },
+        {
+          "layer": 14,
+          "head": 10,
+          "local_row": 845781,
+          "global_row": 160851407,
+          "row264_sha256": "244252387aeb689e54f5b141cc57a886cd8fc594dcdaedc5fc399c0917e5092b"
+        },
+        {
+          "layer": 14,
+          "head": 10,
+          "local_row": 16000692,
+          "global_row": 176006318,
+          "row264_sha256": "b11358f19c3188f722413132d16fc1edb31ce7c5e57fb00cde198520f06bd3bf"
+        },
+        {
+          "layer": 14,
+          "head": 11,
+          "local_row": 0,
+          "global_row": 176006319,
+          "row264_sha256": "0178fde61759cc0bfd89e4946fc70bdfced2fac110eb102075679c3d476be20d"
+        },
+        {
+          "layer": 14,
+          "head": 11,
+          "local_row": 12415135,
+          "global_row": 188421454,
+          "row264_sha256": "9156b61e33c58a61995f8ee7291923138688e2db89789995ccb75aa83a69ecaf"
+        },
+        {
+          "layer": 14,
+          "head": 11,
+          "local_row": 12730938,
+          "global_row": 188737257,
+          "row264_sha256": "4d2230b4743d024fd8abe243df65fda6ba282ec1aead44dd7cbf9e919359e6a3"
+        },
+        {
+          "layer": 14,
+          "head": 11,
+          "local_row": 16000696,
+          "global_row": 192007015,
+          "row264_sha256": "1ed0d7284f4d3d4fd04f8b008e1ef181d9c6bcd894c2bfc4a46a235073b653b7"
+        },
+        {
+          "layer": 14,
+          "head": 12,
+          "local_row": 0,
+          "global_row": 192007016,
+          "row264_sha256": "d554ec31e8bc0c4c187c72ac3caedbfcfee28de249d01e8e0ec4386f325a078e"
+        },
+        {
+          "layer": 14,
+          "head": 12,
+          "local_row": 5734304,
+          "global_row": 197741320,
+          "row264_sha256": "e047dd7be7401b3855a64bda61693633f2b56f76cb33e7ec80e86a0eca3364f2"
+        },
+        {
+          "layer": 14,
+          "head": 12,
+          "local_row": 14003575,
+          "global_row": 206010591,
+          "row264_sha256": "52cbe7929a136bf946507b39e8cc10b815527aab1678973340f8013410e38a08"
+        },
+        {
+          "layer": 14,
+          "head": 12,
+          "local_row": 16000710,
+          "global_row": 208007726,
+          "row264_sha256": "d0bdbb5898afc640ca416ac31cf2be25d1ac3e5b36654db5318c52fbab1d9397"
+        },
+        {
+          "layer": 14,
+          "head": 13,
+          "local_row": 0,
+          "global_row": 208007727,
+          "row264_sha256": "924b0171f118bbcfe040144082acc1ad69449ceaf82b5d7d8a805f4c9c3eeaf9"
+        },
+        {
+          "layer": 14,
+          "head": 13,
+          "local_row": 5619391,
+          "global_row": 213627118,
+          "row264_sha256": "720bc11e742729d0fc35bb17651389187e59a2c7114b98ed59b5694e8290fe29"
+        },
+        {
+          "layer": 14,
+          "head": 13,
+          "local_row": 14246489,
+          "global_row": 222254216,
+          "row264_sha256": "6987b43dba5b27326a4174969a9df4f0b53c4930472186db672df893e6738d0d"
+        },
+        {
+          "layer": 14,
+          "head": 13,
+          "local_row": 16000728,
+          "global_row": 224008455,
+          "row264_sha256": "85b628aa1b803cf252c671dd0efaceb67e91384a5e13a279b01e015e08502cef"
+        },
+        {
+          "layer": 14,
+          "head": 14,
+          "local_row": 0,
+          "global_row": 224008456,
+          "row264_sha256": "4e133fe9bb98f149a265d2e15bb89fca6436b451ab63bef22c174525eb9ae19f"
+        },
+        {
+          "layer": 14,
+          "head": 14,
+          "local_row": 7134890,
+          "global_row": 231143346,
+          "row264_sha256": "6a1e224c73deb223c8b32771af4d0bfc3f5cc1a28c0cf28be4b358f7a24df6bd"
+        },
+        {
+          "layer": 14,
+          "head": 14,
+          "local_row": 12408596,
+          "global_row": 236417052,
+          "row264_sha256": "549b2abfd5756ac53af699d76b912fadcf2652a61dae4aabb85035e69ca73332"
+        },
+        {
+          "layer": 14,
+          "head": 14,
+          "local_row": 16000758,
+          "global_row": 240009214,
+          "row264_sha256": "f0ec9c78fa1ec53de8483bc9f6f6097fb4e3d4d5b12925228053e06efae2ec08"
+        },
+        {
+          "layer": 14,
+          "head": 15,
+          "local_row": 0,
+          "global_row": 240009215,
+          "row264_sha256": "f05b81614b1a4066f345b2ec7ce37f2fd0c8965f86a07ab959a0cc3bb16a375d"
+        },
+        {
+          "layer": 14,
+          "head": 15,
+          "local_row": 4942274,
+          "global_row": 244951489,
+          "row264_sha256": "a9a5745b1cb9e3b9b3e8301ed1d25c24855e9325747d81a22d217d4ca2ddceb5"
+        },
+        {
+          "layer": 14,
+          "head": 15,
+          "local_row": 7522083,
+          "global_row": 247531298,
+          "row264_sha256": "c48d669f317a90424da48722f385a23f527186b4b45b93b623542358a67a208f"
+        },
+        {
+          "layer": 14,
+          "head": 15,
+          "local_row": 16000768,
+          "global_row": 256009983,
+          "row264_sha256": "2a92f920d3b340d837c79d83fc106879aa466f3887233afa641dd91cfe267fbe"
+        },
+        {
+          "layer": 14,
+          "head": 16,
+          "local_row": 0,
+          "global_row": 256009984,
+          "row264_sha256": "c3af86b249a159deb09d1dc2165bdacaa638a794e05b6afdd212b127deb1c5f3"
+        },
+        {
+          "layer": 14,
+          "head": 16,
+          "local_row": 9017415,
+          "global_row": 265027399,
+          "row264_sha256": "0727821db055332152c196ba184230edccfcca867e00767c7558d5af56e693f7"
+        },
+        {
+          "layer": 14,
+          "head": 16,
+          "local_row": 9733297,
+          "global_row": 265743281,
+          "row264_sha256": "d06959a9c9129b179aab9a35abdfdc9f0e522eb1439b87f2925b56c1a7292c97"
+        },
+        {
+          "layer": 14,
+          "head": 16,
+          "local_row": 16000780,
+          "global_row": 272010764,
+          "row264_sha256": "334a26b7decb9f50977a65fcd5de171ec1bde1b7c617c39647eb09aa03bd1263"
+        },
+        {
+          "layer": 14,
+          "head": 17,
+          "local_row": 0,
+          "global_row": 272010765,
+          "row264_sha256": "54b13e6b2d3d8723352d677d21c30fa99d2944615b92b681fbd5121a5ea10572"
+        },
+        {
+          "layer": 14,
+          "head": 17,
+          "local_row": 13189427,
+          "global_row": 285200192,
+          "row264_sha256": "f6e83fa69d386c71454d738f6258b45935704ef32100ed90c3833132c489321b"
+        },
+        {
+          "layer": 14,
+          "head": 17,
+          "local_row": 15638647,
+          "global_row": 287649412,
+          "row264_sha256": "788209c0be8556b634f162afa240746d15a31f63e7a5f6471047f397e78e71a9"
+        },
+        {
+          "layer": 14,
+          "head": 17,
+          "local_row": 16000798,
+          "global_row": 288011563,
+          "row264_sha256": "7260733c9b630e1b960cab164bed4f622f480878114242cea7643bc4f7a3e6fc"
+        },
+        {
+          "layer": 14,
+          "head": 18,
+          "local_row": 0,
+          "global_row": 288011564,
+          "row264_sha256": "06151cdc2100256b867df3ee52f31d9675ca129e3c4d0c1e315bf26d369b8e80"
+        },
+        {
+          "layer": 14,
+          "head": 18,
+          "local_row": 8034884,
+          "global_row": 296046448,
+          "row264_sha256": "76ef93c4e69f289623391fd4daed4956f951f8e35fe5b6439cf9994722dd51f4"
+        },
+        {
+          "layer": 14,
+          "head": 18,
+          "local_row": 10354652,
+          "global_row": 298366216,
+          "row264_sha256": "54f3904b72fcd38780a993e2c6186e9c979d16b10a6ba010cee84bc4b283d104"
+        },
+        {
+          "layer": 14,
+          "head": 18,
+          "local_row": 16000812,
+          "global_row": 304012376,
+          "row264_sha256": "649cb214df757cea7bb0f9455e0d5052f909ef8be0f426c81ddd93c78eeac48b"
+        },
+        {
+          "layer": 14,
+          "head": 19,
+          "local_row": 0,
+          "global_row": 304012377,
+          "row264_sha256": "3aa15489c51f2ed26f204ed84f76faf5d501b315d47c2f7d95a0057796c7eba7"
+        },
+        {
+          "layer": 14,
+          "head": 19,
+          "local_row": 3653086,
+          "global_row": 307665463,
+          "row264_sha256": "0ac055a88433a7ce112f1a60762ab9b0dcebbd9e3a9602009d36b5d27e7a4a80"
+        },
+        {
+          "layer": 14,
+          "head": 19,
+          "local_row": 13521543,
+          "global_row": 317533920,
+          "row264_sha256": "61cdc7d2d20c68500ac1137329ca76082bdae03deafce190d3537d50b4423d21"
+        },
+        {
+          "layer": 14,
+          "head": 19,
+          "local_row": 16000818,
+          "global_row": 320013195,
+          "row264_sha256": "6fc90dc47e1226055bf87fc4f1ced153c8bb613738360d0edfc9afe98167fdd2"
+        },
+        {
+          "layer": 14,
+          "head": 20,
+          "local_row": 0,
+          "global_row": 320013196,
+          "row264_sha256": "a0405119c2a91df0f5f684861fff7d5f6d338249972f9289a20888d0ce2f5e72"
+        },
+        {
+          "layer": 14,
+          "head": 20,
+          "local_row": 6460821,
+          "global_row": 326474017,
+          "row264_sha256": "9df61e25d983707bcb369a8578ac00685703cb52ccb7a8cf4c825cec96dfdc8b"
+        },
+        {
+          "layer": 14,
+          "head": 20,
+          "local_row": 6616117,
+          "global_row": 326629313,
+          "row264_sha256": "db2ea9486ed51c85e923a15997788f598c16f4c9c5c18a011c8dafb2e4116972"
+        },
+        {
+          "layer": 14,
+          "head": 20,
+          "local_row": 16000840,
+          "global_row": 336014036,
+          "row264_sha256": "2f174f165c455b00d4f002b50aa87a57e9386be1e349ffaf73c3b984b1c9f110"
+        },
+        {
+          "layer": 14,
+          "head": 21,
+          "local_row": 0,
+          "global_row": 336014037,
+          "row264_sha256": "0a3e0557a31fd752069e03a6054105663a94b63ee724ce6c2a153155874391c7"
+        },
+        {
+          "layer": 14,
+          "head": 21,
+          "local_row": 6958397,
+          "global_row": 342972434,
+          "row264_sha256": "155e0d63ff65c724114cb5c875becbf6b44d16b576c2bf97b2015ab4f070a543"
+        },
+        {
+          "layer": 14,
+          "head": 21,
+          "local_row": 11008614,
+          "global_row": 347022651,
+          "row264_sha256": "9a7431a432170a23b68bda21dd36a52fd29290b1a28e2b946345643277883016"
+        },
+        {
+          "layer": 14,
+          "head": 21,
+          "local_row": 16000876,
+          "global_row": 352014913,
+          "row264_sha256": "7e972dd88694bcc9cff6534da8e17da5bfcd9f62cbe9040f812845e80de07b07"
+        },
+        {
+          "layer": 14,
+          "head": 22,
+          "local_row": 0,
+          "global_row": 352014914,
+          "row264_sha256": "3909f20201252b6f43810789ca59a463d436a851ab56bd6f35979351e65c308e"
+        },
+        {
+          "layer": 14,
+          "head": 22,
+          "local_row": 5243072,
+          "global_row": 357257986,
+          "row264_sha256": "0394090ae672c4b2518dd824413e471e458305bb1f2112f8a16568c7be1b343b"
+        },
+        {
+          "layer": 14,
+          "head": 22,
+          "local_row": 5559271,
+          "global_row": 357574185,
+          "row264_sha256": "673541035937a3d7679abc3c187bc51b4d24fe2d0a2efc6a92bab0d3d65b34f8"
+        },
+        {
+          "layer": 14,
+          "head": 22,
+          "local_row": 16000878,
+          "global_row": 368015792,
+          "row264_sha256": "b70edfeddcf84aa2055a60dbfb56d24e40b38d8e9bca07e1dbcdc288144ce6b9"
+        },
+        {
+          "layer": 14,
+          "head": 23,
+          "local_row": 0,
+          "global_row": 368015793,
+          "row264_sha256": "4a8f90c9db32a96b94266976dfb175a68db292204881e2211c8e4d4f7974bb84"
+        },
+        {
+          "layer": 14,
+          "head": 23,
+          "local_row": 6679196,
+          "global_row": 374694989,
+          "row264_sha256": "d697c659ea91ebe56fa9b301373562551cd9b8ccdf9ad96bdae52efbeb4c3eda"
+        },
+        {
+          "layer": 14,
+          "head": 23,
+          "local_row": 11503496,
+          "global_row": 379519289,
+          "row264_sha256": "bdf3df2641fd086814d2860b11ccbd818eb720920d7d7756e39525789c1d5895"
+        },
+        {
+          "layer": 14,
+          "head": 23,
+          "local_row": 16000888,
+          "global_row": 384016681,
+          "row264_sha256": "1b7f6a576cf153f495f58104c542af300fd4757e21a9f62a14a0c2dab4cae122"
+        }
+      ]
+    }
+  },
+  "upstream_recipe": {
+    "engine_pin": "631bf2a37e61f30b8865b9f3ba1ac933370c8e0d",
+    "url": "https://github.com/charlie12345/vLLM-AMD/blob/631bf2a37e61f30b8865b9f3ba1ac933370c8e0d/docker/entrypoint.py",
+    "profile": "ds41"
+  }
+}

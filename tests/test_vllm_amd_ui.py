@@ -1,0 +1,286 @@
+from unittest import IsolatedAsyncioTestCase
+from unittest.mock import patch
+
+from textual.app import App, ComposeResult
+from textual.containers import VerticalScroll
+from textual.widgets import Input, Label
+
+from ai_toolbox_cockpit.backends.vllm.amd_server import AmdPairControls
+from ai_toolbox_cockpit.settings import get_backend_settings
+from ai_toolbox_cockpit.widgets import SearchableSelect
+from ai_toolbox_cockpit.backends.vllm.server import VllmServerPanel
+from types import SimpleNamespace
+from contextlib import nullcontext
+
+
+class ControlsApp(App):
+    def compose(self) -> ComposeResult:
+        with VerticalScroll():
+            yield AmdPairControls(id="controls")
+
+
+class ServerApp(App):
+    def __init__(self):
+        super().__init__()
+        self.toolbox_catalog = SimpleNamespace(toolboxes={
+            "native": SimpleNamespace(image="localhost/vllm-amd:qualified", backend_config={
+                "engine_selector": {"id": "vllm-amd"}, "supported_model_ids": ["vllm-amd-deepseek41-flash1017-native"]}),
+            "generic": SimpleNamespace(image="example/vllm:latest", backend_config={}),
+        })
+
+    def compose(self):
+        yield VllmServerPanel()
+
+
+class AmdParentPanelTests(IsolatedAsyncioTestCase):
+    async def test_native_preview_context_and_owned_launch_bypass_generic_paths(self):
+        import tempfile
+        from pathlib import Path
+        from ai_toolbox_cockpit.widgets import CockpitCheckbox, ConfirmModal
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}), patch.object(VllmServerPanel, "on_mount"):
+            app = ServerApp()
+            async with app.run_test(size=(120, 50)) as pilot:
+                panel = app.query_one(VllmServerPanel)
+                panel._policy_by_id = {"vllm-amd-deepseek41-flash1017-native": {"id": "vllm-amd-deepseek41-flash1017-native", "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017", "requires_local_model": True}}
+                for selector, values in (("#vllm-engine", [("Podman", "podman")]), ("#vllm-image", [("Native", "native"), ("Generic", "generic")])):
+                    widget = panel.query_one(selector, SearchableSelect)
+                    widget.set_options(values)
+                    widget.value = values[0][1]
+                await pilot.pause()
+                controls = panel.query_one(AmdPairControls)
+                self.assertTrue(controls.display)
+                self.assertFalse(panel.query_one("#vllm-standard-limits").display)
+                self.assertFalse(panel.query_one("#vllm-standard-speculation").display)
+                controls.query_one("#vllm-amd-context", Input).value = "2097152"
+                panel._apply_model_policy("vllm-amd-deepseek41-flash1017-native")
+                self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")
+                for key, value in {"coordinator": "192.0.2.10", "local_address": "192.0.2.10", "control_interface": "eth0", "layout": "/layout.json", "cache": "/cache"}.items():
+                    controls.query_one("#vllm-amd-" + key, Input).value = value
+                panel.query_one("#vllm-local-model", Input).value = "/prepared"
+                # A stale generic cache-reset selection must not affect this engine.
+                panel.query_one("#vllm-reset-caches", CockpitCheckbox).value = True
+                argv = ["podman", "run", "--max-model-len", "2097152"]
+                with patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_node") as node, patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_checkpoint") as checkpoint, patch("ai_toolbox_cockpit.backends.vllm.amd.build_amd_server_cmd", return_value=argv) as build, patch("ai_toolbox_cockpit.backends.vllm.server.checkpoint_ready", side_effect=AssertionError("generic readiness")), patch("ai_toolbox_cockpit.backends.vllm.server.run_amd_server") as run, patch.object(app, "suspend", return_value=nullcontext()):
+                    panel._prepare_start()
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, ConfirmModal)
+                    self.assertIn("2097152", app.screen.message)
+                    self.assertNotIn("\\n", app.screen.message)
+                    self.assertEqual(build.call_args.kwargs["options"].context, 2097152)
+                    self.assertEqual(build.call_args.kwargs["model_directory"], Path("/prepared"))
+                    panel._start_confirmed(True)
+                    run.assert_called_once()
+                    run.call_args.kwargs["preflight"]()
+                    self.assertEqual(node.call_count, 2)
+                    self.assertEqual(checkpoint.call_count, 2)
+                    await app.pop_screen()
+                panel.query_one("#vllm-image", SearchableSelect).value = "generic"
+                await pilot.pause()
+                self.assertFalse(controls.display)
+                self.assertTrue(panel.query_one("#vllm-standard-limits").display)
+
+
+class AmdControlTests(IsolatedAsyncioTestCase):
+    async def test_context_above_native_survives_refresh_and_restart(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
+            app = ControlsApp()
+            async with app.run_test(size=(100, 40)) as pilot:
+                controls = app.query_one(AmdPairControls)
+                controls.select_model("vllm-amd-deepseek41-flash1017-native")
+                await pilot.pause()
+                controls.query_one("#vllm-amd-context", Input).value = "2097152"
+                await pilot.pause()
+                controls.select_model("vllm-amd-deepseek41-flash1017-native")
+                self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")
+                saved = get_backend_settings("vllm")["amd_nodes"]["vllm-amd-deepseek41-flash1017-native"]
+                self.assertEqual(saved["context"], "2097152")
+            app = ControlsApp()
+            async with app.run_test(size=(100, 40)) as pilot:
+                controls = app.query_one(AmdPairControls)
+                controls.select_model("vllm-amd-deepseek41-flash1017-native")
+                await pilot.pause()
+                self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")
+
+    async def test_modes_and_roles_keep_visible_labels(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
+            app = ControlsApp()
+            async with app.run_test(size=(100, 40)) as pilot:
+                controls = app.query_one(AmdPairControls)
+                controls.select_model("vllm-amd-deepseek41-flash1017-native")
+                await pilot.pause()
+                self.assertIn("Speculative decoding", str(controls.query_one("#vllm-amd-speculation-label", Label).render()))
+                self.assertIn("Concurrent requests", str(controls.query_one("#vllm-amd-concurrent_requests-label", Label).render()))
+                self.assertEqual(controls.query_one("#vllm-amd-speculation", SearchableSelect).value, "dspark")
+                self.assertFalse(controls.query_one("#vllm-amd-draft_tokens", Input).disabled)
+                controls.query_one("#vllm-amd-speculation", SearchableSelect).value = "baseline"
+                await pilot.pause()
+                self.assertTrue(controls.query_one("#vllm-amd-draft_tokens", Input).disabled)
+                controls.query_one("#vllm-amd-speculation", SearchableSelect).value = "dspark"
+                controls.query_one("#vllm-amd-role", SearchableSelect).value = "worker"
+                await pilot.pause()
+                self.assertFalse(controls.query_one("#vllm-amd-draft_tokens", Input).disabled)
+                self.assertTrue(controls.query_one("#vllm-amd-api_port", Input).disabled)
+
+    async def test_saved_controls_reach_typed_options_without_context_ceiling(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
+            app = ControlsApp()
+            async with app.run_test(size=(100, 40)) as pilot:
+                controls = app.query_one(AmdPairControls)
+                controls.select_model("vllm-amd-deepseek41-flash1017-native")
+                values = {"coordinator": "192.0.2.10", "local_address": "192.0.2.10",
+                          "control_interface": "eth0", "context": "4194304"}
+                for name, value in values.items():
+                    controls.query_one("#vllm-amd-" + name, Input).value = value
+                await pilot.pause()
+                self.assertEqual(controls.options().context, 4194304)
+                controls.query_one("#vllm-amd-context", Input).value = "1e6"
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    controls.options()
+
+
+class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
+    async def test_named_engine_worker_acquisition_survives_restart(self):
+        import tempfile
+        from ai_toolbox_cockpit.app import AiToolboxCockpitApp
+        from textual.widgets import TabbedContent, Button
+        from ai_toolbox_cockpit.backends.vllm.models import VllmModelPanel
+        with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", {"XDG_CONFIG_HOME": root}), patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed"), patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update"), patch("ai_toolbox_cockpit.app.available_update", return_value=None), patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=[]):
+            for restart in (False, True):
+                app = AiToolboxCockpitApp()
+                async with app.run_test(size=(160, 50)) as pilot:
+                    app.query_one("#platform-select", SearchableSelect).value = "strix-halo"
+                    app.query_one(TabbedContent).active = "tab-models"
+                    app.query_one("#model-backend-select", SearchableSelect).value = "vllm-amd"
+                    await pilot.pause()
+                    panel = app.query_one(VllmModelPanel)
+                    self.assertEqual([item["id"] for item in panel.engine_entries()], ["vllm-amd-deepseek41-flash1017-native"])
+                    self.assertEqual(str(panel.query_one("#vllm-prepare", Button).label), "Prepare checkpoint")
+                    role = panel.query_one("#vllm-download-amd-role", SearchableSelect)
+                    if not restart:
+                        role.value = "1"
+                        await pilot.pause()
+                    self.assertEqual(role.value, "1")
+                    selected, rank, _ = panel._amd_acquisition(panel.selected_artifact())
+                    self.assertEqual(rank, 1)
+                    self.assertEqual(len(selected["download"]["files"]), 5)
+                    app.query_one(TabbedContent).active = "tab-servers"
+                    app.query_one("#server-backend-select", SearchableSelect).value = "vllm-amd"
+                    await pilot.pause()
+                    server = app.query_one(VllmServerPanel)
+                    self.assertTrue(server.query_one(AmdPairControls).display)
+                    self.assertEqual(server.query_one("#vllm-amd-role", SearchableSelect).value, "worker")
+                    self.assertEqual(server.query_one("#vllm-model", SearchableSelect).value, "vllm-amd-deepseek41-flash1017-native")
+
+
+class AmdCompactUiTests(IsolatedAsyncioTestCase):
+    async def test_worker_baseline_ignores_disabled_fields_and_preserves_values(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict('os.environ', {'XDG_CONFIG_HOME': config}):
+            app = ControlsApp()
+            async with app.run_test(size=(80, 24)) as pilot:
+                controls = app.query_one(AmdPairControls)
+                controls.select_model('vllm-amd-deepseek41-flash1017-native')
+                for key, value in {'coordinator':'192.0.2.10','local_address':'192.0.2.11','control_interface':'eth0','api_host':'invalid','api_port':'invalid','draft_tokens':'invalid','kv_cache_gib':'7.3125','context':'2097152'}.items():
+                    controls.query_one('#vllm-amd-'+key, Input).value = value
+                controls.query_one('#vllm-amd-role', SearchableSelect).value = 'worker'
+                controls.query_one('#vllm-amd-speculation', SearchableSelect).value = 'baseline'
+                await pilot.pause()
+                options = controls.options()
+                self.assertEqual(options.context, 2097152)
+                self.assertEqual(options.kv_cache_bytes, 7851737088)
+                self.assertFalse(controls.query_one('#vllm-amd-draft_tokens-row').display)
+                self.assertEqual(controls.values()['api_port'], 'invalid')
+                self.assertEqual(controls.values()['draft_tokens'], 'invalid')
+                controls.query_one('#vllm-amd-speculation', SearchableSelect).value = 'dspark'
+                await pilot.pause()
+                with self.assertRaisesRegex(ValueError, 'Draft tokens'):
+                    controls.options()
+
+    async def test_invalid_advanced_input_opens_its_group(self):
+        import tempfile
+        from textual.widgets import Collapsible
+        with tempfile.TemporaryDirectory() as config, patch.dict('os.environ', {'XDG_CONFIG_HOME': config}):
+            app = ControlsApp()
+            async with app.run_test(size=(80,24)) as pilot:
+                controls=app.query_one(AmdPairControls)
+                controls.select_model('vllm-amd-deepseek41-flash1017-native')
+                controls.query_one('#vllm-amd-api_port',Input).value='bad'
+                self.assertTrue(controls.query_one('#vllm-amd-advanced',Collapsible).collapsed)
+                with self.assertRaisesRegex(ValueError,'API port'):
+                    controls.options()
+                await pilot.pause()
+                self.assertFalse(controls.query_one('#vllm-amd-advanced',Collapsible).collapsed)
+                self.assertEqual(app.focused,controls.query_one('#vllm-amd-api_port'))
+                controls.query_one('#vllm-amd-advanced',Collapsible).collapsed=True
+                controls.query_one('#vllm-amd-api_port',Input).value='70000'
+                with self.assertRaisesRegex(ValueError,'API port.*65535'):
+                    controls.options()
+                await pilot.pause()
+                self.assertFalse(controls.query_one('#vllm-amd-advanced',Collapsible).collapsed)
+                controls.query_one('#vllm-amd-layout',Input).value='/layout.json'
+                controls.query_one('#vllm-amd-cache',Input).value=''
+                controls.query_one('#vllm-amd-advanced',Collapsible).collapsed=True
+                with self.assertRaisesRegex(ValueError,'runtime cache directory'):
+                    controls.paths()
+                await pilot.pause()
+                self.assertFalse(controls.query_one('#vllm-amd-advanced',Collapsible).collapsed)
+
+    async def test_compact_confirmation_actions_fit_with_long_command_at_80x24(self):
+        from ai_toolbox_cockpit.app import AiToolboxCockpitApp
+        from ai_toolbox_cockpit.backends.vllm.amd_server import AmdLaunchConfirmModal
+        from textual.widgets import Button,Collapsible
+        class ModalApp(App):
+            CSS=AiToolboxCockpitApp.CSS
+        app=ModalApp()
+        result=[]
+        async with app.run_test(size=(80,24)) as pilot:
+            modal=AmdLaunchConfirmModal('Start API node?\nCoordinator 192.0.2.10:29500\nContext 262144 · Concurrent requests 2\nSpeculative decoding: DSpark (4 draft tokens)',copy_text='podman run '+('--long-option abcdefghijklmnopqrstuvwxyz '*80))
+            app.push_screen(modal,result.append)
+            await pilot.pause()
+            for expanded in (False,True):
+                modal.query_one(Collapsible).collapsed=not expanded
+                await pilot.pause()
+                for selector in ('#btn_yes','#btn_copy','#btn_no'):
+                    region=modal.query_one(selector,Button).region
+                    self.assertGreater(region.width,0)
+                    self.assertGreaterEqual(region.x,0)
+                    self.assertLessEqual(region.right,80)
+                    self.assertGreaterEqual(region.y,0)
+                    self.assertLessEqual(region.bottom,24)
+            await pilot.press('escape')
+            await pilot.pause()
+            self.assertEqual(result,[False])
+
+class AmdSelectedProfileTests(IsolatedAsyncioTestCase):
+    async def test_model_changes_use_own_defaults_preserve_overrides_and_show_supported_mode(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict('os.environ', {'XDG_CONFIG_HOME': config}):
+            app=ControlsApp()
+            async with app.run_test(size=(100,40)) as pilot:
+                controls=app.query_one(AmdPairControls)
+                for model_id,profile,mode,count,context in (
+                    ('vllm-amd-deepseek41-flash1017-native','ds41','dspark',4,262144),
+                    ('vllm-amd-glm53-reap25-mlx4','glm53reap','dspark',8,65536),
+                    ('vllm-amd-qwen38-flash-next-fp8','qwen38','mtp',5,131072),
+                    ('vllm-amd-glm53-flash-nvfp4','glm53','mtp',5,131072),
+                ):
+                    controls.select_model(model_id)
+                    for key,value in {'coordinator':'192.0.2.10','local_address':'192.0.2.10','control_interface':'eth0'}.items():
+                        controls.query_one('#vllm-amd-'+key,Input).value=value
+                    await pilot.pause()
+                    selected=controls.options()
+                    self.assertEqual((selected.profile_id,selected.speculation,selected.draft_tokens,selected.context),(profile,mode,count,context))
+                    self.assertEqual(controls.query_one('#vllm-amd-draft_directory-row').display,profile=='glm53reap')
+                    self.assertEqual(controls.query_one('#vllm-amd-engram_source-row').display,profile=='ds41')
+                    controls.query_one('#vllm-amd-context',Input).value='4194304'
+                    await pilot.pause()
+                controls.select_model('vllm-amd-glm53-reap25-mlx4')
+                await pilot.pause()
+                self.assertEqual(controls.options().context,4194304)
+                controls.query_one('#vllm-amd-speculation',SearchableSelect).value='baseline'
+                await pilot.pause()
+                self.assertFalse(controls.query_one('#vllm-amd-draft_directory-row').display)
+                self.assertFalse(controls.query_one('#vllm-amd-draft_tokens-row').display)

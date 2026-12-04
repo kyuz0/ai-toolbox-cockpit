@@ -1,0 +1,50 @@
+{
+  "repository": "kyuz0/DeepSeek-V4.1-Flash-1017-vllm-amd-engram-tp2",
+  "revision": "c5c129b2c3a8335cb36a691495e9c9d2aa4a302d",
+  "model_repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "model_revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+  "encoding": "e4m3_e8m0_32_row264",
+  "engine_revision": "631bf2a37e61f30b8865b9f3ba1ac933370c8e0d",
+  "ranks": {
+    "0": {
+      "manifest_sha256": "59d7e5d8f1fc6740bbae1baf53e2e04fc45a0ab9f880cdd53bc29c27c74691cb",
+      "files": {
+        "engram-L1.bin": {
+          "bytes": 50688459360,
+          "blob_id": "2408d704161947e0b7973f8fe719fe4cb05c373c",
+          "lfs_sha256": "04a2f527b22cd3018e90368b29531896c56494b6277e28832a96f71b29096e9b"
+        },
+        "engram-L14.bin": {
+          "bytes": 50689852224,
+          "blob_id": "19f99abbaf1a0ccba13182a464e00bf44c30210b",
+          "lfs_sha256": "6b63748de0c4475b97d379e744cebbed17af440d3d285be63a26a81fc188fd6e"
+        },
+        "engram_manifest.json": {
+          "bytes": 4743,
+          "blob_id": "1749435135a5b2def9ac7e66b871f8166283f482",
+          "lfs_sha256": null
+        }
+      }
+    },
+    "1": {
+      "manifest_sha256": "7ba9fe3429ba384df4152f065df6f3c048ecc6e0d110aa0b432074421c7fb5ec",
+      "files": {
+        "engram-L1.bin": {
+          "bytes": 50689168992,
+          "blob_id": "599e40136020e3513f4e07f4ebf346a3c6a1e898",
+          "lfs_sha256": "5f0ff2f10ed8101bf4deeb3be0c0fb7b9b6c5b57731c7327dee8267bd63ad035"
+        },
+        "engram-L14.bin": {
+          "bytes": 50690551824,
+          "blob_id": "f417af2b069046a630b5b75c81444c9c200d0562",
+          "lfs_sha256": "a4110cc97e29218a72f425dc523235369bc44b9c4b68142d9c2265b6114d61ab"
+        },
+        "engram_manifest.json": {
+          "bytes": 4791,
+          "blob_id": "61e2483f4c4dc6822615931deb8c9f6a87301ff9",
+          "lfs_sha256": null
+        }
+      }
+    }
+  }
+}

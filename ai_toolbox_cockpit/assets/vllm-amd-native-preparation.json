@@ -1,0 +1,168 @@
+{
+  "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+  "source_index_sha256": "74b0686a3d2891980d5e303251b075a3bccae2c2ff650747db2620a649b98fa8",
+  "original_payload_bytes": 510286023000,
+  "original_tensors": 96085,
+  "prepared_payload_bytes": 307527990600,
+  "prepared_tensors": 96081,
+  "mtp_tensors": 2401,
+  "projections": [
+    {
+      "layer": 1,
+      "source_file": "model-00047-of-00048.safetensors",
+      "source_bytes": 101535150936,
+      "tail_offset": 101377629016,
+      "tail_length": 157521920,
+      "tail_sha256": "70d58cdf8282d7aefb39b3a519e87b8b5f0ddef2c47cfb4a3e03226ef0ce430a",
+      "source_header": {
+        "layers.1.engram.embed.weight": {
+          "dtype": "F8_E4M3",
+          "shape": [
+            384006168,
+            256
+          ],
+          "data_offsets": [
+            0,
+            98305579008
+          ]
+        },
+        "layers.1.engram.embed.scale": {
+          "dtype": "F8_E8M0",
+          "shape": [
+            384006168,
+            8
+          ],
+          "data_offsets": [
+            98305579008,
+            101377628352
+          ]
+        },
+        "layers.1.engram.q_weight": {
+          "dtype": "BF16",
+          "shape": [
+            4,
+            5120
+          ],
+          "data_offsets": [
+            101377628352,
+            101377669312
+          ]
+        },
+        "layers.1.engram.k_weight": {
+          "dtype": "BF16",
+          "shape": [
+            4,
+            5120
+          ],
+          "data_offsets": [
+            101377669312,
+            101377710272
+          ]
+        },
+        "layers.1.engram.wkv.weight": {
+          "dtype": "F8_E4M3",
+          "shape": [
+            25600,
+            6144
+          ],
+          "data_offsets": [
+            101377710272,
+            101534996672
+          ]
+        },
+        "layers.1.engram.wkv.scale": {
+          "dtype": "F8_E8M0",
+          "shape": [
+            800,
+            192
+          ],
+          "data_offsets": [
+            101534996672,
+            101535150272
+          ]
+        }
+      },
+      "source_header_bytes": 656,
+      "output_sha256": "4295d2e4c6da71cb0f91c3936b019993f60dfbcdd395bdca0ad403f6a1c9a34e"
+    },
+    {
+      "layer": 14,
+      "source_file": "model-00048-of-00048.safetensors",
+      "source_bytes": 101537926640,
+      "tail_offset": 101380404720,
+      "tail_length": 157521920,
+      "tail_sha256": "b6fcc9068ed26fee588c24d2dd4ae0ac63531b96afdf76c9a71c19f4ada98bea",
+      "source_header": {
+        "layers.14.engram.embed.weight": {
+          "dtype": "F8_E4M3",
+          "shape": [
+            384016682,
+            256
+          ],
+          "data_offsets": [
+            0,
+            98308270592
+          ]
+        },
+        "layers.14.engram.embed.scale": {
+          "dtype": "F8_E8M0",
+          "shape": [
+            384016682,
+            8
+          ],
+          "data_offsets": [
+            98308270592,
+            101380404048
+          ]
+        },
+        "layers.14.engram.q_weight": {
+          "dtype": "BF16",
+          "shape": [
+            4,
+            5120
+          ],
+          "data_offsets": [
+            101380404048,
+            101380445008
+          ]
+        },
+        "layers.14.engram.k_weight": {
+          "dtype": "BF16",
+          "shape": [
+            4,
+            5120
+          ],
+          "data_offsets": [
+            101380445008,
+            101380485968
+          ]
+        },
+        "layers.14.engram.wkv.weight": {
+          "dtype": "F8_E4M3",
+          "shape": [
+            25600,
+            6144
+          ],
+          "data_offsets": [
+            101380485968,
+            101537772368
+          ]
+        },
+        "layers.14.engram.wkv.scale": {
+          "dtype": "F8_E8M0",
+          "shape": [
+            800,
+            192
+          ],
+          "data_offsets": [
+            101537772368,
+            101537925968
+          ]
+        }
+      },
+      "source_header_bytes": 664,
+      "output_sha256": "ff60025e3bf57e96579577cf517263d07469fcd43f4c3a0e80ca9ea4b5945262"
+    }
+  ]
+}

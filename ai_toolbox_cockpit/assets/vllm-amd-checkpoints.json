@@ -1,0 +1,65 @@
+{
+  "glm53reap": {
+    "profile_id": "glm53reap",
+    "repository": "pipenetwork/GLM-5.3-REAP25-MLX-4bit",
+    "revision": "7b0dbffaba27d46d7ce8d3b1d83fbeefe98da6a9",
+    "expected_metadata": {
+      "chat_template.jinja": "69bb3ab52067898e2466b855407636de559568947f367945842aabcb7fcc1705",
+      "config.json": "460345e848e6d5d3e9c66bf7ad54c5a6272a292fc95c9e1422232788dada4ddc",
+      "generation_config.json": "ac76b43d8683d3b930126870fc8be73d8679308fe752fa1f381096d8354f6a55",
+      "glm_moe_dsa.py": "3e5a6353795b8159ed092df2b7c32ee1028a25284521d6416869c7a0027fd4ec",
+      "model.safetensors.index.json": "90844a6fac70aac4f3feadcd647de8f15857589ad26a7269733f1a9e8acc2a12",
+      "tokenizer.json": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+      "tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc"
+    },
+    "index_sha256": "90844a6fac70aac4f3feadcd647de8f15857589ad26a7269733f1a9e8acc2a12",
+    "expected_files": {
+      "model-00001.safetensors": 10009806748,
+      "model-00002.safetensors": 11152526080,
+      "model-00003.safetensors": 10001368511,
+      "model-00004.safetensors": 11140081626,
+      "model-00005.safetensors": 11129725572,
+      "model-00006.safetensors": 10018200867,
+      "model-00007.safetensors": 11098903056,
+      "model-00008.safetensors": 11011022333,
+      "model-00009.safetensors": 10039389811,
+      "model-00010.safetensors": 10825051267,
+      "model-00011.safetensors": 10019385483,
+      "model-00012.safetensors": 10051731100,
+      "model-00013.safetensors": 10917657192,
+      "model-00014.safetensors": 10061615027,
+      "model-00015.safetensors": 10929078432,
+      "model-00016.safetensors": 10073384358,
+      "model-00017.safetensors": 10074274208,
+      "model-00018.safetensors": 10591111992,
+      "model-00019.safetensors": 10058498283,
+      "model-00020.safetensors": 10039027924,
+      "model-00021.safetensors": 10748186803,
+      "model-00022.safetensors": 11138677142,
+      "model-00023.safetensors": 10000428661,
+      "model-00024.safetensors": 11153555857,
+      "model-00025.safetensors": 11045277268,
+      "model-00026.safetensors": 10043017685,
+      "model-00027.safetensors": 11045453462,
+      "model-00028.safetensors": 11029436760,
+      "model-00029.safetensors": 11189607849,
+      "model-00030.safetensors": 9988143471
+    },
+    "model_mount": "/models/main",
+    "engram_layers": {},
+    "draft": {
+      "expected_metadata": {
+        "config.json": "8b9e5e3b0889a3e788c5b9025210593bc5a549ac4e6a8dcd0e960c86022745e5",
+        "config.py": "2f4381ff2eb9de506c6ba09bc17f83d0aee871f75651f6303b2e4b581e9b4ca1"
+      },
+      "expected_files": {
+        "model.safetensors": 2499134874
+      },
+      "header_sha256": {
+        "model.safetensors": "fc80e1cfbfeb987caaed42c0c717600418b7f811b7af24f36a15e6ee6745b0fd"
+      },
+      "repository": "RedHatAI/GLM-5.3-speculator.dspark",
+      "revision": "2c78becf7a5fd2128fb74284c850dc0ef2ce46ef"
+    }
+  }
+}

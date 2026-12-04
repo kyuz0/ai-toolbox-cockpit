@@ -751,7 +751,7 @@ class ToolboxCatalog:
             if not isinstance(local_image, bool) or (local_image and not image.startswith("localhost/")):
                 raise CatalogError(f"{context}.backend_config.local_image must be boolean and local images must use a localhost/ reference")
             preparation = backend_config.get("checkpoint_preparation")
-            if preparation is not None and (backend != "vllm" or preparation != "ggz14-mtp-fp8"):
+            if preparation is not None and (backend != "vllm" or preparation not in {"ggz14-mtp-fp8", "vllm-amd-deepseek-native"}):
                 raise CatalogError(f"{context}.checkpoint_preparation is unsupported")
             selector = backend_config.get("engine_selector")
             if selector is not None:

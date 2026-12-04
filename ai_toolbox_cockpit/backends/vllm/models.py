@@ -4,6 +4,7 @@ from pathlib import Path
 import json
 import shlex
 import subprocess
+import sys
 
 from huggingface_hub import HfApi
 from textual import on, work
@@ -20,6 +21,7 @@ from ai_toolbox_cockpit.widgets import ConfirmModal, SearchableSelect
 from .runner import apply_toolbox_policy_overrides
 from .model_manager import build_prepare_cmd, checkpoint_ready, get_download_cmd, incomplete_files, requires_preparation
 from ai_toolbox_cockpit.settings import get_backend_settings, save_backend_settings
+from .amd_acquisition import PREPARATION as AMD_PREPARATION, download_entry
 
 
 def cache_directory_for_repo(cache_root: Path, repo_id: str) -> Path:
@@ -50,10 +52,18 @@ class VllmModelPanel(BackendModelPanel):
                     with Horizontal(classes="inline-row"):
                         yield Label(label, id=f"vllm-download-{key}-label", classes="inline-label")
                         yield Input(id=f"vllm-download-{key}")
+                with Vertical(id="vllm-amd-acquisition"):
+                    with Horizontal(classes="inline-row"):
+                        yield Label("Node role", classes="inline-label")
+                        yield SearchableSelect("Select node role", id="vllm-download-amd-role")
+                    with Horizontal(classes="inline-row"):
+                        yield Label("Shard placement file", classes="inline-label")
+                        yield Input(placeholder="Optional JSON; default stores main weights on the API node", id="vllm-download-amd-placement")
                 yield Static("", id="vllm-download-details", classes="panel-copy")
                 with Horizontal(classes="inline-row"):
                     yield Button("Download / Repair", id="vllm-download", variant="success")
                     yield Button("Prepare MXFP4", id="vllm-prepare", variant="primary")
+                    yield Button("Download Engram tables", id="vllm-engram", disabled=True)
             with Vertical(classes="model-zone"):
                 yield Label("Hugging Face cache", classes="zone-title")
                 with Horizontal(classes="inline-row"):
@@ -82,6 +92,10 @@ class VllmModelPanel(BackendModelPanel):
         artifact = self.query_one("#vllm-download-artifact", SearchableSelect)
         artifact.set_options([(entry["name"], entry["id"]) for entry in entries])
         artifact.value = entries[0]["id"] if entries else ""
+        role = self.query_one("#vllm-download-amd-role", SearchableSelect)
+        role.set_options([("API node", "0"), ("Worker", "1")])
+        role.value = "0"
+        self.query_one("#vllm-amd-acquisition").display = False
         engines = [item.value for item in detect_container_engines()]
         engine = self.query_one("#vllm-download-engine", SearchableSelect)
         engine.set_options([(item, item) for item in engines])
@@ -103,8 +117,16 @@ class VllmModelPanel(BackendModelPanel):
                 paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
                 original = Path(paths.get("source", entry["download"]["directory"])).expanduser()
                 local_directory = paths.get("prepared", local_directory) if requires_preparation(entry) else paths.get("source", local_directory)
-                complete = not incomplete_files(entry, original)
-                cached = complete and (not requires_preparation(entry) or bool(local_directory and checkpoint_ready(Path(local_directory).expanduser())))
+                if entry.get("preparation") == AMD_PREPARATION:
+                    try:
+                        selected, rank, placement = self._amd_acquisition(entry)
+                        complete = not incomplete_files(selected, original)
+                        cached = complete and bool(local_directory and self._amd_ready(Path(local_directory).expanduser(), rank, placement, model_id=entry["id"]))
+                    except (OSError, ValueError):
+                        cached = False
+                else:
+                    complete = not incomplete_files(entry, original)
+                    cached = complete and (not requires_preparation(entry) or bool(local_directory and checkpoint_ready(Path(local_directory).expanduser())))
             else:
                 cached = bool(local_directory and checkpoint_ready(Path(local_directory).expanduser()))
             toolbox = self.app.toolbox_catalog.toolboxes.get(self._engine_toolbox_id)
@@ -192,7 +214,7 @@ class VllmModelPanel(BackendModelPanel):
         if not self.is_mounted:
             return
         entries = [item for item in self.app.toolbox_catalog.platform_toolboxes(platform_id)
-                   if item.backend == "vllm" and item.backend_config.get("checkpoint_preparation") == "ggz14-mtp-fp8"]
+                   if item.backend == "vllm" and item.backend_config.get("checkpoint_preparation") in {"ggz14-mtp-fp8", AMD_PREPARATION}]
         image = self.query_one("#vllm-download-image", SearchableSelect)
         image.set_options([(item.name, item.id) for item in entries])
         image.value = entries[0].id if entries else ""
@@ -235,6 +257,35 @@ class VllmModelPanel(BackendModelPanel):
         selected = self.query_one("#vllm-download-artifact", SearchableSelect).value
         return next((entry for entry in self.catalog.entries if entry["id"] == selected), {})
 
+    def _amd_acquisition(self, entry):
+        selected = self.selected_artifact().get("id") == entry["id"]
+        saved = get_backend_settings("vllm").get("amd_acquisition", {}).get(entry["id"], {})
+        rank_text = str(self.query_one("#vllm-download-amd-role", SearchableSelect).value or "0") if selected else str(saved.get("rank", 0))
+        rank = int(rank_text)
+        value = self.query_one("#vllm-download-amd-placement", Input).value.strip() if selected else saved.get("placement", "")
+        placement = Path(value).expanduser().resolve() if value else None
+        return download_entry(entry, rank, placement), rank, placement
+
+    @staticmethod
+    def _amd_ready(directory, rank, placement=None, *, model_id):
+        from .amd import AmdNodeOptions
+        from .amd_profiles import profile_for_model, checkpoint_profile
+        from .amd_readiness import validate_amd_checkpoint
+        profile = profile_for_model(model_id)
+        options = AmdNodeOptions(role="head" if rank == 0 else "worker", coordinator="192.0.2.1",
+                                 local_address="192.0.2.1" if rank == 0 else "192.0.2.2", control_interface="eth0",
+                                 profile_id=profile["profile_id"], speculation="baseline")
+        try:
+            validate_amd_checkpoint(directory, options)
+            from .amd_acquisition import shard_placement
+            selected = set(shard_placement(placement, profile=checkpoint_profile(profile["profile_id"]))[f"rank{rank}"])
+            present = {path.name for path in directory.glob("*.safetensors") if path.stat().st_size and not path.name.startswith("engram-projections-")}
+            if selected != present:
+                return False
+            return True
+        except (OSError, ValueError):
+            return False
+
     @on(SearchableSelect.Changed, "#vllm-download-artifact")
     def artifact_changed(self) -> None:
         if not self.is_mounted:
@@ -242,24 +293,69 @@ class VllmModelPanel(BackendModelPanel):
         entry = self.selected_artifact()
         if not entry:
             self.query_one("#vllm-prepare", Button).disabled = True
+            self.query_one("#vllm-engram", Button).display = False
             return
+        native = entry.get("preparation") == AMD_PREPARATION
+        self.query_one("#vllm-amd-acquisition").display = native
+        if native:
+            saved = get_backend_settings("vllm").get("amd_acquisition", {}).get(entry["id"], {})
+            self.query_one("#vllm-download-amd-role", SearchableSelect).value = str(saved.get("rank", 0))
+            self.query_one("#vllm-download-amd-placement", Input).value = saved.get("placement", "")
         paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
         self.query_one("#vllm-download-directory", Input).value = paths.get("source", entry["download"]["directory"])
         self.query_one("#vllm-download-prepared", Input).value = paths.get("prepared", entry.get("local_directory", "")) if requires_preparation(entry) else ""
         needs_preparation = requires_preparation(entry)
-        self.query_one("#vllm-prepare", Button).disabled = not needs_preparation
-        self.query_one("#vllm-prepare", Button).display = needs_preparation
+        native_deepseek = native and entry["id"] == "vllm-amd-deepseek41-flash1017-native"
+        self.query_one("#vllm-prepare", Button).disabled = (native and not native_deepseek) or not needs_preparation
+        self.query_one("#vllm-prepare", Button).display = needs_preparation and (not native or native_deepseek)
+        self.query_one("#vllm-prepare", Button).label = "Prepare checkpoint" if native else "Prepare MXFP4"
         self.query_one("#vllm-download-prepared", Input).parent.display = needs_preparation
-        self.query_one("#vllm-download-engine", SearchableSelect).parent.display = needs_preparation
-        self.query_one("#vllm-download-image", SearchableSelect).parent.display = needs_preparation and not bool(self._engine_toolbox_id)
+        self.query_one("#vllm-download-engine", SearchableSelect).parent.display = needs_preparation and not native
+        self.query_one("#vllm-download-image", SearchableSelect).parent.display = needs_preparation and not native and not bool(self._engine_toolbox_id)
+        self.query_one("#vllm-engram", Button).display = entry["id"] == "vllm-amd-deepseek41-flash1017-native"
+        self._acquisition_details()
+
+    @on(SearchableSelect.Changed, "#vllm-download-amd-role")
+    @on(Input.Changed, "#vllm-download-amd-placement")
+    def _acquisition_details(self):
+        entry = self.selected_artifact()
+        if not entry:
+            return
+        native = entry.get("preparation") == AMD_PREPARATION
+        extra = "MXFP4 preparation requires about 20 GB additional disk space." if requires_preparation(entry) else ""
+        if native:
+            settings = dict(get_backend_settings("vllm").get("amd_acquisition", {}))
+            settings[entry["id"]] = {"rank": int(str(self.query_one("#vllm-download-amd-role", SearchableSelect).value or "0")),
+                                    "placement": self.query_one("#vllm-download-amd-placement", Input).value.strip()}
+            save_backend_settings("vllm", {"amd_acquisition": settings})
+            try:
+                entry, rank, _ = self._amd_acquisition(entry)
+                extra = "Select the prepared checkpoint for this node."
+                if entry["id"] == "vllm-amd-deepseek41-flash1017-native":
+                    from .amd_engram import load_bundle
+                    try:
+                        load_bundle()
+                        self.query_one("#vllm-engram", Button).disabled = False
+                        extra = "Download weights, prepare the checkpoint, then download this node's Engram tables."
+                    except ValueError:
+                        self.query_one("#vllm-engram", Button).disabled = True
+            except (OSError, ValueError) as error:
+                self.query_one("#vllm-download-details", Static).update(str(error))
+                return
         size = sum(item["size_bytes"] for item in entry["download"]["files"])
         self.query_one("#vllm-download-details", Static).update(
             f"{entry['repo']} @ {entry['revision']} — {size / 1024**3:.2f} GiB. "
-            + ("MXFP4 preparation requires about 20 GB additional disk space." if requires_preparation(entry) else ""))
+            + extra)
 
     @on(Button.Pressed, "#vllm-download")
     def download_pressed(self) -> None:
         entry = self.selected_artifact()
+        if entry.get("preparation") == AMD_PREPARATION:
+            try:
+                entry, _, _ = self._amd_acquisition(entry)
+            except (OSError, ValueError) as error:
+                self.notify(str(error), severity="error")
+                return
         directory = Path(self.query_one("#vllm-download-directory", Input).value).expanduser().resolve()
         missing = incomplete_files(entry, directory)
         size = sum(item["size_bytes"] for item in entry["download"]["files"] if item["path"] in missing)
@@ -292,10 +388,94 @@ class VllmModelPanel(BackendModelPanel):
         self.refresh_curated()
         self.notify("All required artifact file sizes verified.")
 
+    @on(Button.Pressed, "#vllm-engram")
+    def engram_pressed(self) -> None:
+        from .amd_engram import acquisition_command, load_bundle
+        try:
+            entry = self.selected_artifact()
+            if entry["id"] != "vllm-amd-deepseek41-flash1017-native":
+                raise ValueError("Select the native DeepSeek checkpoint.")
+            _, rank, _ = self._amd_acquisition(entry)
+            value = self.query_one("#vllm-download-prepared", Input).value.strip()
+            if not value:
+                raise ValueError("Select the prepared checkpoint directory first.")
+            directory = Path(value).expanduser().resolve()
+            command = acquisition_command(directory, rank)
+            bundle = load_bundle()
+            size = sum(row["bytes"] for row in bundle["ranks"][str(rank)]["files"].values())
+            space = disk_space_for_path(directory)
+        except (OSError, ValueError) as error:
+            self.notify(str(error), severity="error")
+            return
+        role = "API node" if rank == 0 else "worker node"
+        self.app.push_screen(ConfirmModal(
+            f"Download {role} Engram tables from {bundle['repository']} @ {bundle['revision']} into {directory / 'engram'}?\n"
+            + download_space_note(size, space.free if space else None) + "\n" + shlex.join(command)),
+            lambda confirmed: self._download_engram(command) if confirmed else None)
+
+    def _download_engram(self, command: list[str]) -> None:
+        try:
+            with self.app.suspend():
+                try:
+                    subprocess.run(command, env=huggingface_environment(), check=True)
+                except (OSError, subprocess.SubprocessError) as error:
+                    pause_after_failure(str(error))
+                    raise
+        except (OSError, subprocess.SubprocessError) as error:
+            self.notify(f"Engram download failed: {error}", severity="error")
+            return
+        self.refresh_curated()
+        self.notify("Engram tables installed for this node.")
+
+    def prepare_native_pressed(self, entry: dict) -> None:
+        from .amd_acquisition import shard_placement
+        if entry["id"] != "vllm-amd-deepseek41-flash1017-native":
+            raise ValueError("Select the native DeepSeek preparation profile.")
+        selected, rank, placement = self._amd_acquisition(entry)
+        if placement is not None:
+            shape = {"expected_files": {row["path"]: row["size_bytes"] for row in entry["download"]["files"]
+                                        if row["path"].endswith(".safetensors")}}
+            if shard_placement(placement, profile=shape) != shard_placement(None, profile=shape):
+                raise ValueError("Clear the shard placement override for this preparation profile; original shards belong on the API node.")
+        source = Path(self.query_one("#vllm-download-directory", Input).value).expanduser().resolve()
+        value = self.query_one("#vllm-download-prepared", Input).value.strip()
+        if not value:
+            raise ValueError("Choose a separate prepared checkpoint directory.")
+        destination = Path(value).expanduser().resolve()
+        if incomplete_files(selected, source):
+            raise ValueError("Download / repair this node's original snapshot first.")
+        command = [sys.executable, "-m", "ai_toolbox_cockpit.backends.vllm.amd_native_prepare",
+                   "--source", str(source), "--prepared", str(destination), "--rank", str(rank)]
+        role = "API node" if rank == 0 else "worker node"
+        detail = "Downloads 315 MB of native projection data and reuses the original weight files." if rank == 0 else "Creates the worker checkpoint metadata."
+        self.app.push_screen(ConfirmModal(
+            f"Prepare the {role} checkpoint from {source} into {destination}?\n{detail}\n" + shlex.join(command)),
+            lambda confirmed: self._prepare_native(entry, destination, command) if confirmed else None)
+
+    def _prepare_native(self, entry: dict, destination: Path, command: list[str]) -> None:
+        try:
+            with self.app.suspend():
+                try:
+                    subprocess.run(command, env=huggingface_environment(), check=True)
+                except (OSError, subprocess.SubprocessError) as error:
+                    pause_after_failure(str(error))
+                    raise
+        except (OSError, subprocess.SubprocessError) as error:
+            self.notify(f"Checkpoint preparation failed: {error}", severity="error")
+            return
+        paths = dict(get_backend_settings("vllm").get("artifact_paths", {}))
+        paths[entry["id"]] = {**paths.get(entry["id"], {}), "prepared": str(destination)}
+        save_backend_settings("vllm", {"artifact_paths": paths})
+        self.refresh_curated()
+        self.notify("Native checkpoint prepared. Download this node's Engram tables.")
+
     @on(Button.Pressed, "#vllm-prepare")
     def prepare_pressed(self) -> None:
         try:
             entry = self.selected_artifact()
+            if entry.get("preparation") == AMD_PREPARATION:
+                self.prepare_native_pressed(entry)
+                return
             if not requires_preparation(entry):
                 raise ValueError("This artifact does not require preparation")
             source = Path(self.query_one("#vllm-download-directory", Input).value).expanduser().resolve()
@@ -321,6 +501,7 @@ class VllmModelPanel(BackendModelPanel):
                 lambda confirmed: self._prepare(entry, engine, item.image, source, destination, command) if confirmed else None)
         except (OSError, ValueError) as error:
             self.notify(str(error), severity="error")
+
 
     def _prepare(self, entry: dict, engine: str, image: str, source: Path, destination: Path, command: list[str]) -> None:
         try:

@@ -2256,6 +2256,35 @@
         "models": "experimental",
         "server": "experimental"
       }
+    },
+    {
+      "id": "strix-vllm-amd-usb4",
+      "backend": "vllm",
+      "name": "vLLM-AMD USB4",
+      "container_name": "vllm-amd-usb4",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "localhost/vllm-amd:631bf2a-vllm6fd5354-rocm103-20261203",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Two-node gfx1151 inference over two USB4 cables.",
+      "runtime_profile": "amd-rocm-keep-groups",
+      "features": {
+        "interactive": "unavailable",
+        "server": "experimental",
+        "models": "experimental"
+      },
+      "backend_config": {
+        "local_image": true,
+        "checkpoint_preparation": "vllm-amd-deepseek-native",
+        "engine_selector": {
+          "id": "vllm-amd",
+          "label": "vLLM-AMD USB4"
+        },
+        "supported_model_ids": [
+          "vllm-amd-deepseek41-flash1017-native"
+        ]
+      },
+      "toolbox_compatible": false
     }
   ],
   "platforms": [
@@ -2281,7 +2310,8 @@
         "strix-comfyui-latest",
         "strix-comfyui-dev",
         "strix-halo-halogen-flash",
-        "strix-halo-maya-rocm-10-0"
+        "strix-halo-maya-rocm-10-0",
+        "strix-vllm-amd-usb4"
       ],
       "defaults": {
         "llama_cpp": "strix-halo-llama-rocm-10-0",

@@ -2796,6 +2796,237 @@
               }
             ]
           }
+        },
+        {
+          "id": "vllm-amd-deepseek41-flash1017-native",
+          "name": "DeepSeek V4.1 Flash 1017 MXFP4/MXFP8",
+          "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+          "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+          "requires_local_model": true,
+          "requires_preparation": true,
+          "preparation": "vllm-amd-deepseek-native",
+          "local_directory": "~/models/vllm-amd/deepseek41-08c8657f/prepared",
+          "toolbox_ids": [
+            "strix-vllm-amd-usb4"
+          ],
+          "trust_remote": true,
+          "valid_tp": [
+            2
+          ],
+          "attention_backend": null,
+          "attention_backend_label": "Native DeepSeek MLA",
+          "ctx": "262144",
+          "default_max_num_seqs": 2,
+          "extra_flags": [],
+          "download": {
+            "directory": "~/models/vllm-amd/deepseek41-08c8657f/source",
+            "files": [
+              {
+                "path": "chat_template.jinja",
+                "size_bytes": 16722
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 3311
+              },
+              {
+                "path": "model-00001-of-00048.safetensors",
+                "size_bytes": 970533624
+              },
+              {
+                "path": "model-00002-of-00048.safetensors",
+                "size_bytes": 1323858272
+              },
+              {
+                "path": "model-00003-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00004-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00005-of-00048.safetensors",
+                "size_bytes": 7405953784
+              },
+              {
+                "path": "model-00006-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00007-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00008-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00009-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00010-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00011-of-00048.safetensors",
+                "size_bytes": 7405953784
+              },
+              {
+                "path": "model-00012-of-00048.safetensors",
+                "size_bytes": 7389759032
+              },
+              {
+                "path": "model-00013-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00014-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00015-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00016-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00017-of-00048.safetensors",
+                "size_bytes": 7405956128
+              },
+              {
+                "path": "model-00018-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00019-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00020-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00021-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00022-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00023-of-00048.safetensors",
+                "size_bytes": 7400713088
+              },
+              {
+                "path": "model-00024-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00025-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00026-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00027-of-00048.safetensors",
+                "size_bytes": 7395337384
+              },
+              {
+                "path": "model-00028-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00029-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00030-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00031-of-00048.safetensors",
+                "size_bytes": 7395337384
+              },
+              {
+                "path": "model-00032-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00033-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00034-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00035-of-00048.safetensors",
+                "size_bytes": 7395337384
+              },
+              {
+                "path": "model-00036-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00037-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00038-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00039-of-00048.safetensors",
+                "size_bytes": 7395337384
+              },
+              {
+                "path": "model-00040-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00041-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00042-of-00048.safetensors",
+                "size_bytes": 7389761368
+              },
+              {
+                "path": "model-00043-of-00048.safetensors",
+                "size_bytes": 1323837624
+              },
+              {
+                "path": "model-00044-of-00048.safetensors",
+                "size_bytes": 2652728736
+              },
+              {
+                "path": "model-00045-of-00048.safetensors",
+                "size_bytes": 2573998176
+              },
+              {
+                "path": "model-00046-of-00048.safetensors",
+                "size_bytes": 2706402896
+              },
+              {
+                "path": "model.safetensors.index.json",
+                "size_bytes": 7470294
+              },
+              {
+                "path": "tokenizer.json",
+                "size_bytes": 6367257
+              },
+              {
+                "path": "tokenizer_config.json",
+                "size_bytes": 801
+              }
+            ]
+          }
         }
       ],
       "config": {

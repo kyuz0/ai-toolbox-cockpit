@@ -24,6 +24,9 @@ from ai_toolbox_cockpit.widgets import (
 )
 
 from .model_manager import checkpoint_ready, requires_preparation
+from .amd_server import AmdPairControls, AmdLaunchConfirmModal, prepare_amd_launch
+from .amd_lifecycle import run_amd_server
+from ai_toolbox_cockpit.settings import config_path
 from .runner import (
     VllmCachePaths,
     apply_toolbox_policy_overrides,
@@ -75,13 +78,15 @@ class VllmServerPanel(BackendServerPanel):
         self._policy_by_id: dict[str, dict] = {}
         self._hf_token = get_hf_token()
         self._hf_token_prompted = False
+        self._named_toolbox_id = ""
+        self._pending_amd = None
 
     def compose(self) -> ComposeResult:
         with VerticalScroll():
             yield Label(self.backend_label, id="vllm-server-title", classes="panel-title")
             yield Static(
                 "Launch a curated Hugging Face repository with maintained defaults for tensor parallelism, attention, eager mode, environment, and extra flags.",
-                classes="panel-copy",
+                classes="panel-copy", id="vllm-server-summary",
             )
             with Horizontal(classes="inline-row"):
                 yield Label("Container engine", id="vllm-engine-label", classes="inline-label")
@@ -105,23 +110,26 @@ class VllmServerPanel(BackendServerPanel):
                 yield Label("Local model directory", id="vllm-local-model-label", classes="inline-label")
                 yield Input(placeholder="Optional prepared snapshot; mounted read-only", id="vllm-local-model")
 
-            with Horizontal(classes="inline-row"):
+            native = AmdPairControls(id="vllm-amd-options")
+            native.display = False
+            yield native
+            with Horizontal(classes="inline-row", id="vllm-standard-speculation"):
                 yield Label("Speculative decoding", id="vllm-speculation-label", classes="inline-label")
                 yield SearchableSelect("Select decoding mode", id="vllm-speculation")
-            with Horizontal(classes="inline-row"):
+            with Horizontal(classes="inline-row", id="vllm-standard-draft"):
                 yield Label("Draft model directory", id="vllm-draft-label", classes="inline-label")
                 yield Input(placeholder="Local DFlash2 snapshot; mounted read-only", id="vllm-draft")
 
-            with Horizontal(classes="inline-row"):
+            with Horizontal(classes="inline-row", id="vllm-standard-allocation"):
                 yield Label("Server allocation", id="vllm-allocation-label", classes="inline-label")
                 yield SearchableSelect("Everyday or measured allocation", id="vllm-allocation")
             yield Static("", id="vllm-allocation-note", classes="panel-copy")
-            with Horizontal(classes="inline-row"):
+            with Horizontal(classes="inline-row", id="vllm-standard-devices"):
                 yield Label("GPU indices", id="vllm-devices-label", classes="inline-label")
                 yield Input(placeholder="Indices from device discovery", id="vllm-devices")
                 yield Button("Discover GPUs", id="vllm-discover-devices")
             yield Static("", id="vllm-device-inventory", classes="panel-copy")
-            with Vertical(classes="server-settings"):
+            with Vertical(classes="server-settings", id="vllm-standard-limits"):
                 yield Label("Runtime limits", classes="settings-title")
                 with Horizontal(classes="compact-fields"):
                     with Vertical(classes="compact-field"):
@@ -138,7 +146,7 @@ class VllmServerPanel(BackendServerPanel):
                         yield Label("GPU memory", id="vllm-util-label", classes="field-label")
                         yield Input(value="0.90", placeholder="Utilization 0-1", id="vllm-util")
 
-            with Vertical(classes="server-settings"):
+            with Vertical(classes="server-settings", id="vllm-standard-network"):
                 yield Label("Network and execution", classes="settings-title")
                 with Horizontal(classes="compact-fields"):
                     with Vertical(classes="compact-field"):
@@ -156,7 +164,7 @@ class VllmServerPanel(BackendServerPanel):
                 with Horizontal(classes="options-row"):
                     yield CockpitCheckbox("Force eager mode", value=False, id="vllm-eager")
 
-            with Vertical(classes="server-settings"):
+            with Vertical(classes="server-settings", id="vllm-standard-caches"):
                 yield Label("Persistent cache paths", classes="settings-title")
                 with Horizontal(classes="compact-fields"):
                     with Vertical(classes="compact-field"):
@@ -182,10 +190,10 @@ class VllmServerPanel(BackendServerPanel):
             with Horizontal(classes="inline-row", id="vllm-offload-row"):
                 yield Label("NVMe PLE/cache directory", id="vllm-offload-cache-label", classes="inline-label")
                 yield Input(placeholder="tcclaviger persistent NVMe storage", id="vllm-offload-cache")
-            with Horizontal(classes="inline-row"):
+            with Horizontal(classes="inline-row", id="vllm-standard-key"):
                 yield Label("API key", id="vllm-api-key-label", classes="inline-label")
                 yield Input(placeholder="Optional OpenAI-compatible API key", password=True, id="vllm-api-key")
-            with Horizontal(classes="extra-args-row"):
+            with Horizontal(classes="extra-args-row", id="vllm-standard-extra"):
                 yield Label("Extra args", id="vllm-extra-args-label", classes="inline-label")
                 yield TextArea(
                     soft_wrap=True,
@@ -255,6 +263,7 @@ class VllmServerPanel(BackendServerPanel):
         select.value = default if default in {toolbox.id for toolbox in toolboxes} else (toolboxes[0].id if toolboxes else "")
 
     def select_engine(self, toolbox_id: str, label: str) -> None:
+        self._named_toolbox_id = toolbox_id
         self.query_one("#vllm-server-title", Label).update(f"{label} Server")
         image = self.query_one("#vllm-image", SearchableSelect)
         image.parent.display = not bool(toolbox_id)
@@ -376,7 +385,7 @@ class VllmServerPanel(BackendServerPanel):
         speculation = self.query_one("#vllm-speculation", SearchableSelect)
         self.query_one("#vllm-offload-row").display = policy.get("runtime_variant") == "tcclaviger"
         default_speculation = policy.get("default_speculation", "baseline")
-        options = [] if default_speculation == "mtp" else [("Baseline", "baseline")]
+        options = [] if default_speculation == "mtp" else [("Disabled", "baseline")]
         if "mtp" in policy.get("speculation", {}):
             count = policy["speculation"]["mtp"]["config"].get("num_speculative_tokens", 3)
             options.append((f"MTP · {count} draft tokens (embedded)", "mtp"))
@@ -423,6 +432,59 @@ class VllmServerPanel(BackendServerPanel):
             attention.set_options([(value, value) for value in ATTENTION_BACKENDS])
             attention.value = str(configured_attention)
             attention_label.update("Attention backend")
+        self._set_amd_visibility(model_id)
+
+    def _is_amd(self) -> bool:
+        toolbox = self.app.toolbox_catalog.toolboxes.get(str(self.query_one("#vllm-image", SearchableSelect).value))
+        return bool(toolbox and toolbox.backend_config.get("engine_selector", {}).get("id") == "vllm-amd")
+
+    def _set_amd_visibility(self, model_id: str) -> None:
+        native = self._is_amd()
+        controls = self.query_one(AmdPairControls)
+        controls.display = native
+        self.query_one("#vllm-local-model-label", Label).update("Prepared checkpoint" if native else "Local model directory")
+        self.query_one("#vllm-local-model", Input).placeholder = (
+            "Required checkpoint directory for this node" if native else "Optional prepared snapshot; mounted read-only")
+        if native:
+            controls.select_model(model_id)
+        for key in ("speculation", "draft", "allocation", "devices", "limits", "network", "caches", "key", "extra"):
+            self.query_one("#vllm-standard-" + key).display = not native
+        for selector in ("#vllm-allocation-note", "#vllm-device-inventory"):
+            self.query_one(selector).display = not native
+        if native:
+            self.query_one("#vllm-offload-row").display = False
+        custom = self.query_one("#vllm-custom-model", Input)
+        custom.parent.display = not (native or bool(self._named_toolbox_id))
+        if native:
+            custom.value = ""
+        self.query_one("#vllm-start", Button).label = "Start vLLM-AMD node" if native else "Start vLLM Server"
+        self.query_one("#vllm-server-summary", Static).update(
+            "Launch one API node and one worker using the same coordinator address and control port."
+            if native else "Launch a curated Hugging Face repository with maintained defaults for tensor parallelism, attention, eager mode, environment, and extra flags.")
+
+    def _prepare_amd_start(self, engine: str, toolbox) -> None:
+        value = self.query_one("#vllm-local-model", Input).value.strip()
+        if not value:
+            self.notify("Select the prepared checkpoint directory for this node.", severity="error")
+            return
+        try:
+            plan = prepare_amd_launch(engine, toolbox.image, Path(value), self.query_one(AmdPairControls))
+        except (ValueError, OSError) as error:
+            self.notify(str(error), severity="error")
+            return
+        self._pending_amd = plan
+        self._pending_command = plan.command
+        preview = redact_command(plan.command)
+        options = self.query_one(AmdPairControls).options()
+        role = "API node" if options.role == "head" else "Worker"
+        method = {"dspark": "DSpark", "mtp": "MTP"}.get(options.speculation)
+        mode = f"{method} ({options.draft_tokens} draft tokens)" if method else "Disabled"
+        summary = (f"Start {'API node' if options.role == 'head' else 'worker'}?\n"
+                   f"Coordinator {options.coordinator}:{options.master_port}\n"
+                   f"Context {options.context} · Concurrent requests {options.concurrent_requests}\n"
+                   f"Speculative decoding: {mode}")
+        self.app.push_screen(AmdLaunchConfirmModal(summary, yes_text="Start", copy_text=shlex.join(preview)),
+                             self._start_confirmed)
 
     @on(SearchableSelect.Changed, "#vllm-speculation")
     def speculation_changed(self, event: SearchableSelect.Changed) -> None:
@@ -485,6 +547,7 @@ class VllmServerPanel(BackendServerPanel):
         self._prepare_start()
 
     def _prepare_start(self) -> None:
+        self._pending_amd = None
         engine = self.query_one("#vllm-engine", SearchableSelect).value
         toolbox_id = self.query_one("#vllm-image", SearchableSelect).value
         custom = self.query_one("#vllm-custom-model", Input).value.strip()
@@ -500,6 +563,9 @@ class VllmServerPanel(BackendServerPanel):
         allowed_models = (toolbox.backend_config or {}).get("supported_model_ids")
         if allowed_models and policy.get("id") not in allowed_models:
             self.notify("Select a model supported by this toolbox image.", severity="error")
+            return
+        if self._is_amd():
+            self._prepare_amd_start(str(engine), toolbox)
             return
         self._hf_token = self._hf_token or get_hf_token()
         if not self._hf_token and not self._hf_token_prompted and not self.query_one("#vllm-local-model", Input).value.strip():
@@ -596,6 +662,10 @@ class VllmServerPanel(BackendServerPanel):
         if not confirmed:
             return
         command = self._pending_command
+        if self._pending_amd is not None:
+            with self.app.suspend():
+                run_amd_server(command, config_path().parent / "vllm-amd", preflight=self._pending_amd.preflight)
+            return
         preview = redact_command(command)
         with self.app.suspend():
             if self.query_one("#vllm-reset-caches", CockpitCheckbox).value:
