@@ -231,3 +231,16 @@ class EngineNavigationTests(IsolatedAsyncioTestCase):
             self.assertTrue(depth.disabled)
             self.assertTrue(reset.disabled)
             self.assertIn('disabled',str(app.query_one('#radiance-draft-help').render()))
+
+
+class MixedEngineChoiceTests(IsolatedAsyncioTestCase):
+    def test_named_usb4_engine_keeps_standard_vllm_available(self):
+        from ai_toolbox_cockpit.catalog.loader import load_toolbox_catalog
+        from ai_toolbox_cockpit.views.engine_choices import engine_choices
+        catalog = load_toolbox_catalog()
+        choices = engine_choices(catalog, 'strix-halo')
+        self.assertEqual(choices['vllm'].toolbox_id, '')
+        self.assertEqual(choices['vllm-amd'].toolbox_id, 'strix-vllm-amd-usb4')
+        self.assertEqual(choices['vllm-amd'].backend_id, 'vllm')
+        self.assertEqual(engine_choices(catalog, 'r9700')['vllm'].toolbox_id, 'r9700-vllm-714-fp8')
+        self.assertNotIn('vllm-amd', engine_choices(catalog, 'gb10'))

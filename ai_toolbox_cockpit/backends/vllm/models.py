@@ -55,10 +55,10 @@ class VllmModelPanel(BackendModelPanel):
                         yield Input(id=f"vllm-download-{key}")
                 with Vertical(id="vllm-amd-acquisition"):
                     with Horizontal(classes="inline-row"):
-                        yield Label("Node role", classes="inline-label")
+                        yield Label("Node role", id="vllm-download-amd-role-label", classes="inline-label")
                         yield SearchableSelect("Select node role", id="vllm-download-amd-role")
                     with Horizontal(classes="inline-row"):
-                        yield Label("Shard placement file", classes="inline-label")
+                        yield Label("Shard placement file", id="vllm-download-amd-placement-label", classes="inline-label")
                         yield Input(placeholder="Optional JSON; default stores main weights on the API node", id="vllm-download-amd-placement")
                 yield Static("", id="vllm-download-details", classes="panel-copy")
                 with Horizontal(classes="inline-row"):

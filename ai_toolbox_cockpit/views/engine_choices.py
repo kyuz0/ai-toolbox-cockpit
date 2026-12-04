@@ -21,10 +21,9 @@ def engine_choices(catalog, platform_id: str) -> dict[str, EngineChoice]:
     for backend_id, definition in definitions:
         entries = [t for t in toolboxes if t.backend == backend_id]
         named = [t for t in entries if (t.backend_config or {}).get("engine_selector")]
-        if named:
-            for toolbox in named:
-                selector = toolbox.backend_config["engine_selector"]
-                choices[selector["id"]] = EngineChoice(selector["label"], backend_id, toolbox.id)
-        elif entries:
+        if len(entries) > len(named):
             choices[backend_id] = EngineChoice(definition.label, backend_id)
+        for toolbox in named:
+            selector = toolbox.backend_config["engine_selector"]
+            choices[selector["id"]] = EngineChoice(selector["label"], backend_id, toolbox.id)
     return choices

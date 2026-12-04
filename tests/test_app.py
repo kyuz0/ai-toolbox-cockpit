@@ -163,8 +163,8 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 self.assertEqual(
                     option_values(toolbox_backend), {"all", *strix_backends}
                 )
-                self.assertEqual(option_values(server_backend), strix_backends)
-                self.assertEqual(option_values(model_backend), strix_backends)
+                self.assertEqual(option_values(server_backend), strix_backends | {"vllm-amd"})
+                self.assertEqual(option_values(model_backend), strix_backends | {"vllm-amd"})
 
                 toolbox_backend.value = "vllm"
                 server_backend.value = "vllm"
