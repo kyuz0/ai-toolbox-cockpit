@@ -79,6 +79,7 @@ class AmdPairControls(Vertical):
 
     def select_model(self, model_id: str):
         if self.model_id == model_id:
+            self._fill_acquired_draft()
             return
         profile = profile_for_model(model_id)
         self._loading_model = True
@@ -86,8 +87,13 @@ class AmdPairControls(Vertical):
         self.profile_id = profile["profile_id"]
         settings = get_backend_settings("vllm")
         acquisition = settings.get("amd_acquisition", {}).get(model_id, {})
+        draft_id = profile.get('draft_model_id')
+        draft_path = settings.get('artifact_paths', {}).get(draft_id, {}).get('source', '') if draft_id else ''
         values = {**DEFAULTS, **profile_defaults(self.profile_id), "role": "worker" if acquisition.get("rank") == 1 else "head",
+                  'draft_directory': draft_path,
                   **settings.get("amd_nodes", {}).get(model_id, {})}
+        if not str(values['draft_directory']).strip():
+            values['draft_directory'] = draft_path
         method = profile["speculation"]["method"]
         modes = self.query_one("#vllm-amd-speculation", SearchableSelect)
         modes.set_options([("Disabled", "baseline"), ("DSpark" if method == "dspark" else "MTP", method)])
@@ -98,6 +104,18 @@ class AmdPairControls(Vertical):
         self._update_enabled()
         self.query_one("#vllm-amd-connection", Collapsible).collapsed = all(
             str(values[key]).strip() for key in ("coordinator", "local_address", "control_interface", "layout"))
+
+    def _fill_acquired_draft(self):
+        draft_id = runtime_profile(self.profile_id).get('draft_model_id')
+        field = self.query_one('#vllm-amd-draft_directory', Input)
+        if draft_id and not field.value.strip():
+            path = get_backend_settings('vllm').get('artifact_paths', {}).get(draft_id, {}).get('source', '')
+            if path:
+                field.value = path
+
+    def on_show(self):
+        if self.is_mounted and self.model_id:
+            self._fill_acquired_draft()
 
     def values(self) -> dict[str, str]:
         return {key: str(self.query_one(f"#vllm-amd-{key}").value) for key in DEFAULTS}

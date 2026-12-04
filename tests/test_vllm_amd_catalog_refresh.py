@@ -26,9 +26,12 @@ class NativeCatalogRefreshTests(unittest.TestCase):
                             '--comfy-manager', str(directory/'comfy.py'),
                             '--comfy-workflows', str(directory), '--output', str(output)], check=True)
             generated = json.loads(output.read_text())['backends']['vllm']['models']
-            native = next(entry for entry in load_model_catalog().backends['vllm'].entries
-                          if entry['id'] == 'vllm-amd-deepseek41-flash1017-native')
-            assert generated == [native]
+            native = [entry for entry in load_model_catalog().backends['vllm'].entries
+                      if 'strix-vllm-amd-usb4' in entry.get('toolbox_ids', [])]
+            assert generated == native
+            assert {entry['id'] for entry in generated} == {
+                'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4',
+                'vllm-amd-glm53-reap25-dspark-bf16'}
             ids = {entry['id'] for entry in generated}
             toolbox = load_toolbox_catalog().toolboxes['strix-vllm-amd-usb4']
             assert set(toolbox.backend_config['supported_model_ids']) <= ids

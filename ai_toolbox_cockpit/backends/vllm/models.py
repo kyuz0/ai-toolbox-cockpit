@@ -1,6 +1,7 @@
 """vLLM Hugging Face catalogue, cache inventory, and artifact downloader and explorer."""
 
 from functools import partial
+import hashlib
 from pathlib import Path
 import json
 import shlex
@@ -125,6 +126,9 @@ class VllmModelPanel(BackendModelPanel):
                         cached = complete and bool(local_directory and self._amd_ready(Path(local_directory).expanduser(), rank, placement, model_id=entry["id"]))
                     except (OSError, ValueError):
                         cached = False
+                elif entry.get('id') == 'vllm-amd-glm53-reap25-dspark-bf16':
+                    complete = not incomplete_files(entry, original)
+                    cached = complete and self._amd_draft_ready(original)
                 else:
                     complete = not incomplete_files(entry, original)
                     cached = complete and (not requires_preparation(entry) or bool(local_directory and checkpoint_ready(Path(local_directory).expanduser())))
@@ -229,6 +233,11 @@ class VllmModelPanel(BackendModelPanel):
         for entry in self.catalog.entries:
             if entry["id"] in supported:
                 entries.append(entry)
+            elif entry.get("artifact_role") == "draft" and self._engine_toolbox_id == "strix-vllm-amd-usb4":
+                from .amd_profiles import runtime_profile
+                reap = runtime_profile('glm53reap')
+                if reap['model_id'] in supported and entry['id'] == reap.get('draft_model_id'):
+                    entries.append(entry)
             elif entry.get("artifact_role") == "draft" and toolbox.backend_config.get("checkpoint_preparation"):
                 # Only GGZ14 has a qualified external DFlash2 recipe.
                 policy = toolbox.backend_config.get("policy_overrides", {})
@@ -280,9 +289,23 @@ class VllmModelPanel(BackendModelPanel):
             validate_amd_checkpoint(directory, options)
             from .amd_acquisition import shard_placement
             selected = set(shard_placement(placement, profile=checkpoint_profile(profile["profile_id"]))[f"rank{rank}"])
+            if profile['profile_id'] == 'glm53reap':
+                prepared = json.loads((directory / 'vllm-amd-reap-preparation.json').read_text())
+                if prepared['placement'] != shard_placement(placement, profile=checkpoint_profile('glm53reap')) or prepared['rank'] != rank:
+                    return False
             present = {path.name for path in directory.glob("*.safetensors") if path.stat().st_size and not path.name.startswith("engram-projections-")}
             if selected != present:
                 return False
+            return True
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+
+    @staticmethod
+    def _amd_draft_ready(directory):
+        from .amd_profiles import checkpoint_profile
+        from .amd_readiness import validate_amd_draft
+        try:
+            validate_amd_draft(directory, checkpoint_profile('glm53reap')['draft'])
             return True
         except (OSError, ValueError):
             return False
@@ -299,6 +322,10 @@ class VllmModelPanel(BackendModelPanel):
         native = entry.get("preparation") == AMD_PREPARATION
         self.query_one("#vllm-amd-acquisition").display = native
         if native:
+            self.query_one('#vllm-download-amd-placement', Input).placeholder = (
+                'Optional JSON; default assigns 6 API shards and 24 worker shards'
+                if entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
+                else 'Optional JSON; default stores main weights on the API node')
             saved = get_backend_settings("vllm").get("amd_acquisition", {}).get(entry["id"], {})
             self.query_one("#vllm-download-amd-role", SearchableSelect).value = str(saved.get("rank", 0))
             self.query_one("#vllm-download-amd-placement", Input).value = saved.get("placement", "")
@@ -306,9 +333,9 @@ class VllmModelPanel(BackendModelPanel):
         self.query_one("#vllm-download-directory", Input).value = paths.get("source", entry["download"]["directory"])
         self.query_one("#vllm-download-prepared", Input).value = paths.get("prepared", entry.get("local_directory", "")) if requires_preparation(entry) else ""
         needs_preparation = requires_preparation(entry)
-        native_deepseek = native and entry["id"] == "vllm-amd-deepseek41-flash1017-native"
-        self.query_one("#vllm-prepare", Button).disabled = (native and not native_deepseek) or not needs_preparation
-        self.query_one("#vllm-prepare", Button).display = needs_preparation and (not native or native_deepseek)
+        native_supported = native and entry["id"] in {'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4'}
+        self.query_one("#vllm-prepare", Button).disabled = (native and not native_supported) or not needs_preparation
+        self.query_one("#vllm-prepare", Button).display = needs_preparation and (not native or native_supported)
         self.query_one("#vllm-prepare", Button).label = "Prepare checkpoint" if native else "Prepare MXFP4"
         self.query_one("#vllm-download-prepared", Input).parent.display = needs_preparation
         self.query_one("#vllm-download-engine", SearchableSelect).parent.display = needs_preparation and not native
@@ -386,6 +413,8 @@ class VllmModelPanel(BackendModelPanel):
                     missing = incomplete_files(entry, directory)
                     if missing:
                         raise ValueError(f"Download incomplete: {', '.join(missing)}")
+                    if entry.get('id') == 'vllm-amd-glm53-reap25-dspark-bf16' and not self._amd_draft_ready(directory):
+                        raise ValueError('Select the complete matching BF16 DSpark drafter checkpoint.')
                 except (OSError, subprocess.SubprocessError, ValueError) as error:
                     pause_after_failure(str(error))
                     raise
@@ -442,10 +471,11 @@ class VllmModelPanel(BackendModelPanel):
 
     def prepare_native_pressed(self, entry: dict) -> None:
         from .amd_acquisition import shard_placement
-        if entry["id"] != "vllm-amd-deepseek41-flash1017-native":
-            raise ValueError("Select the native DeepSeek preparation profile.")
+        reap = entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
+        if entry["id"] != "vllm-amd-deepseek41-flash1017-native" and not reap:
+            raise ValueError("Select a supported native preparation profile.")
         selected, rank, placement = self._amd_acquisition(entry)
-        if placement is not None:
+        if placement is not None and not reap:
             shape = {"expected_files": {row["path"]: row["size_bytes"] for row in entry["download"]["files"]
                                         if row["path"].endswith(".safetensors")}}
             if shard_placement(placement, profile=shape) != shard_placement(None, profile=shape):
@@ -457,10 +487,15 @@ class VllmModelPanel(BackendModelPanel):
         destination = Path(value).expanduser().resolve()
         if incomplete_files(selected, source):
             raise ValueError("Download / repair this node's original snapshot first.")
-        command = [sys.executable, "-m", "ai_toolbox_cockpit.backends.vllm.amd_native_prepare",
+        module = 'amd_reap_prepare' if reap else 'amd_native_prepare'
+        command = [sys.executable, "-m", "ai_toolbox_cockpit.backends.vllm." + module,
                    "--source", str(source), "--prepared", str(destination), "--rank", str(rank)]
+        if reap and placement is not None:
+            command += ['--placement', str(placement), '--placement-sha256', hashlib.sha256(placement.read_bytes()).hexdigest()]
         role = "API node" if rank == 0 else "worker node"
         detail = "Downloads 315 MB of native projection data and reuses the original weight files." if rank == 0 else "Creates the worker checkpoint metadata."
+        if reap:
+            detail = 'Reuses this node’s original weights and prepares its peer-shard references.'
         self.app.push_screen(ConfirmModal(
             f"Prepare the {role} checkpoint from {source} into {destination}?\n{detail}\n" + shlex.join(command)),
             lambda confirmed: self._prepare_native(entry, destination, command) if confirmed else None)
@@ -480,7 +515,8 @@ class VllmModelPanel(BackendModelPanel):
         paths[entry["id"]] = {**paths.get(entry["id"], {}), "prepared": str(destination)}
         save_backend_settings("vllm", {"artifact_paths": paths})
         self.refresh_curated()
-        self.notify("Native checkpoint prepared. Download this node's Engram tables.")
+        self.notify("Checkpoint prepared." if entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
+                    else "Native checkpoint prepared. Download this node's Engram tables.")
 
     @on(Button.Pressed, "#vllm-prepare")
     def prepare_pressed(self) -> None:

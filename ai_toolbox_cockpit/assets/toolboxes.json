@@ -2344,7 +2344,8 @@
           "label": "vLLM-AMD USB4"
         },
         "supported_model_ids": [
-          "vllm-amd-deepseek41-flash1017-native"
+          "vllm-amd-deepseek41-flash1017-native",
+          "vllm-amd-glm53-reap25-mlx4"
         ]
       },
       "toolbox_compatible": false

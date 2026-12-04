@@ -32,4 +32,6 @@ def checkpoint_profile(profile_id: str) -> dict:
     profiles=json.loads(resources.files('ai_toolbox_cockpit').joinpath('assets/vllm-amd-checkpoints.json').read_text())
     if profile_id not in profiles:
         raise ValueError('Prepare the selected model checkpoint before launching.')
-    return profiles[profile_id]
+    result = profiles[profile_id]
+    placement = runtime_profile(profile_id).get('default_shard_placement')
+    return {**result, 'default_shard_placement': placement} if placement else result

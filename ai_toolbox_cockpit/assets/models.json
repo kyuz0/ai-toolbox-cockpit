@@ -3233,6 +3233,213 @@
               }
             ]
           }
+        },
+        {
+          "id": "vllm-amd-glm53-reap25-mlx4",
+          "name": "GLM5.3 REAP25 MLX 4-bit",
+          "repo": "pipenetwork/GLM-5.3-REAP25-MLX-4bit",
+          "revision": "7b0dbffaba27d46d7ce8d3b1d83fbeefe98da6a9",
+          "requires_local_model": true,
+          "requires_preparation": true,
+          "preparation": "vllm-amd-deepseek-native",
+          "local_directory": "~/models/vllm-amd/glm53-reap25-7b0dbffa/prepared",
+          "toolbox_ids": [
+            "strix-vllm-amd-usb4"
+          ],
+          "trust_remote": true,
+          "valid_tp": [
+            2
+          ],
+          "attention_backend": "ROCM_AITER_MLA_SPARSE",
+          "attention_backend_label": "Sparse MLA",
+          "ctx": "65536",
+          "default_max_num_seqs": 2,
+          "extra_flags": [],
+          "download": {
+            "directory": "~/models/vllm-amd/glm53-reap25-7b0dbffa/source",
+            "files": [
+              {
+                "path": "chat_template.jinja",
+                "size_bytes": 10465
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 4122
+              },
+              {
+                "path": "generation_config.json",
+                "size_bytes": 194
+              },
+              {
+                "path": "glm_moe_dsa.py",
+                "size_bytes": 26537
+              },
+              {
+                "path": "model-00001.safetensors",
+                "size_bytes": 10009806748
+              },
+              {
+                "path": "model-00002.safetensors",
+                "size_bytes": 11152526080
+              },
+              {
+                "path": "model-00003.safetensors",
+                "size_bytes": 10001368511
+              },
+              {
+                "path": "model-00004.safetensors",
+                "size_bytes": 11140081626
+              },
+              {
+                "path": "model-00005.safetensors",
+                "size_bytes": 11129725572
+              },
+              {
+                "path": "model-00006.safetensors",
+                "size_bytes": 10018200867
+              },
+              {
+                "path": "model-00007.safetensors",
+                "size_bytes": 11098903056
+              },
+              {
+                "path": "model-00008.safetensors",
+                "size_bytes": 11011022333
+              },
+              {
+                "path": "model-00009.safetensors",
+                "size_bytes": 10039389811
+              },
+              {
+                "path": "model-00010.safetensors",
+                "size_bytes": 10825051267
+              },
+              {
+                "path": "model-00011.safetensors",
+                "size_bytes": 10019385483
+              },
+              {
+                "path": "model-00012.safetensors",
+                "size_bytes": 10051731100
+              },
+              {
+                "path": "model-00013.safetensors",
+                "size_bytes": 10917657192
+              },
+              {
+                "path": "model-00014.safetensors",
+                "size_bytes": 10061615027
+              },
+              {
+                "path": "model-00015.safetensors",
+                "size_bytes": 10929078432
+              },
+              {
+                "path": "model-00016.safetensors",
+                "size_bytes": 10073384358
+              },
+              {
+                "path": "model-00017.safetensors",
+                "size_bytes": 10074274208
+              },
+              {
+                "path": "model-00018.safetensors",
+                "size_bytes": 10591111992
+              },
+              {
+                "path": "model-00019.safetensors",
+                "size_bytes": 10058498283
+              },
+              {
+                "path": "model-00020.safetensors",
+                "size_bytes": 10039027924
+              },
+              {
+                "path": "model-00021.safetensors",
+                "size_bytes": 10748186803
+              },
+              {
+                "path": "model-00022.safetensors",
+                "size_bytes": 11138677142
+              },
+              {
+                "path": "model-00023.safetensors",
+                "size_bytes": 10000428661
+              },
+              {
+                "path": "model-00024.safetensors",
+                "size_bytes": 11153555857
+              },
+              {
+                "path": "model-00025.safetensors",
+                "size_bytes": 11045277268
+              },
+              {
+                "path": "model-00026.safetensors",
+                "size_bytes": 10043017685
+              },
+              {
+                "path": "model-00027.safetensors",
+                "size_bytes": 11045453462
+              },
+              {
+                "path": "model-00028.safetensors",
+                "size_bytes": 11029436760
+              },
+              {
+                "path": "model-00029.safetensors",
+                "size_bytes": 11189607849
+              },
+              {
+                "path": "model-00030.safetensors",
+                "size_bytes": 9988143471
+              },
+              {
+                "path": "model.safetensors.index.json",
+                "size_bytes": 268038
+              },
+              {
+                "path": "tokenizer.json",
+                "size_bytes": 20217442
+              },
+              {
+                "path": "tokenizer_config.json",
+                "size_bytes": 761
+              }
+            ]
+          }
+        },
+        {
+          "id": "vllm-amd-glm53-reap25-dspark-bf16",
+          "name": "GLM5.3 REAP25 DSpark drafter (BF16)",
+          "repo": "RedHatAI/GLM-5.3-speculator.dspark",
+          "revision": "2c78becf7a5fd2128fb74284c850dc0ef2ce46ef",
+          "artifact_role": "draft",
+          "toolbox_ids": [
+            "strix-vllm-amd-usb4"
+          ],
+          "valid_tp": [
+            2
+          ],
+          "extra_flags": [],
+          "local_directory": "~/models/vllm-amd/glm53-reap25-dspark-2c78becf",
+          "download": {
+            "directory": "~/models/vllm-amd/glm53-reap25-dspark-2c78becf",
+            "files": [
+              {
+                "path": "config.json",
+                "size_bytes": 1932
+              },
+              {
+                "path": "config.py",
+                "size_bytes": 2342
+              },
+              {
+                "path": "model.safetensors",
+                "size_bytes": 2499134874
+              }
+            ]
+          }
         }
       ],
       "config": {

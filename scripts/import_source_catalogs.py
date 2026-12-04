@@ -118,7 +118,7 @@ def main() -> None:
         output["backends"][backend] = shipped[backend]
     # Native USB4 checkpoints are curated here, not in the generic toolbox table.
     curated = [entry for entry in shipped["vllm"]["models"]
-               if entry.get("preparation") == "vllm-amd-deepseek-native"]
+               if 'strix-vllm-amd-usb4' in entry.get('toolbox_ids', [])]
     curated_ids = {entry["id"] for entry in curated}
     output["backends"]["vllm"]["models"] = [
         entry for entry in vllm_entries if entry["id"] not in curated_ids
