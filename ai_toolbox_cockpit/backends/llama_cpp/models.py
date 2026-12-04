@@ -33,6 +33,7 @@ from .model_manager import (
     get_hf_quants_with_sizes,
     get_models_dir,
     is_quant_downloaded,
+    is_download_bundle_installed,
     save_models_dir,
     scan_local_models,
 )
@@ -51,6 +52,7 @@ def get_download_sources(entries: tuple[dict, ...] | list[dict]) -> list[dict]:
             "source_model_id": entry["id"],
             "recommended_pattern": entry.get("recommended_pattern", ""),
             **({"allowed_patterns": entry["allowed_patterns"]} if entry.get("allowed_patterns") else {}),
+            **({"download_bundles": entry["download_bundles"]} if entry.get("download_bundles") else {}),
         })
         for download in entry.get("auxiliary_downloads", []):
             sources.append({
@@ -150,6 +152,8 @@ class LlamaCppModelPanel(BackendModelPanel):
                     source["allowed_patterns"] = [source["recommended_filename"]]
         # A target and its auxiliary files may share one Hub repository.
         def source_key(source):
+            if source["role"] == "model" and sum(other["repo"] == source["repo"] and other["role"] == "model" for other in sources) > 1:
+                return f"{source['repo']}#{source['source_model_id']}:model"
             if source["role"] != "model" and any(other["repo"] == source["repo"] and other["role"] == "model" for other in sources):
                 return f"{source['repo']}#{source['source_model_id']}:{source['role']}"
             return source["repo"]
@@ -227,8 +231,23 @@ class LlamaCppModelPanel(BackendModelPanel):
 
     @work(thread=True, exclusive=True, group="llama-hf-quants")
     def load_quants(self, repo: str, token: HubTokenChoice = "") -> None:
-        quants, sizes = get_hf_quants_with_sizes(self._download_sources.get(repo, {}).get("repo", repo), token, self._download_sources.get(repo, {}).get("revision", ""))
+        source = self._download_sources.get(repo, {"repo": repo})
+        if bundles := source.get("download_bundles"):
+            quants = list(bundles)
+            sizes = {name: sum(file["size_bytes"] for file in files) for name, files in bundles.items()}
+        else:
+            quants, sizes = get_hf_quants_with_sizes(source.get("repo", repo), token, source.get("revision", ""))
         self.app.call_from_thread(self._show_quants, repo, quants, sizes)
+
+    def _is_downloaded(self, source: dict, quant: str) -> bool:
+        files = source.get("download_bundles", {}).get(quant)
+        return is_download_bundle_installed(source["repo"], files) if files else is_quant_downloaded(source["repo"], quant)
+
+    def _download_command(self, source: dict, quant: str) -> list[str]:
+        files = source.get("download_bundles", {}).get(quant)
+        if files:
+            return get_download_cmd(source["repo"], quant, source.get("revision", ""), files=[file["path"] for file in files])
+        return get_download_cmd(source["repo"], quant, source.get("revision", ""))
 
     def _show_quants(
         self, repo: str, quants: list[str], sizes: dict[str, int]
@@ -236,7 +255,7 @@ class LlamaCppModelPanel(BackendModelPanel):
         if not quants:
             self.notify("No GGUF files were found or Hugging Face could not be reached.", severity="error")
             return
-        source = self._download_sources.get(repo, {})
+        source = self._download_sources.get(repo, {"repo": repo})
         allowed = source.get("allowed_patterns", [])
         if allowed:
             quants = [quant for quant in quants if any(fnmatchcase(quant, pattern) for pattern in allowed)]
@@ -254,13 +273,13 @@ class LlamaCppModelPanel(BackendModelPanel):
             recommended_label = "Tested B70 quant" if self._platform_id == "intel-b70" else "Tested R9700 quant"
         options = [
             (
-                f"{'✓ Installed  ' if is_quant_downloaded(source.get('repo', repo), quant) else ''}"
+                f"{'✓ Installed  ' if self._is_downloaded(source, quant) else ''}"
                 f"{quant}{' · ' + recommended_label if pattern and fnmatchcase(quant, pattern) else ''}"
                 f"{' — ' + format_bytes(sizes[quant]) if sizes.get(quant) else ''}"
             )
             for quant in quants
         ]
-        source = self._download_sources.get(repo, {})
+        source = self._download_sources.get(repo, {"repo": repo})
         title = (
             "Select auxiliary GGUF"
             if source.get("role") != "model"
@@ -272,10 +291,10 @@ class LlamaCppModelPanel(BackendModelPanel):
         if index is None or not 0 <= index < len(self._download_quants):
             return
         quant = self._download_quants[index]
-        source = self._download_sources.get(self._download_repo, {})
+        source = self._download_sources.get(self._download_repo, {"repo": self._download_repo})
         repo = source.get("repo", self._download_repo)
-        installed = is_quant_downloaded(repo, quant)
-        command = get_download_cmd(repo, quant, source.get("revision", ""))
+        installed = self._is_downloaded(source, quant)
+        command = self._download_command(source, quant)
         space = disk_space_for_path(get_models_dir())
         capacity_note = download_space_note(
             self._download_sizes.get(quant),
@@ -284,7 +303,7 @@ class LlamaCppModelPanel(BackendModelPanel):
         prompt = (
             f"{quant} appears to be installed. Download it again?"
             if installed
-            else f"Download {self._download_repo} / {quant}?"
+            else f"Download {repo} / {quant}?"
         )
         if capacity_note:
             prompt = f"{prompt}\n\n{capacity_note}"
@@ -298,11 +317,12 @@ class LlamaCppModelPanel(BackendModelPanel):
         )
 
     def _download_quant(self, quant: str) -> None:
-        command = get_download_cmd(self._download_repo, quant, self._download_sources.get(self._download_repo, {}).get("revision", ""))
+        source = self._download_sources.get(self._download_repo, {"repo": self._download_repo})
+        command = self._download_command(source, quant)
         download_error: OSError | subprocess.SubprocessError | None = None
         with self.app.suspend():
             try:
-                print(f"Downloading {self._download_repo} / {quant} with Hugging Face…")
+                print(f"Downloading {source['repo']} / {quant} with Hugging Face…")
                 subprocess.run(
                     command,
                     env=huggingface_environment(self._hf_token),

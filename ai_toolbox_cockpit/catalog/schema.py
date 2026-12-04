@@ -46,6 +46,30 @@ def _required_string_list(data: dict, key: str, context: str) -> list[str]:
     return value
 
 
+def _validate_llama_download_bundles(data: dict, context: str) -> None:
+    if "download_bundles" not in data:
+        return
+    bundles = data["download_bundles"]
+    if not isinstance(bundles, dict) or not bundles:
+        raise CatalogError(f"{context}.download_bundles must be a non-empty object")
+    for name, files in bundles.items():
+        if not isinstance(name, str) or not name.strip() or not isinstance(files, list) or not files:
+            raise CatalogError(f"{context}.download_bundles needs named, non-empty file lists")
+        seen = set()
+        for file in files:
+            if not isinstance(file, dict):
+                raise CatalogError(f"{context}.download_bundles files must be objects")
+            path = _required_string(file, "path", context)
+            if (PurePosixPath(path).is_absolute() or ".." in path.split("/") or "\\" in path
+                    or path.startswith("-") or any(char in path for char in "*?[]") or path in seen):
+                raise CatalogError(f"{context}.download_bundles has an invalid or duplicate exact path")
+            if not path.endswith((".gguf", ".gguf_file")):
+                raise CatalogError(f"{context}.download_bundles paths must be GGUF files")
+            if type(file.get("size_bytes")) is not int or file["size_bytes"] <= 0:
+                raise CatalogError(f"{context}.download_bundles.size_bytes must be a positive integer")
+            seen.add(path)
+
+
 def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) -> None:
     _required_string(entry, "name", context)
     if backend_id == "loom":
@@ -86,6 +110,7 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             raise CatalogError(f"{context}: {error}") from error
     elif backend_id == "llama_cpp":
         _required_string(entry, "repo", context)
+        _validate_llama_download_bundles(entry, context)
         profiles = entry.get("inference_profiles", {})
         if not isinstance(profiles, dict):
             raise CatalogError(f"{context}.inference_profiles must be an object")
@@ -109,8 +134,23 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
                 raise CatalogError(f"{download_context} must be an object")
             for key in ("name", "repo", "role", "recommended_filename", "description"):
                 _required_string(download, key, download_context)
-            if download["role"] not in {"mtp", "vision_projector", "dspark"}:
+            if download["role"] not in {"mtp", "vision_projector", "dspark", "engram"}:
                 raise CatalogError(f"{download_context}.role is unsupported")
+            _validate_llama_download_bundles(download, download_context)
+        engram = entry.get("engram")
+        if engram is not None:
+            if not isinstance(engram, dict):
+                raise CatalogError(f"{context}.engram must be an object")
+            _required_string_list(engram, "patterns", f"{context}.engram")
+            if "required" in engram and not isinstance(engram["required"], bool):
+                raise CatalogError(f"{context}.engram.required must be boolean")
+            if "size_bytes" in engram and (type(engram["size_bytes"]) is not int or engram["size_bytes"] <= 0):
+                raise CatalogError(f"{context}.engram.size_bytes must be a positive integer")
+            if "replaceable_last_shards" in engram:
+                for name in _required_string_list(engram, "replaceable_last_shards", f"{context}.engram"):
+                    match = re.fullmatch(r".+-(\d{5})-of-(\d{5})\.gguf", name)
+                    if not match or int(match[1]) <= 1 or match[1] != match[2]:
+                        raise CatalogError(f"{context}.engram may replace only an explicitly named final shard")
         for toolbox_id, defaults in [(None, server_defaults), *toolbox_defaults.items()]:
             defaults_context = f"{context}.server_defaults" if toolbox_id is None else f"{context}.toolbox_defaults.{toolbox_id}"
             if toolbox_id is not None and (not isinstance(toolbox_id, str) or not toolbox_id.strip()):

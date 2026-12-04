@@ -183,6 +183,43 @@ def resolve_model_path(pattern_path: str) -> str:
         return actual_files[0]
     return pattern_path
 
+
+def resolve_model_shards(model_path: str, replaceable_last_shards: tuple[str, ...] = ()) -> list[Path]:
+    """Resolve a numbered set; only a declared final Engram shard may be replaced."""
+    model = Path(resolve_model_path(model_path))
+    match = re.fullmatch(r"(.+)-(\d{5})-of-(\d{5})\.gguf", model.name)
+    if not match:
+        return [model]
+    stem, _, total_text = match.groups()
+    total = int(total_text)
+    if total < 1:
+        raise ValueError("The GGUF shard count must be positive.")
+    shards = []
+    for index in range(1, total + 1):
+        shard = model.with_name(f"{stem}-{index:05d}-of-{total:05d}.gguf")
+        if index > 1 and index == total and shard.name in replaceable_last_shards:
+            continue
+        if not shard.is_file():
+            raise ValueError(f"Missing GGUF shard: {shard.name}")
+        shards.append(shard)
+    return shards
+
+
+def get_local_engram_models(model_path: str, patterns: list[str]) -> list[Path]:
+    """Find matching Engram tables beside a model, including GGUF-file sidecars."""
+    if not model_path or not patterns:
+        return []
+    model = Path(resolve_model_path(model_path))
+    if not model.is_file():
+        return []
+    parents = [model.parent]
+    shard = re.fullmatch(r"(.+)-\d{5}-of-\d{5}\.gguf", model.name)
+    if shard and shard.group(1).lower().endswith("-" + model.parent.name.lower()):
+        parents.append(model.parent.parent)
+    matches = {candidate for parent in parents for pattern in patterns
+               for candidate in parent.glob(f"**/{pattern}") if candidate.is_file()}
+    return sorted(matches, key=lambda path: path.as_posix().lower())
+
 def get_hf_quants(repo: str, token: HubTokenChoice = "") -> list[str]:
     api = HfApi(token=usable_hf_token(None if token == "" else token))
     try:
@@ -253,7 +290,7 @@ def get_hf_quants_with_sizes(
 
 import sys
 
-def get_download_cmd(repo: str, quant_pattern: str, revision: str = "") -> list[str]:
+def get_download_cmd(repo: str, quant_pattern: str, revision: str = "", *, files: list[str] | None = None) -> list[str]:
     final_dir = str(get_models_dir() / repo.split('/')[-1])
     
     # Use the hf executable from the current Python environment
@@ -270,7 +307,11 @@ def get_download_cmd(repo: str, quant_pattern: str, revision: str = "") -> list[
     if revision:
         cmd.extend(["--revision", revision])
 
-    if quant_pattern.endswith(".gguf"):
+    if files is not None:
+        if not files:
+            raise ValueError("A download bundle must contain at least one exact file.")
+        cmd.extend(files)
+    elif quant_pattern.endswith((".gguf", ".gguf_file")):
         # Single file or shard glob: use --include for patterns, positional for exact
         if "*" in quant_pattern:
             cmd.extend(["--include", quant_pattern])
@@ -281,3 +322,15 @@ def get_download_cmd(repo: str, quant_pattern: str, revision: str = "") -> list[
         cmd.extend(["--include", f"{quant_pattern}/*"])
     
     return huggingface_download_command(cmd)
+
+
+def is_download_bundle_installed(repo: str, files: list[dict]) -> bool:
+    """Check every exact final file and size, including repository namespaces."""
+    root = get_models_dir()
+    if not root.is_dir() or not files:
+        return False
+    basename = repo.rsplit("/", 1)[-1]
+    repositories = [root / basename, root / repo]
+    return any(all((directory / row["path"]).is_file()
+                   and (directory / row["path"]).stat().st_size == row["size_bytes"]
+                   for row in files) for directory in repositories)
