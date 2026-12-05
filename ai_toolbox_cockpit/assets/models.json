@@ -4349,6 +4349,70 @@
               "size_bytes": 2776833
             }
           ]
+        },
+        {
+          "id": "gufo-qwen3-asr-1-7b",
+          "speech_device": "npu",
+          "name": "Qwen3-ASR 1.7B \u2014 Speech to text",
+          "modality": "asr",
+          "family": "Qwen3-ASR",
+          "quant": "BF16",
+          "repo": "Qwen/Qwen3-ASR-1.7B",
+          "revision": "7278e1e70fe206f11671096ffdd38061171dd6e5",
+          "directory": "Qwen3-ASR-1.7B-7278e1e",
+          "model_path": "config.json",
+          "served_model_name": "qwen3-asr-1.7b",
+          "context_size": 1024,
+          "files": [
+            {
+              "path": ".gitattributes",
+              "size_bytes": 1519
+            },
+            {
+              "path": "README.md",
+              "size_bytes": 57456
+            },
+            {
+              "path": "chat_template.json",
+              "size_bytes": 1161
+            },
+            {
+              "path": "config.json",
+              "size_bytes": 6194
+            },
+            {
+              "path": "generation_config.json",
+              "size_bytes": 142
+            },
+            {
+              "path": "merges.txt",
+              "size_bytes": 1671853
+            },
+            {
+              "path": "model-00001-of-00002.safetensors",
+              "size_bytes": 4220320824
+            },
+            {
+              "path": "model-00002-of-00002.safetensors",
+              "size_bytes": 478200688
+            },
+            {
+              "path": "model.safetensors.index.json",
+              "size_bytes": 64821
+            },
+            {
+              "path": "preprocessor_config.json",
+              "size_bytes": 330
+            },
+            {
+              "path": "tokenizer_config.json",
+              "size_bytes": 12487
+            },
+            {
+              "path": "vocab.json",
+              "size_bytes": 2776833
+            }
+          ]
         }
       ]
     },

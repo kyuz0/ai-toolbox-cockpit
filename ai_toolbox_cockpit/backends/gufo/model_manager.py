@@ -66,8 +66,8 @@ def _find_file(relative: str, expected_size: int, directory: str) -> Path | None
 
 
 def resolved_files(model: dict) -> dict:
-    if model.get("modality") == "tts":
-        # Keep the checkpoint and nested speech tokenizer in one exact bundle.
+    if model.get("modality") in {"tts", "asr"}:
+        # Keep every speech checkpoint shard and tokenizer in one exact bundle.
         candidates = []
         for root in search_roots():
             directory = root / model["directory"]
@@ -137,10 +137,10 @@ def model_status(model: dict) -> str:
     resolved = resolved_files(model)
     target_missing = sum(path is None for path in resolved["targets"].values())
     if target_missing:
-        kind = "speech model" if model.get("modality") == "tts" else "target"
+        kind = "speech model" if model.get("modality") in {"tts", "asr"} else "target"
         return f"{target_missing} {kind} file(s) missing / incomplete"
-    if model.get("modality") == "tts":
-        return "Ready: NPU speech"
+    if model.get("modality") in {"tts", "asr"}:
+        return "Ready: speech to text (GPU / NPU)" if model.get("modality") == "asr" else "Ready: NPU speech"
     speculation = model.get("speculation")
     if speculation and resolved["sidecar"] is None:
         status = f"Baseline ready; {speculation['mode'].upper()} sidecar missing"

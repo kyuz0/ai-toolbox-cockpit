@@ -37,13 +37,14 @@ class GufoServerPanel(BackendServerPanel):
         with VerticalScroll():
             yield Label(self.backend_label, classes="panel-title")
             yield Static(
-                "Run local Gufo text models or NPU speech.",
+                "Run local Gufo text, speech-to-text or speech synthesis models.",
                 classes="panel-copy",
             )
             for control, label in (
                 ("engine", "Engine"),
                 ("image", "Image"),
                 ("model", "Model / quant"),
+                ("speech-device", "Compute device"),
                 ("speculation", "Speculative decoding"),
                 ("think", "Thinking effort"),
                 ("vision", "Image input"),
@@ -77,6 +78,9 @@ class GufoServerPanel(BackendServerPanel):
 
     def on_mount(self) -> None:
         settings = get_backend_settings("gufo")
+        device = self.query_one("#gufo-speech-device", SearchableSelect)
+        device.set_options([("GPU", "gpu"), ("NPU", "npu")])
+        device.value = settings.get("speech_device", "gpu")
         engines = [(engine.value, engine.value) for engine in detect_container_engines()]
         select = self.query_one("#gufo-engine", SearchableSelect)
         select.set_options(engines)
@@ -226,16 +230,27 @@ class GufoServerPanel(BackendServerPanel):
             self.query_one("#gufo-max-tokens", Input).tooltip = "Use -1 to generate until EOS or the context is full."
             self._context_model_id = event.value
         selected = get_model(event.value) if event.value else {}
-        speech = selected.get("modality") == "tts"
+        modality = selected.get("modality")
+        speech = modality in {"tts", "asr"}
+        self.query_one("#gufo-speech-device-row").display = modality == "asr"
+        if model_changed:
+            self.query_one("#gufo-speech-device", SearchableSelect).value = (
+                settings.get("speech_device", selected.get("speech_device", "gpu"))
+                if settings.get("model_id") == event.value else selected.get("speech_device", "gpu")
+            )
+        self.query_one("#gufo-context-label", Label).update("Context per audio chunk" if modality == "asr" else "Context")
         for control in ("speculation", "think", "vision"):
             self.query_one(f"#gufo-{control}-row").display = not speech
         for control in ("sessions", "max-tokens", "max-pending-per-client"):
             self.query_one(f"#gufo-{control}-field").display = not speech
         info = self.query_one("#gufo-speech-info", Static)
         info.display = speech
-        info.update("NPU speech: send text and a voice description to /v1/audio/speech.")
+        info.update(
+            "Upload audio to /v1/audio/transcriptions. Live audio: /v1/realtime?intent=transcription."
+            if modality == "asr" else "NPU speech: send text and a voice description to /v1/audio/speech."
+        )
         if model_changed:
-            default_port = "18081" if speech else "18080"
+            default_port = "18082" if modality == "asr" else "18081" if speech else "18080"
             if settings.get("model_id") != event.value:
                 self.query_one("#gufo-port", Input).value = default_port
         preference = self._next_speculation_preference
@@ -275,7 +290,8 @@ class GufoServerPanel(BackendServerPanel):
             extra_args = self.query_one("#gufo-extra-args", TextArea).text.strip()
             if self.query_one("#gufo-draft-row").display:
                 values["draft_tokens"] = self.query_one("#gufo-draft-tokens", Input).value.strip()
-            speech = get_model(model_id).get("modality") == "tts"
+            speech = get_model(model_id).get("modality") in {"tts", "asr"}
+            speech_device = self.query_one("#gufo-speech-device", SearchableSelect).value
             if speech:
                 speculation_mode, thinking_effort, vision_enabled = "baseline", "auto", False
                 values.update(sessions="1", max_tokens="-1", max_pending_per_client="4")
@@ -298,6 +314,7 @@ class GufoServerPanel(BackendServerPanel):
                 max_pending_per_client=int(values["max_pending_per_client"]),
                 draft_tokens=int(values["draft_tokens"]) if "draft_tokens" in values else None,
                 extra_args=extra_args,
+                speech_device=speech_device,
             )
             self._pending_settings = {
                 **values,
@@ -307,6 +324,7 @@ class GufoServerPanel(BackendServerPanel):
                 "thinking_effort": thinking_effort,
                 "vision_enabled": vision_enabled,
                 "extra_args": extra_args,
+                "speech_device": speech_device,
             }
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error", timeout=10)

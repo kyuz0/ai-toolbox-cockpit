@@ -43,7 +43,7 @@ class GufoModelPanel(BackendModelPanel):
     def compose(self) -> ComposeResult:
         yield Static(
             "Download Gufo text models, optional MTP, DFlash2 or DSpark "
-            "sidecars, or Qwen3-TTS VoiceDesign for NPU speech. "
+            "sidecars, Qwen3-ASR for speech to text, or Qwen3-TTS VoiceDesign for NPU speech. "
             "File-size checks reuse compatible files under "
             "the configured model directory and ~/ds4.",
             classes="panel-copy",
@@ -101,7 +101,7 @@ class GufoModelPanel(BackendModelPanel):
             model = get_model(event.value)
         except ValueError:
             return
-        self.query_one("#gufo-download-vision-row").display = model.get("modality") != "tts"
+        self.query_one("#gufo-download-vision-row").display = model.get("modality") not in {"tts", "asr"}
         select = self.query_one("#gufo-download-vision", SearchableSelect)
         previous = select.value
         options = [("Text only", "off")]

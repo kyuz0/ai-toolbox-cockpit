@@ -372,3 +372,16 @@ curl http://127.0.0.1:18081/v1/audio/speech -H 'Content-Type: application/json' 
 ```
 
 VoiceDesign runs as a separate Gufo service from a text model. A client sends the generated text to the speech endpoint. Upstream warns that simultaneous heavy GPU and NPU work can hang some Strix Halo hosts; run their requests sequentially. See [Gufo host setup](https://github.com/gufo-org/gufo/blob/main/docs/install.md).
+
+### Gufo speech to text
+
+In **Models → Gufo**, download **Qwen3-ASR 1.7B — Speech to text**. In **Server Mode → Gufo**, select that profile and choose **GPU** or **NPU** under **Compute device**. The profile defaults to NPU with 1,024 tokens per audio chunk. Both devices use the normal Gufo toolbox and the same revision-pinned BF16 model. NPU requires a working amdxdna driver and read/write access to `/dev/accel/accel0`. The default port is 18082.
+
+Upload a recording to transcribe it:
+
+```bash
+curl http://127.0.0.1:18082/v1/audio/transcriptions \
+  -F file=@speech.wav -F model=qwen3-asr-1.7b -F response_format=json
+```
+
+WAV, FLAC, MP3, Ogg and WebM are supported; M4A/AAC is unsupported. Recordings can be up to 30 minutes, subject to the server upload-size limit (8 MiB by default; adjust with `--max-request-bytes` in Extra Gufo args). Gufo splits long recordings into audio chunks. **Context per audio chunk** controls each chunk's capacity. Add `-F stream=true` for transcript events, or use `/v1/realtime?intent=transcription` for live PCM audio. Decoding is greedy; request temperature must be 0.

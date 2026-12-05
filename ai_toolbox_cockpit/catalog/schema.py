@@ -333,9 +333,11 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             raise CatalogError(f"{context}.size_gb must be positive")
     elif backend_id == "gufo":
         modality = entry.get("modality", "llm")
-        if modality not in {"llm", "tts"}:
-            raise CatalogError(f"{context}.modality must be llm or tts")
-        if modality == "tts" and (entry.get("speculation") or entry.get("vision")):
+        if modality not in {"llm", "tts", "asr"}:
+            raise CatalogError(f"{context}.modality must be llm, tts or asr")
+        if entry.get("speech_device", "gpu") not in {"gpu", "npu"}:
+            raise CatalogError(f"{context}.speech_device must be gpu or npu")
+        if modality in {"tts", "asr"} and (entry.get("speculation") or entry.get("vision")):
             raise CatalogError(f"{context}: speech profiles cannot use LLM sidecars")
         for key in (
             "repo", "revision", "family", "quant", "directory",
