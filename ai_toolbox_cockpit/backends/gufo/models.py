@@ -42,8 +42,8 @@ class GufoModelPanel(BackendModelPanel):
 
     def compose(self) -> ComposeResult:
         yield Static(
-            "Curated Gufo profiles use the exact GGUF targets and MTP, DFlash2 or DSpark "
-            "sidecars validated on Strix Halo. Qwen profiles offer optional BF16 vision projectors. "
+            "Download Gufo text models, optional MTP, DFlash2 or DSpark "
+            "sidecars, Qwen3-ASR for speech to text, or Qwen3-TTS VoiceDesign for NPU speech. "
             "File-size checks reuse compatible files under "
             "the configured model directory and ~/ds4.",
             classes="panel-copy",
@@ -54,7 +54,7 @@ class GufoModelPanel(BackendModelPanel):
                 yield Label("Model / quant", id="gufo-download-model-label", classes="inline-label")
                 yield SearchableSelect("Select Gufo model profile", id="gufo-download-model")
                 yield Button("Download / Repair", id="gufo-download", variant="success")
-            with Horizontal(classes="inline-row"):
+            with Horizontal(id="gufo-download-vision-row", classes="inline-row"):
                 yield Label("Image support", id="gufo-download-vision-label", classes="inline-label")
                 yield SearchableSelect("Select image support", id="gufo-download-vision")
         with Vertical(classes="model-zone"):
@@ -101,6 +101,7 @@ class GufoModelPanel(BackendModelPanel):
             model = get_model(event.value)
         except ValueError:
             return
+        self.query_one("#gufo-download-vision-row").display = model.get("modality") not in {"tts", "asr"}
         select = self.query_one("#gufo-download-vision", SearchableSelect)
         previous = select.value
         options = [("Text only", "off")]

@@ -159,7 +159,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 def option_values(select: SearchableSelect) -> set[str]:
                     return {value for _, value in select._options}
 
-                strix_backends = {"llama_cpp", "ds4", "vllm", "comfyui", "gufo", "halogen", "maya"}
+                strix_backends = {"llama_cpp", "ds4", "vllm", "comfyui", "gufo", "halogen", "maya", "loom"}
                 self.assertEqual(
                     option_values(toolbox_backend), {"all", *strix_backends}
                 )
@@ -753,12 +753,12 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 extra_args = app.query_one("#llama-extra-args", TextArea)
                 self.assertEqual(profile.value, "Thinking (Effort: XHigh)")
                 self.assertIn('"reasoning_effort":"xhigh"', extra_args.text)
-                self.assertTrue(app.query_one("#llama-mtp-enabled", Checkbox).value)
+                self.assertEqual(app.query_one("#llama-mtp-mode", SearchableSelect).value, "mtp")
                 self.assertIn("--spec-type draft-mtp --spec-draft-n-max 2 -np 1", extra_args.text)
                 self.assertEqual(app.query_one("#llama-batch", Input).value, "")
                 self.assertEqual(app.query_one("#llama-ubatch", Input).value, "")
 
-                app.query_one("#llama-mtp-enabled", Checkbox).value = False
+                app.query_one("#llama-mtp-mode", SearchableSelect).value = "baseline"
                 await pilot.pause()
                 self.assertEqual(app.query_one("#llama-batch", Input).value, "2048")
                 self.assertEqual(app.query_one("#llama-ubatch", Input).value, "256")
@@ -768,7 +768,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertEqual(app.query_one("#llama-ubatch", Input).value, "256")
 
-                app.query_one("#llama-mtp-enabled", Checkbox).value = True
+                app.query_one("#llama-mtp-mode", SearchableSelect).value = "mtp"
                 await pilot.pause()
                 self.assertEqual(app.query_one("#llama-batch", Input).value, "")
                 self.assertEqual(app.query_one("#llama-ubatch", Input).value, "")

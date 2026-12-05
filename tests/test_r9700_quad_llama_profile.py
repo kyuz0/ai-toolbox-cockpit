@@ -36,7 +36,7 @@ class QuadLlamaProfileTests(IsolatedAsyncioTestCase):
                 self.assertEqual(app.query_one('#llama-devices', Input).value, '0,1,2,3')
                 self.assertEqual(app.query_one('#llama-ubatch', Input).value, '256')
                 self.assertEqual(app.query_one('#llama-kv-type', SearchableSelect).value, 'f16')
-                self.assertFalse(app.query_one('#llama-mtp-enabled', Checkbox).value)
+                self.assertEqual(app.query_one('#llama-mtp-mode', SearchableSelect).value, 'baseline')
                 app.query_one('#llama-engine', SearchableSelect).value = 'podman'
                 server = app.query_one('#server-panel-llama_cpp')
                 for count in (1, 4, 8, 16):

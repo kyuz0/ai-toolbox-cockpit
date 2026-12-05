@@ -1,4 +1,4 @@
-"""Curated Gufo GGUF bundles and exact Hugging Face download commands."""
+"""Curated Gufo model bundles and exact Hugging Face download commands."""
 
 import shutil
 import sys
@@ -66,6 +66,24 @@ def _find_file(relative: str, expected_size: int, directory: str) -> Path | None
 
 
 def resolved_files(model: dict) -> dict:
+    if model.get("modality") in {"tts", "asr"}:
+        # Keep every speech checkpoint shard and tokenizer in one exact bundle.
+        candidates = []
+        for root in search_roots():
+            directory = root / model["directory"]
+            targets = {}
+            for item in model["files"]:
+                path = directory / item["path"]
+                try:
+                    valid = path.is_file() and path.stat().st_size == item["size_bytes"]
+                except OSError:
+                    valid = False
+                targets[item["path"]] = path.resolve() if valid else None
+            candidates.append(targets)
+        targets = max(candidates, key=lambda files: sum(p is not None for p in files.values()),
+                      default={item["path"]: None for item in model["files"]})
+        return {"targets": targets, "model": targets.get(model["model_path"]),
+                "sidecar": None, "vision": None}
     targets = {
         item["path"]: _find_file(
             item["path"], item["size_bytes"], model["directory"]
@@ -119,7 +137,10 @@ def model_status(model: dict) -> str:
     resolved = resolved_files(model)
     target_missing = sum(path is None for path in resolved["targets"].values())
     if target_missing:
-        return f"{target_missing} target file(s) missing / incomplete"
+        kind = "speech model" if model.get("modality") in {"tts", "asr"} else "target"
+        return f"{target_missing} {kind} file(s) missing / incomplete"
+    if model.get("modality") in {"tts", "asr"}:
+        return "Ready: speech to text (GPU / NPU)" if model.get("modality") == "asr" else "Ready: NPU speech"
     speculation = model.get("speculation")
     if speculation and resolved["sidecar"] is None:
         status = f"Baseline ready; {speculation['mode'].upper()} sidecar missing"

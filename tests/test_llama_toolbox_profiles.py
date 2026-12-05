@@ -466,7 +466,7 @@ class LlamaToolboxProfileUiTests(unittest.IsolatedAsyncioTestCase):
                 app.query_one("#llama-image", SearchableSelect).value = ENGRAM_TOOLBOX_ID
                 await pilot.pause()
 
-                self.assertFalse(app.query_one("#llama-mtp-enabled", Checkbox).value)
+                self.assertEqual(app.query_one("#llama-mtp-mode", SearchableSelect).value, "baseline")
                 self.assertNotIn(
                     "--spec-type draft-mtp",
                     app.query_one("#llama-extra-args", TextArea).text,
