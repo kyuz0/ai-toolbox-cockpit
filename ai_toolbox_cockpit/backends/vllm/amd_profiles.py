@@ -20,7 +20,8 @@ def profile_for_model(model_id: str) -> dict:
 def profile_defaults(profile_id: str) -> dict:
     profile=runtime_profile(profile_id);args=profile['args']
     def value(key):return int(args[args.index(key)+1])
-    return {'context':value('--max-model-len'),'concurrent_requests':value('--max-num-seqs'),
+    image_limit=json.loads(args[args.index('--limit-mm-per-prompt')+1]).get('image',0) if profile.get('image_input') else None
+    return {'image_limit':image_limit,'context':value('--max-model-len'),'concurrent_requests':value('--max-num-seqs'),
             'kv_cache_gib':value('--kv-cache-memory-bytes')/1024**3,
             'speculation':profile['speculation']['method'],
             'draft_tokens':profile['speculation']['num_speculative_tokens']}

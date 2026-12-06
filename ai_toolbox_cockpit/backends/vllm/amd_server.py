@@ -17,7 +17,7 @@ DEFAULTS = {
     "layout": "", "context": "262144", "concurrent_requests": "2", "kv_cache_gib": "2",
     "speculation": DEFAULT_SPECULATION, "draft_tokens": "4", "master_port": "29500",
     "api_host": "127.0.0.1", "api_port": "8080",
-    "prompt_token_details": "off",
+    "prompt_token_details": "off", "image_limit": "0",
     "cache": "~/.cache/vllm-amd", "engram_source": "", "draft_directory": "",
 }
 
@@ -50,7 +50,7 @@ class AmdPairControls(Vertical):
         yield from self._rows((("role", "Node role"), ("context", "Context length"),
                               ("concurrent_requests", "Concurrent requests")))
         yield from self._rows((("speculation", "Speculative decoding"), ("draft_tokens", "Draft tokens")))
-        yield from self._rows((("draft_directory", "DSpark drafter directory"),))
+        yield from self._rows((("draft_directory", "DSpark drafter directory"), ("image_limit", "Images per request")))
         with Collapsible(title="Connection", collapsed=False, id="vllm-amd-connection"):
             yield from self._rows((("coordinator", "Coordinator address"),
                                   ("local_address", "Local address"),
@@ -80,6 +80,7 @@ class AmdPairControls(Vertical):
         usage = self.query_one("#vllm-amd-prompt_token_details", SearchableSelect)
         usage.set_options([("Disabled", "off"), ("Enabled", "on")])
         usage.value = "off"
+        self.query_one("#vllm-amd-image_limit", Input).tooltip = "Set 0 for text-only requests."
         self._update_enabled()
 
     def select_model(self, model_id: str):
@@ -104,7 +105,7 @@ class AmdPairControls(Vertical):
         modes.set_options([("Disabled", "baseline"), ("DSpark" if method == "dspark" else "MTP", method)])
         for key in DEFAULTS:
             widget = self.query_one(f"#vllm-amd-{key}")
-            widget.value = str(values[key])
+            widget.value = str(values[key] if values[key] is not None else DEFAULTS[key])
         self._loading_model = False
         self._update_enabled()
         self.query_one("#vllm-amd-connection", Collapsible).collapsed = all(
@@ -141,6 +142,7 @@ class AmdPairControls(Vertical):
         self.query_one("#vllm-amd-draft_tokens-row").display = enabled
         self.query_one("#vllm-amd-draft_directory-row").display = mode == "dspark" and runtime_profile(self.profile_id)["draft_kind"] == "external"
         self.query_one("#vllm-amd-engram_source-row").display = self.profile_id == "ds41"
+        self.query_one("#vllm-amd-image_limit-row").display = bool(runtime_profile(self.profile_id).get("image_input"))
 
     @on(Input.Changed)
     def input_changed(self, event: Input.Changed):
@@ -181,6 +183,12 @@ class AmdPairControls(Vertical):
         except ValueError as error:
             self.reveal("kv_cache_gib")
             raise ValueError("Enter a valid KV cache size in GiB.") from error
+        if runtime_profile(self.profile_id).get("image_input"):
+            image = values["image_limit"].strip()
+            if not image.isdecimal():
+                self.reveal("image_limit")
+                raise ValueError("Images per request must be a nonnegative integer; use 0 for text-only.")
+            parsed["image_limit"] = int(image)
         if values["prompt_token_details"] not in {"on", "off"}:
             raise ValueError("Choose Enabled or Disabled for per-request cache usage.")
         return AmdNodeOptions(

@@ -169,3 +169,22 @@ def test_prompt_token_details_is_explicit_and_preserves_source_default(layout):
     assert argv[argv.index("--max-num-seqs")+1] == "8"
     with pytest.raises(ValueError, match="cache usage"):
         options(prompt_token_details="yes")
+
+
+def test_qfn_vision_default_and_explicit_text_only(layout):
+    opts = AmdNodeOptions(role="head", coordinator="192.0.2.10", local_address="192.0.2.10", control_interface="eth0", profile_id="qwen38")
+    assert opts.image_limit == 32
+    for limit in (32, 0, 64):
+        argv=command(layout, replace(opts, image_limit=limit))
+        assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1]) == {"image":limit,"video":0}
+    with pytest.raises(ValueError, match="no image input"):
+        options(image_limit=1)
+
+
+def test_image_disabled_profile_retains_its_original_cli(layout):
+    opts=AmdNodeOptions(role="head",coordinator="192.0.2.10",local_address="192.0.2.10",control_interface="eth0",profile_id="glm53")
+    assert opts.image_limit is None
+    argv=command(layout,opts)
+    assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1]) == {"image":0,"video":0}
+    with pytest.raises(ValueError, match="no image input"):
+        replace(opts,image_limit=1)

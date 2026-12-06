@@ -64,6 +64,7 @@ class AmdNodeOptions:
     api_port: int = 8080
     profile_id: str = "ds41"
     prompt_token_details: bool = False
+    image_limit: int | None = None
 
     def __post_init__(self) -> None:
         if type(self.prompt_token_details) is not bool:
@@ -71,6 +72,11 @@ class AmdNodeOptions:
         profile=runtime_profile(self.profile_id)
         for key,value in profile_defaults(self.profile_id).items():
             if getattr(self,key) is None:object.__setattr__(self,key,value)
+        if profile.get("image_input"):
+            if type(self.image_limit) is not int or self.image_limit < 0:
+                raise ValueError("Images per request must be a nonnegative integer; use 0 for text-only.")
+        elif self.image_limit is not None:
+            raise ValueError("This model profile has no image input control.")
         if self.role not in {"head", "worker"}:
             raise ValueError("Choose the API node or worker node.")
         for label, value in (("Coordinator", self.coordinator), ("Local address", self.local_address)):
@@ -144,6 +150,9 @@ def build_amd_server_cmd(*, engine: str, image: str, model_directory: Path, cach
         args[args.index(key) + 1] = str(value)
     if "--speculative-config" in args:
         raise ValueError("The stored model profile contains an unexpected speculative configuration.")
+    if profile.get("image_input"):
+        limits=json.loads(args[args.index("--limit-mm-per-prompt")+1]);limits["image"]=options.image_limit
+        args[args.index("--limit-mm-per-prompt")+1]=json.dumps(limits,separators=(",",":"))
     env = {
         **profile["env"],
         "HOME": "/workspace",
