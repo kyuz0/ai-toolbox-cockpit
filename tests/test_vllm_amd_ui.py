@@ -165,7 +165,7 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
                     app.query_one("#model-backend-select", SearchableSelect).value = "vllm-amd"
                     await pilot.pause()
                     panel = app.query_one(VllmModelPanel)
-                    self.assertEqual([item["id"] for item in panel.engine_entries()], ["vllm-amd-deepseek41-flash1017-native", "vllm-amd-glm53-reap25-mlx4", "vllm-amd-glm53-reap25-dspark-bf16"])
+                    self.assertEqual([item["id"] for item in panel.engine_entries()], ["vllm-amd-deepseek41-flash1017-native", "vllm-amd-glm53-reap25-mlx4", "vllm-amd-glm53-reap25-dspark-bf16", "vllm-amd-qwen38-flash-next-fp8"])
                     self.assertEqual(str(panel.query_one("#vllm-prepare", Button).label), "Prepare checkpoint")
                     role = panel.query_one("#vllm-download-amd-role", SearchableSelect)
                     if not restart:

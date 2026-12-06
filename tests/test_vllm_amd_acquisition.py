@@ -45,7 +45,7 @@ def test_balanced_placement_drives_both_download_lists(tmp_path):
 
 def test_named_native_engine_exposes_qualified_main_models():
     toolbox = load_toolbox_catalog().toolboxes["strix-vllm-amd-usb4"]
-    assert toolbox.backend_config["supported_model_ids"] == [entry()["id"], "vllm-amd-glm53-reap25-mlx4"]
+    assert toolbox.backend_config["supported_model_ids"] == [entry()["id"], "vllm-amd-glm53-reap25-mlx4", "vllm-amd-qwen38-flash-next-fp8"]
     assert toolbox.backend_config["engine_selector"]["id"] == "vllm-amd"
     assert not toolbox.backend_config.get("local_image", False)
     assert toolbox.image.startswith("docker.io/kyuz0/vllm-therock-gfx1151@sha256:")

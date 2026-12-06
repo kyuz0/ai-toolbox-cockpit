@@ -293,6 +293,10 @@ class VllmModelPanel(BackendModelPanel):
                 prepared = json.loads((directory / 'vllm-amd-reap-preparation.json').read_text())
                 if prepared['placement'] != shard_placement(placement, profile=checkpoint_profile('glm53reap')) or prepared['rank'] != rank:
                     return False
+            if profile['profile_id'] == 'qwen38':
+                prepared = json.loads((directory / 'vllm-amd-pair-preparation.json').read_text())
+                if prepared['profile_id'] != 'qwen38' or prepared['rank'] != rank or prepared['placement'] != shard_placement(placement, profile=checkpoint_profile('qwen38')):
+                    return False
             present = {path.name for path in directory.glob("*.safetensors") if path.stat().st_size and not path.name.startswith("engram-projections-")}
             if selected != present:
                 return False
@@ -333,7 +337,7 @@ class VllmModelPanel(BackendModelPanel):
         self.query_one("#vllm-download-directory", Input).value = paths.get("source", entry["download"]["directory"])
         self.query_one("#vllm-download-prepared", Input).value = paths.get("prepared", entry.get("local_directory", "")) if requires_preparation(entry) else ""
         needs_preparation = requires_preparation(entry)
-        native_supported = native and entry["id"] in {'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4'}
+        native_supported = native and entry["id"] in {'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4', 'vllm-amd-qwen38-flash-next-fp8'}
         self.query_one("#vllm-prepare", Button).disabled = (native and not native_supported) or not needs_preparation
         self.query_one("#vllm-prepare", Button).display = needs_preparation and (not native or native_supported)
         self.query_one("#vllm-prepare", Button).label = "Prepare checkpoint" if native else "Prepare MXFP4"
@@ -472,10 +476,11 @@ class VllmModelPanel(BackendModelPanel):
     def prepare_native_pressed(self, entry: dict) -> None:
         from .amd_acquisition import shard_placement
         reap = entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
-        if entry["id"] != "vllm-amd-deepseek41-flash1017-native" and not reap:
+        qfn = entry['id'] == 'vllm-amd-qwen38-flash-next-fp8'
+        if entry["id"] != "vllm-amd-deepseek41-flash1017-native" and not reap and not qfn:
             raise ValueError("Select a supported native preparation profile.")
         selected, rank, placement = self._amd_acquisition(entry)
-        if placement is not None and not reap:
+        if placement is not None and not (reap or qfn):
             shape = {"expected_files": {row["path"]: row["size_bytes"] for row in entry["download"]["files"]
                                         if row["path"].endswith(".safetensors")}}
             if shard_placement(placement, profile=shape) != shard_placement(None, profile=shape):
@@ -487,15 +492,17 @@ class VllmModelPanel(BackendModelPanel):
         destination = Path(value).expanduser().resolve()
         if incomplete_files(selected, source):
             raise ValueError("Download / repair this node's original snapshot first.")
-        module = 'amd_reap_prepare' if reap else 'amd_native_prepare'
+        module = 'amd_pair_prepare' if qfn else 'amd_reap_prepare' if reap else 'amd_native_prepare'
         command = [sys.executable, "-m", "ai_toolbox_cockpit.backends.vllm." + module,
                    "--source", str(source), "--prepared", str(destination), "--rank", str(rank)]
-        if reap and placement is not None:
+        if (reap or qfn) and placement is not None:
             command += ['--placement', str(placement), '--placement-sha256', hashlib.sha256(placement.read_bytes()).hexdigest()]
         role = "API node" if rank == 0 else "worker node"
         detail = "Downloads 315 MB of native projection data and reuses the original weight files." if rank == 0 else "Creates the worker checkpoint metadata."
         if reap:
             detail = 'Reuses this node’s original weights and prepares its peer-shard references.'
+        if qfn:
+            detail = 'Reuses this node’s FP8 weights and prepares its peer-shard references.'
         self.app.push_screen(ConfirmModal(
             f"Prepare the {role} checkpoint from {source} into {destination}?\n{detail}\n" + shlex.join(command)),
             lambda confirmed: self._prepare_native(entry, destination, command) if confirmed else None)
@@ -515,7 +522,7 @@ class VllmModelPanel(BackendModelPanel):
         paths[entry["id"]] = {**paths.get(entry["id"], {}), "prepared": str(destination)}
         save_backend_settings("vllm", {"artifact_paths": paths})
         self.refresh_curated()
-        self.notify("Checkpoint prepared." if entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
+        self.notify("Checkpoint prepared." if entry['id'] in {'vllm-amd-glm53-reap25-mlx4', 'vllm-amd-qwen38-flash-next-fp8'}
                     else "Native checkpoint prepared. Download this node's Engram tables.")
 
     @on(Button.Pressed, "#vllm-prepare")
