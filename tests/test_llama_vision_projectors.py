@@ -31,6 +31,18 @@ class VisionProjectorsTest(unittest.TestCase):
                 ["mmproj-*.gguf"],
             )
 
+    def test_qwen4_q4_and_q8_download_the_exact_default_projector(self):
+        configs = {model.get("id"): model for model in load_models()}
+        for quant in ("q4xl", "q8xl"):
+            with self.subTest(quant=quant):
+                model = configs["llama-unsloth-qwen4-35b-a3b-" + quant + "-q8-engram"]
+                self.assertTrue(model["vision_projector"]["default"])
+                self.assertEqual(model["vision_projector"]["size_bytes"], 902822144)
+                projector = next(x for x in model["auxiliary_downloads"] if x["role"] == "vision_projector")
+                self.assertEqual(projector["revision"], model["revision"])
+                files = projector["download_bundles"][projector["recommended_pattern"]]
+                self.assertEqual(files, [{"path": "mmproj-BF16.gguf", "size_bytes": 902822144}])
+
     def test_projectors_are_discovered_beside_the_model_but_not_listed_as_models(self):
         with tempfile.TemporaryDirectory() as temporary:
             models_dir = Path(temporary)

@@ -1270,7 +1270,7 @@
             "Qwen4-35B-A3B-UD-Q8_K_XL-00001-of-00002.gguf",
             "Qwen4-35B-A3B-UD-Q8_K_XL-*-of-*.gguf"
           ],
-          "description": "Text inference with a Q8_0 Engram table and embedded MTP.",
+          "description": "Text and image inference with a Q8_0 Engram table and embedded MTP.",
           "download_bundles": {
             "UD-Q8_K_XL + Q8_0 Engram": [
               {
@@ -1310,7 +1310,36 @@
             "supported": true,
             "default_draft_n": 2,
             "default_np": 1
-          }
+          },
+          "vision_projector": {
+            "patterns": [
+              "mmproj-BF16.gguf"
+            ],
+            "size_bytes": 902822144,
+            "default": true
+          },
+          "auxiliary_downloads": [
+            {
+              "name": "BF16 vision projector",
+              "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+              "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+              "role": "vision_projector",
+              "recommended_filename": "mmproj-BF16.gguf",
+              "description": "Qwen4 BF16 image encoder and projector.",
+              "recommended_pattern": "BF16 vision projector",
+              "allowed_patterns": [
+                "BF16 vision projector"
+              ],
+              "download_bundles": {
+                "BF16 vision projector": [
+                  {
+                    "path": "mmproj-BF16.gguf",
+                    "size_bytes": 902822144
+                  }
+                ]
+              }
+            }
+          ]
         }
       ]
     },
