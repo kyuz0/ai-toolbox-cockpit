@@ -17,6 +17,7 @@ DEFAULTS = {
     "layout": "", "context": "262144", "concurrent_requests": "2", "kv_cache_gib": "2",
     "speculation": DEFAULT_SPECULATION, "draft_tokens": "4", "master_port": "29500",
     "api_host": "127.0.0.1", "api_port": "8080",
+    "prompt_token_details": "off",
     "cache": "~/.cache/vllm-amd", "engram_source": "", "draft_directory": "",
 }
 
@@ -39,7 +40,7 @@ class AmdPairControls(Vertical):
         for key, label in rows:
             with Horizontal(classes="inline-row", id=f"vllm-amd-{key}-row"):
                 yield Label(label, id=f"vllm-amd-{key}-label", classes="inline-label")
-                if key in {"role", "speculation"}:
+                if key in {"role", "speculation", "prompt_token_details"}:
                     yield SearchableSelect(f"Select {label.lower()}", id=f"vllm-amd-{key}")
                 else:
                     yield Input(value=DEFAULTS[key], id=f"vllm-amd-{key}")
@@ -56,7 +57,8 @@ class AmdPairControls(Vertical):
                                   ("control_interface", "Control interface"),
                                   ("layout", "USB4 layout file"), ("master_port", "Control port")))
         with Collapsible(title="Advanced", collapsed=True, id="vllm-amd-advanced"):
-            yield from self._rows((("kv_cache_gib", "KV cache (GiB)"),
+            yield from self._rows((("prompt_token_details", "Per-request cache usage"),
+                                  ("kv_cache_gib", "KV cache (GiB)"),
                                   ("api_host", "API bind address"), ("api_port", "API port"),
                                   ("cache", "Runtime cache directory"), ("engram_source", "Engram source file")))
 
@@ -75,6 +77,9 @@ class AmdPairControls(Vertical):
         modes = self.query_one("#vllm-amd-speculation", SearchableSelect)
         modes.set_options([("Disabled", "baseline"), ("DSpark", "dspark")])
         modes.value = DEFAULT_SPECULATION
+        usage = self.query_one("#vllm-amd-prompt_token_details", SearchableSelect)
+        usage.set_options([("Disabled", "off"), ("Enabled", "on")])
+        usage.value = "off"
         self._update_enabled()
 
     def select_model(self, model_id: str):
@@ -176,7 +181,10 @@ class AmdPairControls(Vertical):
         except ValueError as error:
             self.reveal("kv_cache_gib")
             raise ValueError("Enter a valid KV cache size in GiB.") from error
+        if values["prompt_token_details"] not in {"on", "off"}:
+            raise ValueError("Choose Enabled or Disabled for per-request cache usage.")
         return AmdNodeOptions(
+            prompt_token_details=values["prompt_token_details"] == "on",
             profile_id=self.profile_id,
             role=values["role"], coordinator=values["coordinator"].strip(),
             local_address=values["local_address"].strip(), control_interface=values["control_interface"].strip(),

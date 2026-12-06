@@ -160,3 +160,12 @@ def test_unrecognized_public_stream_name_is_rejected(layout):
     layout.write_text(json.dumps(rows))
     with pytest.raises(ValueError, match='invalid stream'):
         usb4_devices(layout)
+
+
+def test_prompt_token_details_is_explicit_and_preserves_source_default(layout):
+    assert "--enable-prompt-tokens-details" not in command(layout, options())
+    argv = command(layout, options(prompt_token_details=True, concurrent_requests=8))
+    assert argv.count("--enable-prompt-tokens-details") == 1
+    assert argv[argv.index("--max-num-seqs")+1] == "8"
+    with pytest.raises(ValueError, match="cache usage"):
+        options(prompt_token_details="yes")

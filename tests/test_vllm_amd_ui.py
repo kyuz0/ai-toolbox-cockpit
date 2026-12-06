@@ -111,6 +111,23 @@ class AmdControlTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")
 
+    async def test_cache_usage_setting_survives_model_refresh_and_restart(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
+            for restarted in (False, True):
+                app = ControlsApp()
+                async with app.run_test(size=(110, 50)) as pilot:
+                    controls = app.query_one(AmdPairControls)
+                    controls.select_model("vllm-amd-qwen38-flash-next-fp8")
+                    await pilot.pause()
+                    field = controls.query_one("#vllm-amd-prompt_token_details", SearchableSelect)
+                    self.assertEqual(field.value, "on" if restarted else "off")
+                    field.value = "on"
+                    await pilot.pause()
+                    controls.select_model("vllm-amd-qwen38-flash-next-fp8")
+                    self.assertEqual(controls.values()["prompt_token_details"], "on")
+                    self.assertIn("Per-request cache usage", str(controls.query_one("#vllm-amd-prompt_token_details-label", Label).render()))
+
     async def test_modes_and_roles_keep_visible_labels(self):
         import tempfile
         with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):

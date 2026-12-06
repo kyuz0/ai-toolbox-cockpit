@@ -63,8 +63,11 @@ class AmdNodeOptions:
     api_host: str = "127.0.0.1"
     api_port: int = 8080
     profile_id: str = "ds41"
+    prompt_token_details: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.prompt_token_details) is not bool:
+            raise ValueError("Per-request cache usage must be enabled or disabled.")
         profile=runtime_profile(self.profile_id)
         for key,value in profile_defaults(self.profile_id).items():
             if getattr(self,key) is None:object.__setattr__(self,key,value)
@@ -192,6 +195,8 @@ def build_amd_server_cmd(*, engine: str, image: str, model_directory: Path, cach
         "--cpu-distributed-timeout-seconds", "7200",
         "--kernel-config", '{"enable_rocm_segmented_attn_autotune":true}',
     ]
+    if options.prompt_token_details:
+        command += ["--enable-prompt-tokens-details"]
     if options.speculation != "baseline":
         config = {**profile["speculation"], "num_speculative_tokens": options.draft_tokens}
         if "model" in config:config["model"] = "/models/draft" if draft is not None else mount

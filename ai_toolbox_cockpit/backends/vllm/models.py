@@ -96,7 +96,8 @@ class VllmModelPanel(BackendModelPanel):
         artifact.value = entries[0]["id"] if entries else ""
         role = self.query_one("#vllm-download-amd-role", SearchableSelect)
         role.set_options([("API node", "0"), ("Worker", "1")])
-        role.value = "0"
+        with role.prevent(SearchableSelect.Changed):
+            role.value = "0"
         self.query_one("#vllm-amd-acquisition").display = False
         engines = [item.value for item in detect_container_engines()]
         engine = self.query_one("#vllm-download-engine", SearchableSelect)
@@ -254,7 +255,8 @@ class VllmModelPanel(BackendModelPanel):
         previous = artifact.value
         artifact.set_options([(entry["name"], entry["id"]) for entry in entries])
         selected = previous if previous in {entry["id"] for entry in entries} else (entries[0]["id"] if entries else "")
-        artifact.value = selected
+        if artifact.value != selected:
+            artifact.value = selected
         toolbox = self.app.toolbox_catalog.toolboxes.get(toolbox_id)
         image = self.query_one("#vllm-download-image", SearchableSelect)
         image.parent.display = not bool(toolbox_id)
@@ -331,8 +333,11 @@ class VllmModelPanel(BackendModelPanel):
                 if entry['id'] == 'vllm-amd-glm53-reap25-mlx4'
                 else 'Optional JSON; default stores main weights on the API node')
             saved = get_backend_settings("vllm").get("amd_acquisition", {}).get(entry["id"], {})
-            self.query_one("#vllm-download-amd-role", SearchableSelect).value = str(saved.get("rank", 0))
-            self.query_one("#vllm-download-amd-placement", Input).value = saved.get("placement", "")
+            role = self.query_one("#vllm-download-amd-role", SearchableSelect)
+            placement = self.query_one("#vllm-download-amd-placement", Input)
+            with role.prevent(SearchableSelect.Changed), placement.prevent(Input.Changed):
+                role.value = str(saved.get("rank", 0))
+                placement.value = saved.get("placement", "")
         paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
         self.query_one("#vllm-download-directory", Input).value = paths.get("source", entry["download"]["directory"])
         self.query_one("#vllm-download-prepared", Input).value = paths.get("prepared", entry.get("local_directory", "")) if requires_preparation(entry) else ""
