@@ -110,7 +110,7 @@ class EngineNavigationTests(IsolatedAsyncioTestCase):
             return_value=(ContainerEngine.PODMAN,),
         ):
             save_backend_settings('radiance', {'models_dir':directory})
-            model, = load_models()
+            model, = (model for model in load_models() if model.family == 'qwen38_flash')
             target = Path(directory)/model.directory/model.filename
             target.parent.mkdir()
             # Sparse metadata fixture only; no model download or inference.
@@ -123,7 +123,8 @@ class EngineNavigationTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertEqual(app.query_one('#model-content-switcher').current, 'model-panel-radiance')
                 rows = app.query_one('#radiance-local-models', DataTable).rows
-                self.assertEqual({key.value for key in rows}, {model.id})
+                self.assertEqual({key.value for key in rows},
+                                 {entry.id for entry in load_models() if 'r9700' in entry.platforms})
                 models = app.query_one('#model-panel-radiance')
                 with patch.object(app, 'push_screen') as confirm:
                     models.download_pressed()

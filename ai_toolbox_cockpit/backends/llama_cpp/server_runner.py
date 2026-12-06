@@ -55,7 +55,7 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
     actual_file = str(shards[0])
     models_root = Path(models_dir).resolve()
     additional_mounts: list[str] = []
-    if any(not shard.resolve().is_relative_to(models_root) for shard in shards):
+    if any(shard.is_symlink() or not shard.resolve().is_relative_to(models_root) for shard in shards):
         # Preserve the numbered sibling names while exposing only the selected
         # files. External symlinks do not require mounting their parent folders.
         for shard in shards:
@@ -63,7 +63,7 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
             additional_mounts.extend(["-v", f"{shard.resolve()}:{inside}:ro"])
         inner_model_path = f"/run/cockpit/model-shards/{shards[0].name}"
     else:
-        inner_model_path = f"/models/{os.path.relpath(actual_file, models_dir)}"
+        inner_model_path = f"/models/{shards[0].resolve().relative_to(models_root).as_posix()}"
     inner_engram_path = ""
     if engram_file is not None:
         inner_engram_path = f"/run/cockpit/engram/{engram_file.name}"
@@ -184,12 +184,25 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
 
     if vision_projector_path:
         projector_file = Path(resolve_model_path(vision_projector_path)).resolve()
+        if not projector_file.is_file():
+            raise ValueError("Vision projector must be an existing regular file.")
+        projector_config = config.get("vision_projector") or {}
+        patterns = projector_config.get("patterns", ())
+        if patterns and not any(fnmatchcase(name, pattern) for name in (Path(vision_projector_path).name, projector_file.name) for pattern in patterns):
+            raise ValueError("Select the matching vision projector for this model.")
+        expected_size = projector_config.get("size_bytes")
+        if expected_size and projector_file.stat().st_size != expected_size:
+            raise ValueError("Download the matching vision projector; the selected file has the wrong size.")
         models_root = Path(models_dir).resolve()
         try:
             projector_rel_path = projector_file.relative_to(models_root)
-        except ValueError as error:
-            raise ValueError("Vision projector must be inside the models directory") from error
-        cmd.extend(["--mmproj", f"/models/{projector_rel_path}"])
+        except ValueError:
+            inner_projector = f"/run/cockpit/projector/{projector_file.name}"
+            image_index = cmd.index(image)
+            cmd[image_index:image_index] = ["-v", f"{projector_file}:{inner_projector}:ro"]
+        else:
+            inner_projector = f"/models/{projector_rel_path}"
+        cmd.extend(["--mmproj", inner_projector])
     
     if supports_load_mode:
         selected_load_mode = load_mode or ("none" if use_no_mmap else "mmap")

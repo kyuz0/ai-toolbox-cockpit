@@ -39,11 +39,12 @@ class GufoModelPanel(BackendModelPanel):
         self._pending_model: dict = {}
         self._pending_directory = Path()
         self._pending_vision = False
+        self._vision_model_id = None
 
     def compose(self) -> ComposeResult:
         yield Static(
             "Download Gufo text models, optional MTP, DFlash2 or DSpark "
-            "sidecars, or Qwen3-TTS VoiceDesign for NPU speech. "
+            "sidecars, Qwen3-ASR for speech to text, or Qwen3-TTS VoiceDesign for NPU speech. "
             "File-size checks reuse compatible files under "
             "the configured model directory and ~/ds4.",
             classes="panel-copy",
@@ -101,7 +102,7 @@ class GufoModelPanel(BackendModelPanel):
             model = get_model(event.value)
         except ValueError:
             return
-        self.query_one("#gufo-download-vision-row").display = model.get("modality") != "tts"
+        self.query_one("#gufo-download-vision-row").display = model.get("modality") not in {"tts", "asr"}
         select = self.query_one("#gufo-download-vision", SearchableSelect)
         previous = select.value
         options = [("Text only", "off")]
@@ -109,6 +110,9 @@ class GufoModelPanel(BackendModelPanel):
             options.append((f"Text + images (+{model['vision']['size_bytes'] / 1024**2:.0f} MiB)", "on"))
         select.set_options(options)
         select.disabled = not model.get("vision")
+        if model["id"] != self._vision_model_id:
+            previous = "on" if model.get("default_vision") else "off"
+            self._vision_model_id = model["id"]
         select.value = previous if previous in {v for _, v in options} else "off"
 
     @on(Button.Pressed, "#gufo-save-models-dir")
@@ -152,7 +156,7 @@ class GufoModelPanel(BackendModelPanel):
             item["size_bytes"] for item in model["files"] if item["path"] in missing
         )
         speculation = model.get("speculation")
-        if speculation and speculation["path"] in missing:
+        if speculation and not speculation.get("embedded") and speculation["path"] in missing:
             required += speculation["size_bytes"]
         vision = model.get("vision")
         if self._pending_vision and vision and vision["path"] in missing:
@@ -162,7 +166,7 @@ class GufoModelPanel(BackendModelPanel):
         commands = get_download_commands(model, directory, include_vision=self._pending_vision, missing_only=True)
         rendered = "\n".join(shlex.join(command) for command in commands)
         details = ["Existing complete files are reused."]
-        if speculation:
+        if speculation and not speculation.get("embedded"):
             details.append("The bundle includes a speculative decoding sidecar.")
         if self._pending_vision:
             details.append("The bundle includes the matching BF16 vision projector.")

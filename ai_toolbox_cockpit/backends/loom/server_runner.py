@@ -8,9 +8,14 @@ from .model_manager import get_bundle, incomplete_files
 CONTAINER_NAME = "loom-cockpit-server"
 
 
+def effective_image(image, model):
+    pin = model.get("image_pin", {})
+    return pin["image"] if pin.get("toolbox_image") == image else image
+
+
 def build_server_cmd(*, engine, image, engine_args, platform_id, model_id,
                      models_dir, host="127.0.0.1", port=8000, context_size=None,
-                     speculation="dspark", draft_tokens=None, pool_backing="elastic"):
+                     speculation=None, draft_tokens=None, pool_backing=None, active_completion=None):
     if platform_id != "strix-halo":
         raise ValueError("Loom supports Strix Halo (gfx1151) on this toolbox.")
     if engine not in {"podman", "docker"}:
@@ -21,13 +26,17 @@ def build_server_cmd(*, engine, image, engine_args, platform_id, model_id,
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535.")
     model = get_bundle(model_id)
+    image = effective_image(image, model)
     context = model["context_size"] if context_size is None else context_size
     if type(context) is not int or context < 1:
         raise ValueError("Context must be a positive integer.")
-    if speculation not in {"disabled", "dspark"}:
-        raise ValueError("Select Disabled or DSpark speculative decoding.")
+    method = model.get("speculation", "dspark")
+    speculation = method if speculation is None else speculation
+    if speculation not in {"disabled", method}:
+        raise ValueError("Select Disabled or " + method.upper() + " speculative decoding.")
     if draft_tokens is not None and (type(draft_tokens) is not int or draft_tokens < 1):
         raise ValueError("Draft tokens must be a positive integer or blank for Auto.")
+    pool_backing = model.get("pool_backing", "elastic") if pool_backing is None else pool_backing
     if pool_backing not in {"elastic", "fixed"}:
         raise ValueError("Select Elastic or Fixed memory backing.")
     directory = Path(models_dir).expanduser().resolve()
@@ -45,8 +54,17 @@ def build_server_cmd(*, engine, image, engine_args, platform_id, model_id,
     command += ["-v", f"{directory}:{directory}:ro"]
     command += ["-p", f"{address}:{port}:{port}", "-v", f"{directory}:/models:ro", image,
                 "loom-server", "--package", "/models/" + model["directory"] + "/" + model["package"],
-                "--model-name", "Inkling-2-Mini", "--context", str(context), "--port", str(port),
+                "--model-name", model.get("model_name", "Inkling-2-Mini"), "--context", str(context), "--port", str(port),
                 "--speculation", speculation, "--pool-backing", pool_backing]
-    if speculation == "dspark" and draft_tokens is not None:
-        command += ["--draft-tokens", str(draft_tokens)]
+    if model.get("preset"):
+        command += ["--preset", model["preset"], "--rows", str(model.get("rows", 1))]
+    if speculation != "disabled":
+        draft = model.get("draft_tokens") if draft_tokens is None else draft_tokens
+        if draft is not None:
+            command += ["--draft-tokens", str(draft)]
+    active = model.get("active_completion", False) if active_completion is None else active_completion
+    if type(active) is not bool:
+        raise ValueError("Active completion must be a boolean.")
+    if active:
+        command += ["--active-completion"]
     return command

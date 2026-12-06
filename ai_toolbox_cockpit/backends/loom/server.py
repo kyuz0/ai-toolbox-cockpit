@@ -11,7 +11,7 @@ from ai_toolbox_cockpit.runtime.server_process import run_foreground_server
 from ai_toolbox_cockpit.settings import get_backend_settings, load_default_toolbox, save_backend_settings
 from ai_toolbox_cockpit.widgets import ConfirmModal, SearchableSelect
 from .model_manager import get_bundle, get_models_dir, incomplete_files, load_bundles, save_models_dir
-from .server_runner import CONTAINER_NAME, build_server_cmd
+from .server_runner import CONTAINER_NAME, build_server_cmd, effective_image
 
 
 class LoomServerPanel(BackendServerPanel):
@@ -22,16 +22,18 @@ class LoomServerPanel(BackendServerPanel):
         self.platform_id = ""
         self._pending_command = []
         self._pending_settings = {}
+        self._current_model = ""
 
     def compose(self) -> ComposeResult:
         with VerticalScroll():
             yield Label(self.backend_label, classes="panel-title")
-            yield Static("Standalone Loom on Strix Halo. Select an Inkling model package downloaded in Models. "
+            yield Static("Standalone Loom on Strix Halo. Select a model package downloaded in Models. "
                          "The native chat API and dashboard use the selected port.", classes="panel-copy")
             for control, label in [("engine", "Container engine"), ("image", "Image"), ("model", "Model package")]:
                 with Horizontal(classes="inline-row"):
                     yield Label(label, id="loom-" + control + "-label", classes="inline-label")
                     yield SearchableSelect("Select " + label.lower(), id="loom-" + control)
+            yield Static("", id="loom-image-ref", classes="panel-copy")
             with Horizontal(classes="inline-row"):
                 yield Label("Models directory", id="loom-server-dir-label", classes="inline-label")
                 yield Input(value=str(get_models_dir()), id="loom-server-dir")
@@ -46,6 +48,9 @@ class LoomServerPanel(BackendServerPanel):
             with Horizontal(classes="inline-row"):
                 yield Label("Memory backing", id="loom-pool-backing-label", classes="inline-label")
                 yield SearchableSelect("Select memory backing", id="loom-pool-backing")
+            with Horizontal(classes="inline-row"):
+                yield Label("Image input", classes="inline-label")
+                yield Static("Text only", id="loom-vision")
             with Vertical(classes="model-zone"):
                 yield Label("Speculative decoding", classes="zone-title")
                 with Horizontal(classes="inline-row"):
@@ -54,7 +59,7 @@ class LoomServerPanel(BackendServerPanel):
                 with Horizontal(classes="inline-row"):
                     yield Label("Draft tokens", id="loom-draft-tokens-label", classes="inline-label")
                     yield Input(placeholder="Auto", id="loom-draft-tokens")
-            yield Static("Serves one active model request. Chat clients can set temperature and reasoning_effort. "
+            yield Static("Chat clients can set temperature and reasoning_effort. "
                          "The native sampler considers up to 64 candidates. Ctrl+C stops the server.", classes="panel-copy")
             yield Button("Start Loom", id="loom-start", variant="primary")
 
@@ -65,7 +70,7 @@ class LoomServerPanel(BackendServerPanel):
         select.value = settings.get("engine") if settings.get("engine") in dict(engines) else (engines[0][1] if engines else "")
         for key, choices, default in [
             ("speculation", [("DSpark (adaptive)", "dspark"), ("Disabled", "disabled")], "dspark"),
-            ("pool-backing", [("Elastic (default)", "elastic"), ("Fixed", "fixed")], "elastic")]:
+            ("pool-backing", [("Elastic", "elastic"), ("Fixed", "fixed")], "elastic")]:
             select = self.query_one("#loom-" + key, SearchableSelect); select.set_options(choices)
             value = settings.get(key, default); select.value = value if value in {v for _, v in choices} else default
         for key in ("host", "port", "context", "draft-tokens"):
@@ -93,11 +98,36 @@ class LoomServerPanel(BackendServerPanel):
 
     @on(SearchableSelect.Changed, "#loom-model")
     def model_changed(self, event):
-        if event.value: self.query_one("#loom-context", Input).placeholder = str(get_bundle(event.value)["context_size"])
+        if not event.value or event.value == self._current_model:
+            return
+        model = get_bundle(event.value)
+        settings = get_backend_settings("loom")
+        same_saved_model = settings.get("model_id", load_bundles()[0]["id"]) == event.value
+        method = model.get("speculation", "dspark")
+        choices = [("MTP" if method == "mtp" else "DSpark (adaptive)", method), ("Disabled", "disabled")]
+        select = self.query_one("#loom-speculation", SearchableSelect)
+        saved = settings.get("speculation", method) if same_saved_model else method
+        select.set_options(choices)
+        select.value = saved if saved in {"disabled", method} else method
+        draft = settings.get("draft-tokens", "") if same_saved_model else str(model.get("draft_tokens", ""))
+        self.query_one("#loom-draft-tokens", Input).value = draft
+        self.query_one("#loom-vision", Static).update("Text + images" if model.get("vision") else "Text only")
+        self.query_one("#loom-context", Input).placeholder = str(model["context_size"])
+        self.query_one("#loom-pool-backing", SearchableSelect).value = settings.get("pool-backing", model.get("pool_backing", "elastic")) if same_saved_model else model.get("pool_backing", "elastic")
+        self._current_model = event.value
+        self.update_image_ref()
+
+    @on(SearchableSelect.Changed, "#loom-image")
+    def update_image_ref(self):
+        model_id = self.query_one("#loom-model", SearchableSelect).value
+        image_id = self.query_one("#loom-image", SearchableSelect).value
+        toolbox = self.app.toolbox_catalog.toolboxes.get(image_id)
+        if model_id and toolbox:
+            self.query_one("#loom-image-ref", Static).update(effective_image(toolbox.image, get_bundle(model_id)))
 
     @on(SearchableSelect.Changed, "#loom-speculation")
     def speculation_changed(self):
-        self.query_one("#loom-draft-tokens", Input).disabled = self.query_one("#loom-speculation", SearchableSelect).value != "dspark"
+        self.query_one("#loom-draft-tokens", Input).disabled = self.query_one("#loom-speculation", SearchableSelect).value == "disabled"
 
     @on(Button.Pressed, "#loom-save-path")
     def save_path(self):
@@ -125,7 +155,7 @@ class LoomServerPanel(BackendServerPanel):
                 engine_args=list(self.app.toolbox_catalog.runtime_profiles[toolbox.runtime_profile].engine_args),
                 platform_id=self.platform_id, model_id=model, models_dir=directory, host=values["host"],
                 port=int(values["port"]), context_size=int(values["context"]) if values["context"] else None,
-                speculation=speculation, draft_tokens=int(values["draft-tokens"]) if speculation == "dspark" and values["draft-tokens"] else None,
+                speculation=speculation, draft_tokens=int(values["draft-tokens"]) if speculation != "disabled" and values["draft-tokens"] else None,
                 pool_backing=pool)
             self._pending_settings = {**values, "engine": engine, "model_id": model, "speculation": speculation,
                                       "pool-backing": pool, "models_dir": directory}

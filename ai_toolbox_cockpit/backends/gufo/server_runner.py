@@ -53,13 +53,18 @@ def _speech_engine_args(arguments: list[str]) -> list[str]:
     return result
 
 
+def effective_image(image: str, model: dict) -> str:
+    pin = model.get("image_pin", {})
+    return pin["image"] if pin.get("toolbox_image") == image else image
+
+
 def build_server_cmd(
     *, engine: str, image: str, engine_args: list[str], platform_id: str,
     model_id: str, speculation_mode: str = "baseline",
     host: str = "127.0.0.1", port: int = 18080, context_size: int | None = None,
     sessions: int = 1, max_tokens: int | None = None, draft_tokens: int | None = None,
     thinking_effort: str = "high", max_pending_per_client: int = 4,
-    vision_enabled: bool = False, extra_args: str = "",
+    vision_enabled: bool = False, extra_args: str = "", speech_device: str | None = None,
 ) -> list[str]:
     if platform_id != "strix-halo":
         raise ValueError("Gufo supports Strix Halo (gfx1151) only.")
@@ -89,6 +94,7 @@ def build_server_cmd(
         raise ValueError("Queued requests per client must be between 1 and 16.")
 
     model = get_model(model_id)
+    image = effective_image(image, model)
     if max_tokens is None:
         max_tokens = model.get("server_defaults", {}).get("max_tokens", 32768)
     context = context_size if context_size is not None else model["context_size"]
@@ -101,27 +107,37 @@ def build_server_cmd(
             "Download or repair the Gufo target first. Missing/incomplete: "
             + ", ".join(missing_targets)
         )
-    if model.get("modality") == "tts":
+    if model.get("modality") in {"tts", "asr"}:
+        modality = model["modality"]
+        if speech_device is None:
+            speech_device = model.get("speech_device", "gpu")
+        if speech_device not in {"gpu", "npu"}:
+            raise ValueError("Compute device must be GPU or NPU.")
+        npu = modality == "tts" or speech_device == "npu"
         if speculation_mode != "baseline" or vision_enabled:
-            raise ValueError("Speech synthesis does not use speculative decoding or image input.")
+            raise ValueError("Speech models do not use speculative decoding or image input.")
         directory = Path(resolved["model"]).parent
         if any(Path(path) != directory / relative for relative, path in resolved["targets"].items()):
             raise ValueError("Download or repair the complete speech model in one directory.")
-        command = [engine, "run", "--rm", "-it", "--name", "gufo-cockpit-tts-server"]
-        command.extend(upgrade_groups_for_podman(engine, _speech_engine_args(engine_args)))
-        command.extend(["--device", "/dev/accel/accel0", "--ulimit", "memlock=8589934592:8589934592"])
+        command = [engine, "run", "--rm", "-it", "--name", f"gufo-cockpit-{modality}-server"]
+        arguments = _speech_engine_args(engine_args) if npu else list(engine_args)
+        command.extend(upgrade_groups_for_podman(engine, arguments))
+        if npu:
+            command.extend(["--device", "/dev/accel/accel0", "--ulimit", "memlock=8589934592:8589934592"])
         if engine == "podman":
             command.extend(["--security-opt", "label=disable", "--userns=keep-id"])
         mapping = f"{port}:{port}" if host == "0.0.0.0" else f"{host}:{port}:{port}"
         command.extend(["-p", mapping, "-v", f"{directory}:/models/speech:ro", image,
                         "gufo", "serve", "--host", "0.0.0.0", "--port", str(port),
-                        "tts", "--model", "/models/speech", "--npu", "--context", str(context),
+                        modality, "--model", "/models/speech", "--context", str(context),
                         "--served-model-name", model["served_model_name"]])
+        if npu:
+            command.append("--npu")
         command.extend(_extra_arguments(extra_args))
         return command
     target_paths = [Path(path) for path in resolved["targets"].values()]
     target_parents = {path.parent for path in target_paths}
-    if len(target_parents) != 1:
+    if len(target_parents) != 1 and not model.get("speculation", {}).get("embedded"):
         raise ValueError("All target shards must be stored in one directory.")
     model_path = Path(resolved["model"])
     target_parent = model_path.parent
@@ -131,7 +147,7 @@ def build_server_cmd(
     if speculation_mode != "baseline":
         if not speculation or speculation_mode != speculation["mode"]:
             raise ValueError("The selected model does not support that Gufo speculative mode.")
-        if sidecar_path is None:
+        if sidecar_path is None and not speculation.get("embedded"):
             raise ValueError(f"Download or repair the {speculation_mode.upper()} sidecar first.")
     default_draft_tokens = speculation.get("draft_tokens") if speculation else None
     if default_draft_tokens is None or draft_tokens is None:
@@ -196,12 +212,11 @@ def build_server_cmd(
     if speculation_mode == "baseline":
         command.extend(["--speculative", "off"])
     elif speculation_mode == "mtp":
-        command.extend([
-            "--speculative", "mtp",
-            "--mtp-model", container_sidecar,
-        ])
-        if draft_tokens is not None:
-            command.extend(["--draft-tokens", str(draft_tokens)])
+        command.extend(["--speculative", "mtp"])
+        if not speculation.get("embedded"):
+            command.extend(["--mtp-model", container_sidecar])
+            if draft_tokens is not None:
+                command.extend(["--draft-tokens", str(draft_tokens)])
     elif speculation_mode == "dflash2":
         command.extend([
             "--speculative", "dflash2",
@@ -210,5 +225,8 @@ def build_server_cmd(
         ])
     elif speculation_mode == "dspark":
         command.extend(["--dspark-model", container_sidecar])
+    for key, value in model.get("sampling_defaults", {}).items():
+        flag = "--" + key.replace("_", "-")
+        command.extend([flag, str(value)])
     command.extend(_extra_arguments(extra_args))
     return command

@@ -333,9 +333,11 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             raise CatalogError(f"{context}.size_gb must be positive")
     elif backend_id == "gufo":
         modality = entry.get("modality", "llm")
-        if modality not in {"llm", "tts"}:
-            raise CatalogError(f"{context}.modality must be llm or tts")
-        if modality == "tts" and (entry.get("speculation") or entry.get("vision")):
+        if modality not in {"llm", "tts", "asr"}:
+            raise CatalogError(f"{context}.modality must be llm, tts or asr")
+        if entry.get("speech_device", "gpu") not in {"gpu", "npu"}:
+            raise CatalogError(f"{context}.speech_device must be gpu or npu")
+        if modality in {"tts", "asr"} and (entry.get("speculation") or entry.get("vision")):
             raise CatalogError(f"{context}: speech profiles cannot use LLM sidecars")
         for key in (
             "repo", "revision", "family", "quant", "directory",
@@ -350,6 +352,24 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         context_size = entry.get("context_size")
         if not isinstance(context_size, int) or context_size <= 0:
             raise CatalogError(f"{context}.context_size must be a positive integer")
+        pin = entry.get("image_pin")
+        if pin is not None:
+            if not isinstance(pin, dict) or set(pin) != {"toolbox_image", "image"}:
+                raise CatalogError(f"{context}.image_pin requires toolbox_image and image")
+            base = _required_string(pin, "toolbox_image", context)
+            image = _required_string(pin, "image", context)
+            repository = base.rsplit(":", 1)[0]
+            if not re.fullmatch(re.escape(repository) + r"@sha256:[0-9a-f]{64}", image):
+                raise CatalogError(f"{context}.image_pin must pin the selected image repository")
+        sampling = entry.get("sampling_defaults", {})
+        if not isinstance(sampling, dict) or set(sampling).difference({"temperature", "top_p", "top_k", "min_p", "repeat_penalty", "presence_penalty", "frequency_penalty", "preserve_thinking"}):
+            raise CatalogError(f"{context}.sampling_defaults has unsupported controls")
+        for key, value in sampling.items():
+            if key == "preserve_thinking":
+                if value not in {"on", "off"}:
+                    raise CatalogError(f"{context}.sampling_defaults.preserve_thinking must be on or off")
+            elif type(value) not in {int, float}:
+                raise CatalogError(f"{context}.sampling_defaults values must be numeric")
         defaults = entry.get("server_defaults", {})
         if not isinstance(defaults, dict) or set(defaults).difference({"max_tokens"}):
             raise CatalogError(f"{context}.server_defaults supports max_tokens only")
@@ -401,31 +421,40 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         if speculation is not None:
             if not isinstance(speculation, dict):
                 raise CatalogError(f"{context}.speculation must be an object")
-            for key in ("mode", "repo", "revision", "path"):
-                _required_string(speculation, key, f"{context}.speculation")
-            if speculation["mode"] not in {"mtp", "dflash2", "dspark"}:
-                raise CatalogError(f"{context}.speculation.mode is unsupported")
-            if not re.fullmatch(r"[0-9a-f]{40}", speculation["revision"]):
-                raise CatalogError(f"{context}.speculation.revision must pin a full commit SHA")
-            sidecar_path = speculation["path"]
-            if (PurePosixPath(sidecar_path).is_absolute() or ".." in sidecar_path.split("/")
-                    or "\\" in sidecar_path or sidecar_path.startswith("-")):
-                raise CatalogError(f"{context}.speculation.path is invalid")
-            sidecar_directory = speculation.get("directory")
-            if sidecar_directory is not None:
-                sidecar_directory = _required_string(
-                    speculation, "directory", f"{context}.speculation"
-                )
-                directory_path = PurePosixPath(sidecar_directory)
-                if (directory_path.is_absolute() or ".." in directory_path.parts
-                        or "\\" in sidecar_directory or sidecar_directory.startswith("-")):
-                    raise CatalogError(f"{context}.speculation.directory is invalid")
-            size = speculation.get("size_bytes")
-            if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
-                raise CatalogError(f"{context}.speculation.size_bytes must be a positive integer")
-            digest = speculation.get("sha256")
-            if digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
-                raise CatalogError(f"{context}.speculation.sha256 must be a SHA256 digest")
+            embedded = speculation.get("embedded", False)
+            if type(embedded) is not bool:
+                raise CatalogError(f"{context}.speculation.embedded must be boolean")
+            if embedded:
+                if speculation.get("mode") != "mtp":
+                    raise CatalogError(f"{context}.speculation.embedded requires MTP")
+                if set(speculation).difference({"mode", "embedded", "draft_tokens"}):
+                    raise CatalogError(f"{context}.speculation.embedded has no sidecar fields")
+            else:
+                for key in ("mode", "repo", "revision", "path"):
+                    _required_string(speculation, key, f"{context}.speculation")
+                if speculation["mode"] not in {"mtp", "dflash2", "dspark"}:
+                    raise CatalogError(f"{context}.speculation.mode is unsupported")
+                if not re.fullmatch(r"[0-9a-f]{40}", speculation["revision"]):
+                    raise CatalogError(f"{context}.speculation.revision must pin a full commit SHA")
+                sidecar_path = speculation["path"]
+                if (PurePosixPath(sidecar_path).is_absolute() or ".." in sidecar_path.split("/")
+                        or "\\" in sidecar_path or sidecar_path.startswith("-")):
+                    raise CatalogError(f"{context}.speculation.path is invalid")
+                sidecar_directory = speculation.get("directory")
+                if sidecar_directory is not None:
+                    sidecar_directory = _required_string(
+                        speculation, "directory", f"{context}.speculation"
+                    )
+                    directory_path = PurePosixPath(sidecar_directory)
+                    if (directory_path.is_absolute() or ".." in directory_path.parts
+                            or "\\" in sidecar_directory or sidecar_directory.startswith("-")):
+                        raise CatalogError(f"{context}.speculation.directory is invalid")
+                size = speculation.get("size_bytes")
+                if not isinstance(size, int) or isinstance(size, bool) or size <= 0:
+                    raise CatalogError(f"{context}.speculation.size_bytes must be a positive integer")
+                digest = speculation.get("sha256")
+                if digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(digest)):
+                    raise CatalogError(f"{context}.speculation.sha256 must be a SHA256 digest")
             draft_tokens = speculation.get("draft_tokens")
             mode = speculation["mode"]
             if mode == "dflash2" or (mode == "mtp" and "draft_tokens" in speculation):

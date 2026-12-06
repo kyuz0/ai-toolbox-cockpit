@@ -15,12 +15,13 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str],
                      context_size: int | None = None,
                      sessions: int | None = None, speculation: str = 'baseline',
                      draft_tokens: int | None = None, vision_enabled: bool | None = None,
-                     thinking_effort: str = 'auto', placement: str = 'all_vram',
+                     thinking_effort: str = 'auto', placement: str | None = None,
                      host_pool_mib: int | None = None,
-                     max_batched_tokens: int = 2048,
+                     gpu_memory_mib: int | None = None,
+                     max_batched_tokens: int | None = None,
                      rope_scaling: str | None = None) -> list[str]:
-    if platform_id != 'r9700':
-        raise ValueError('This Radiance toolbox is qualified for R9700 only.')
+    if platform_id not in {'r9700', 'strix-halo'} or platform_id not in model.platforms:
+        raise ValueError('Select a Radiance model profile for this platform.')
     if engine not in {'podman', 'docker'}:
         raise ValueError('Select Podman or Docker.')
     if not image or image.startswith('-'):
@@ -33,6 +34,10 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str],
     if not 1 <= port <= 65535:
         raise ValueError('Port must be between 1 and 65535.')
     profile = model.serving_profile(serving_profile)
+    placement = profile.placement if placement is None else placement
+    host_pool_mib = profile.host_pool_mib if host_pool_mib is None else host_pool_mib
+    gpu_memory_mib = profile.gpu_memory_mib if gpu_memory_mib is None else gpu_memory_mib
+    max_batched_tokens = profile.max_batched_tokens if max_batched_tokens is None else max_batched_tokens
     tensor_parallel = profile.tensor_parallel if tensor_parallel is None else tensor_parallel
     if type(tensor_parallel) is not int or tensor_parallel != profile.tensor_parallel:
         raise ValueError(f'This qualified profile uses {profile.tensor_parallel} GPU(s).')
@@ -42,14 +47,21 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str],
     validate_rope_scaling(rope_scaling)
     if type(context_size) is not int or context_size < 1:
         raise ValueError('Context must be a positive integer.')
-    if type(sessions) is not int or not 1 <= sessions <= profile.max_sessions or not 1 <= max_batched_tokens <= context_size:
+    if type(sessions) is not int or not 1 <= sessions <= profile.max_sessions or (
+        max_batched_tokens is not None and (
+            type(max_batched_tokens) is not int or not 1 <= max_batched_tokens <= context_size
+        )
+    ):
         raise ValueError('Invalid concurrent requests or prefill token limit.')
-    if thinking_effort not in {'auto', 'none', 'low', 'medium', 'xhigh'}:
+    thinking_effort = model.thinking_effort if thinking_effort == 'auto' else thinking_effort
+    if thinking_effort not in {'auto', 'none', 'low', 'medium', 'high', 'xhigh'}:
         raise ValueError('Select a supported thinking effort.')
-    if placement != 'all_vram':
+    if placement not in {'auto', 'all_vram'}:
         raise ValueError('Select an available weight-placement profile.')
     if host_pool_mib is not None and not 0 <= host_pool_mib <= 49152:
         raise ValueError('Invalid per-GPU pinned host-memory budget.')
+    if gpu_memory_mib is not None and (type(gpu_memory_mib) is not int or gpu_memory_mib < 1):
+        raise ValueError('GPU-memory budget must be a positive integer in MiB.')
     if speculation not in {'baseline', model.speculation}:
         raise ValueError('The selected model does not include that drafter.')
     depth = 0 if speculation == 'baseline' else (model.draft_tokens if draft_tokens is None else draft_tokens)
@@ -78,8 +90,10 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str],
     command += ['--model', '/models/model.rad', '--served-model-name',
                 model.id if model.config_format == 'yaml' else model.name, '--host', '0.0.0.0',
                 '--port', str(port), '--tp', str(tensor_parallel),
-                '--max-model-len', str(context_size), '--max-num-seqs', str(sessions),
-                '--max-num-batched-tokens', str(max_batched_tokens), '--kv-cache-dtype', model.kv_cache_dtype,
+                '--max-model-len', str(context_size), '--max-num-seqs', str(sessions)]
+    if max_batched_tokens is not None:
+        command += ['--max-num-batched-tokens', str(max_batched_tokens)]
+    command += ['--kv-cache-dtype', model.kv_cache_dtype,
                 '--tp-wire', 'exact', '--placement', placement,
                 '--ngram-placement', profile.ngram_placement or model.ngram_placement,
                 '--num-speculative-tokens', str(depth)]
@@ -99,6 +113,8 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str],
         command += ['--rope-scaling', rope_scaling]
     if host_pool_mib is not None:
         command += ['--host-pool-mib', str(host_pool_mib)]
+    if gpu_memory_mib is not None:
+        command += ['--gpu-memory-mib', str(gpu_memory_mib)]
     if not vision_enabled:
         command += ['--mm-max-patches', '0']
     if thinking_effort != 'auto':

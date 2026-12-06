@@ -38,11 +38,12 @@ class RadianceServerPanel(BackendServerPanel):
         self._draft_model = None
         self._draft_values = {}
         self._speculation_choice = None
+        self._platform_models = {}
 
     def compose(self) -> ComposeResult:
         with VerticalScroll():
             yield Label(self.backend_label, classes='panel-title')
-            yield Static('Native R9700 engine. Download a .rad container in Models. '
+            yield Static('Download a .rad model in Models. '
                          'Ctrl+C stops the server and returns here.', classes='panel-copy')
             for key, label in [('engine', 'Container engine'), ('image', 'Toolbox image'),
                                ('model', 'Native model'), ('profile', 'Serving profile'),
@@ -86,7 +87,7 @@ class RadianceServerPanel(BackendServerPanel):
         control.set_options(engines)
         control.value = saved.get('engine') if saved.get('engine') in dict(engines) else (engines[0][1] if engines else '')
         for key, options, default in [
-            ('thinking', [('Model default', 'auto'), ('Disabled', 'none'), ('Low', 'low'), ('Medium', 'medium'), ('Extra high', 'xhigh')], 'auto'),
+            ('thinking', [('Model default', 'auto'), ('Disabled', 'none'), ('Low', 'low'), ('Medium', 'medium'), ('High', 'high'), ('Extra high', 'xhigh')], 'auto'),
             ('vision', [('Enabled', 'enabled'), ('Disabled', 'disabled')], 'enabled')]:
             control = self.query_one(f'#radiance-{key}', SearchableSelect)
             control.set_options(options)
@@ -98,11 +99,12 @@ class RadianceServerPanel(BackendServerPanel):
         self.refresh_model_inventory()
 
     def set_platform(self, platform_id):
+        if self.is_mounted and self.platform_id:
+            self._platform_models[self.platform_id] = self.query_one('#radiance-model', SearchableSelect).value
         self.platform_id = platform_id
         if not self.is_mounted:
             return
-        model_id = self.query_one('#radiance-model', SearchableSelect).value
-        self._refresh_images(get_model(model_id) if model_id else None)
+        self.refresh_model_inventory()
 
     def _refresh_images(self, model=None):
         items = [item for item in self.app.toolbox_catalog.platform_toolboxes(self.platform_id)
@@ -118,10 +120,13 @@ class RadianceServerPanel(BackendServerPanel):
         root = get_models_dir()
         self.query_one('#radiance-directory', Input).value = str(root)
         select = self.query_one('#radiance-model', SearchableSelect)
-        previous = select.value or get_backend_settings('radiance').get('model', '')
-        models = load_models()
+        models = [model for model in load_models() if self.platform_id in model.platforms]
+        ids = {model.id for model in models}
+        previous = select.value if select.value in ids else self._platform_models.get(
+            self.platform_id, get_backend_settings('radiance').get('model', ''))
         select.set_options([(f'{model.name} — {model_status(model, root)}', model.id) for model in models])
-        select.value = previous if previous in {model.id for model in models} else (models[0].id if models else '')
+        select.value = previous if previous in ids else (models[0].id if models else '')
+        self._refresh_images(get_model(select.value) if select.value else None)
 
     @on(SearchableSelect.Changed, '#radiance-model')
     def model_changed(self):
@@ -150,6 +155,12 @@ class RadianceServerPanel(BackendServerPanel):
         self.speculation_changed()
         vision = self.query_one('#radiance-vision', SearchableSelect)
         previous_vision = vision.value or saved.get('vision', 'enabled')
+        if getattr(self, '_vision_control_model', None) != model.id:
+            if model.vision and saved.get('vision_model_id') == model.id:
+                previous_vision = saved.get('vision', 'enabled')
+            elif model.family == 'qwen4' and model.vision:
+                previous_vision = 'enabled'
+            self._vision_control_model = model.id
         vision.set_options(([('Enabled', 'enabled')] if model.vision else []) + [('Disabled', 'disabled')])
         vision.value = previous_vision if model.vision else 'disabled'
         vision.disabled = not model.vision
@@ -284,8 +295,8 @@ class RadianceServerPanel(BackendServerPanel):
                 rope_scaling=values['scaling'] if model.config_format == 'yaml' else None,
                 speculation=model.speculation if selections['speculation'] == 'bundled' else 'baseline',
                 draft_tokens=draft_tokens,
-                vision_enabled=selections['vision'] == 'enabled', thinking_effort=selections['thinking'], placement='all_vram')
-            self._pending_settings = {**values, **selections, 'draft_tokens': self.query_one('#radiance-draft-tokens', Input).value, 'models_dir': str(Path(values['directory']).expanduser().resolve())}
+                vision_enabled=selections['vision'] == 'enabled', thinking_effort=selections['thinking'])
+            self._pending_settings = {**values, **selections, 'vision_model_id': model.id, 'draft_tokens': self.query_one('#radiance-draft-tokens', Input).value, 'models_dir': str(Path(values['directory']).expanduser().resolve())}
         except (ValueError, OSError) as error:
             self.notify(str(error), severity='error')
             return

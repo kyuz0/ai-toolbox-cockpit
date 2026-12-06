@@ -163,7 +163,7 @@ def test_profile_ids_cannot_replace_default_or_duplicate(quad_model):
 
 def test_catalogue_replaces_legacy_models_with_exact_qualified_iqrv4():
     from ai_toolbox_cockpit.backends.radiance.model_manager import load_models
-    models = load_models()
+    models = [model for model in load_models() if model.family == 'qwen38_flash']
     assert [model.id for model in models] == ['radiance-qwen38-flash-iqrv4-679c9432']
     model = models[0]
     assert model.revision == '679c943216e5a33da5f458b5da378586219e874b'

@@ -21,7 +21,7 @@ from .model_manager import (
 
 
 class LoomModelPanel(BackendModelPanel):
-    backend_label = "Loom Flash Models"
+    backend_label = "Loom Models"
 
     def __init__(self, catalog, **kwargs) -> None:
         super().__init__(catalog, **kwargs)
@@ -30,7 +30,7 @@ class LoomModelPanel(BackendModelPanel):
         self._pending_directory = Path()
 
     def compose(self) -> ComposeResult:
-        yield Static("Inkling 2 Mini uses a pinned Loom program package, Q4 XL target and matching DSpark drafter. "
+        yield Static("Select a pinned Loom package with its matching model, speculative weights and image encoder. "
                      "Download / Repair reuses complete GGUF files already in your models directory.", classes="panel-copy")
         with Vertical(classes="model-zone"):
             yield Label("Curated Loom bundles", classes="zone-title")

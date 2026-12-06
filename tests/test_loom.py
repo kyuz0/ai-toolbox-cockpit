@@ -9,7 +9,7 @@ import pytest
 from textual.widgets import Button, Input, TabbedContent
 from textual.containers import VerticalScroll
 from ai_toolbox_cockpit.backends.loom import model_manager as manager
-from ai_toolbox_cockpit.backends.loom.server_runner import build_server_cmd
+from ai_toolbox_cockpit.backends.loom.server_runner import build_server_cmd, effective_image
 from ai_toolbox_cockpit.catalog import load_model_catalog, load_toolbox_catalog
 from ai_toolbox_cockpit.widgets import SearchableSelect
 
@@ -98,6 +98,15 @@ class LoomUITests(IsolatedAsyncioTestCase):
                 assert app.query_one("#loom-context", Input).value == "4194304"
                 assert app.query_one("#loom-speculation", SearchableSelect).value == "disabled"
                 assert {v for _,v in app.query_one("#loom-speculation", SearchableSelect)._options} == {"disabled", "dspark"}
+                app.query_one("#loom-model", SearchableSelect).value = "loom-qwen4-35b-a3b-q4km"
+                await pilot.pause()
+                assert app.query_one("#loom-speculation", SearchableSelect).value == "mtp"
+                assert app.query_one("#loom-draft-tokens", Input).value == "3"
+                assert "Text + images" in str(app.query_one("#loom-vision").render())
+                app.query_one("#loom-speculation", SearchableSelect).value = "disabled"
+                panel.refresh_model_inventory(); await pilot.pause()
+                assert app.query_one("#loom-speculation", SearchableSelect).value == "disabled"
+                assert app.query_one("#loom-context", Input).value == "4194304"
                 panel.query_one(VerticalScroll).scroll_end(animate=False)
                 await pilot.pause()
                 assert app.query_one("#loom-start", Button).region.bottom <= app.size.height
@@ -105,7 +114,7 @@ class LoomUITests(IsolatedAsyncioTestCase):
                 app.query_one(TabbedContent).active = "tab-models"
                 app.query_one("#model-backend-select", SearchableSelect).value = "loom"
                 await pilot.pause()
-                assert len(app.query_one("#loom-download-model", SearchableSelect)._options) == 1
+                assert "loom-qwen4-35b-a3b-q4km" in {v for _, v in app.query_one("#loom-download-model", SearchableSelect)._options}
                 app.save_screenshot(filename="loom-models.svg", path="/tmp/loom-cockpit-ui")
 
 
@@ -118,3 +127,39 @@ def test_repair_never_writes_through_an_external_package_directory(tmp_path):
         manager.get_download_commands(bundle, tmp_path)
     with pytest.raises(ValueError, match="inside the models directory"):
         manager.reuse_local_weights(bundle, tmp_path)
+
+
+def test_qwen4_author_package_and_default_mtp3(tmp_path):
+    bundle = copy.deepcopy(manager.get_bundle("loom-qwen4-35b-a3b-q4km"))
+    assert bundle["vision"] is True
+    assert len(bundle["files"]) == 18
+    assert {f["source"]["revision"] for f in bundle["files"]} == {"6c7babeb14c4bfebce51378b4c9342c3cc344891", "900d704785a9c33062361bf7d773655f99d30fe6"}
+    for f in bundle["files"]:
+        f["size_bytes"] = 4
+        target = tmp_path / bundle["directory"] / f["path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"test")
+    with patch("ai_toolbox_cockpit.backends.loom.server_runner.get_bundle", return_value=bundle):
+        kwargs = dict(engine="podman", image="own/loom:tested", engine_args=[], platform_id="strix-halo", model_id=bundle["id"], models_dir=tmp_path)
+        cmd = build_server_cmd(**kwargs, context_size=4194304)
+        assert cmd[cmd.index("--pool-backing") + 1] == "fixed"
+        assert "--active-completion" in cmd
+        custom = build_server_cmd(**kwargs, pool_backing="elastic", active_completion=False)
+        assert custom[custom.index("--pool-backing") + 1] == "elastic"
+        assert "--active-completion" not in custom
+        assert cmd[cmd.index("--model-name") + 1] == "Qwen4-35B-A3B"
+        assert cmd[cmd.index("--preset") + 1] == "chat"
+        assert cmd[cmd.index("--rows") + 1] == "4"
+        assert cmd[cmd.index("--speculation") + 1] == "mtp"
+        assert cmd[cmd.index("--draft-tokens") + 1] == "3"
+        assert cmd[cmd.index("--context") + 1] == "4194304"
+        disabled = build_server_cmd(**kwargs, speculation="disabled")
+        assert "--draft-tokens" not in disabled
+        with pytest.raises(ValueError):
+            build_server_cmd(**kwargs, speculation="dspark")
+
+
+def test_qwen4_image_pin_does_not_replace_an_explicit_custom_image():
+    model = manager.get_bundle("loom-qwen4-35b-a3b-q4km")
+    assert effective_image(model["image_pin"]["toolbox_image"], model) == model["image_pin"]["image"]
+    assert effective_image("example/custom:testing", model) == "example/custom:testing"

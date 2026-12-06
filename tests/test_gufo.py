@@ -53,6 +53,8 @@ class GufoCatalogTests(unittest.TestCase):
                 "gufo-inkling-2-mini-ud-q4-k-xl",
                 "gufo-inkling-2-mini-ud-q4-k-xl-dspark",
                 "gufo-qwen3-tts-voicedesign-npu",
+                "gufo-qwen3-asr-1-7b",
+                "gufo-qwen4-35b-a3b-ud-q4-k-xl",
             },
         )
         model = next(entry for entry in models.entries if entry["id"].endswith("-uncensored-q4mix"))
@@ -159,7 +161,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     model.value,
                     "gufo-qwen38-flash-next-ud-q4-k-xl",
                 )
-                self.assertEqual(len(model._options), 7)
+                self.assertEqual(len(model._options), 9)
                 self.assertEqual(profile.value, "mtp")
                 vision = app.query_one("#gufo-vision", SearchableSelect)
                 self.assertEqual(vision.value, "off")
@@ -242,6 +244,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                         "targets": {filename: target}, "model": target, "sidecar": None,
                     }
                     profile.value = "baseline"
+                    vision.value = "off"
                     app.query_one("#gufo-engine", SearchableSelect).value = "podman"
                     app.query_one("#gufo-start").press()
                     await pilot.pause()
