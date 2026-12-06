@@ -75,7 +75,7 @@ def test_both_platform_profiles_reuse_one_pinned_download(tmp_path):
 
 
 def test_strix_context_override_survives_refresh_and_platform_switch():
-    save_backend_settings('radiance', {'model': STRIX, 'profile': 'strix-native', 'context': '2097153'})
+    save_backend_settings('radiance', {'model': STRIX, 'profile': 'strix-native', 'context': '2097153', 'vision': 'disabled'})
     class TestApp(App):
         active_platform_id = 'strix-halo'
         toolbox_catalog = load_toolbox_catalog()
@@ -88,12 +88,18 @@ def test_strix_context_override_survives_refresh_and_platform_switch():
                 await pilot.pause()
                 panel = app.query_one('#panel', RadianceServerPanel)
                 assert app.query_one('#radiance-model', SearchableSelect).value == STRIX
+                vision = app.query_one('#radiance-vision', SearchableSelect)
+                assert vision.value == 'enabled' and not vision.disabled
+                assert app.query_one('#radiance-speculation', SearchableSelect).value == 'bundled'
+                vision.value = 'disabled'
                 field = app.query_one('#radiance-context', Input)
                 assert field.value == '2097153'
                 field.value = '3145729'
                 panel.refresh_model_inventory()
                 await pilot.pause()
                 assert field.value == '3145729'
+                assert vision.value == 'disabled'
+                save_backend_settings('radiance', {'vision_model_id': STRIX, 'vision': 'disabled'})
                 panel.set_platform('r9700')
                 await pilot.pause()
                 assert app.query_one('#radiance-model', SearchableSelect).value != STRIX
@@ -101,6 +107,7 @@ def test_strix_context_override_survives_refresh_and_platform_switch():
                 await pilot.pause()
                 assert app.query_one('#radiance-model', SearchableSelect).value == STRIX
                 assert field.value == '3145729'
+                assert vision.value == 'disabled'
     asyncio.run(check())
 
 
@@ -128,3 +135,12 @@ def test_download_choices_follow_platform_and_reuse_the_model_directory(tmp_path
             await pilot.pause()
             assert select.value == STRIX and table.row_count == 1
     asyncio.run(check())
+
+
+def test_strix_vision_is_available_with_dflash_and_explicit_off_is_preserved(tmp_path):
+    assert get_model(STRIX).vision is True
+    image = launch(tmp_path, STRIX)
+    assert '--mm-max-patches' not in image
+    assert value(image, '--num-speculative-tokens') == '7'
+    text = launch(tmp_path, STRIX, vision_enabled=False)
+    assert value(text, '--mm-max-patches') == '0'

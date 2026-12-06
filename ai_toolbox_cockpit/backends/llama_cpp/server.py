@@ -473,13 +473,29 @@ class LlamaCppServerPanel(BackendServerPanel):
         projector_zone.styles.display = "block" if projector else "none"
         if projector:
             matches = get_local_vision_projectors(path, projector["patterns"])
+            if projector.get("size_bytes"):
+                matches = [item for item in matches if item.stat().st_size == projector["size_bytes"]]
+            key = (path, projector)
+            same_model = getattr(self, "_projector_control_key", None) == key
+            saved = get_backend_settings("llama_cpp")
+            choices = {"", *(str(item) for item in matches)}
+            if same_model and previous in choices and (previous or getattr(self, "_projector_available", False)):
+                choice = previous
+            elif saved.get("model_path") == path and isinstance(saved.get("vision_projector_path"), str):
+                choice = saved["vision_projector_path"] if saved["vision_projector_path"] in choices else ""
+            else:
+                choice = str(matches[0]) if matches and projector.get("default") else ""
+            self._projector_control_key = key
+            self._projector_available = bool(matches)
             projector_select.set_options([("None (text only)", "")] + [(item.name, str(item)) for item in matches])
-            projector_select.value = previous if preserve and previous in {str(item) for item in matches} else ""
+            projector_select.value = choice
             self.query_one("#llama-projector-note", Static).update(
                 "Select a projector to add --mmproj." if matches else "No matching projector is downloaded beside this model."
             )
 
         else:
+            self._projector_control_key = None
+            self._projector_available = False
             projector_select.set_options([])
             projector_select.value = ""
 
@@ -904,6 +920,7 @@ class LlamaCppServerPanel(BackendServerPanel):
             "mtp_draft_tokens": self.query_one("#llama-mtp-draft", Input).value,
             "mtp_concurrent_requests": self.query_one("#llama-mtp-np", Input).value,
             "engram_model_path": self.query_one("#llama-engram-model", SearchableSelect).value,
+            "vision_projector_path": self.query_one("#llama-projector", SearchableSelect).value if getattr(self, "_projector_available", False) else None,
             "dspark_mode": self.query_one("#llama-dspark-mode", SearchableSelect).value,
             "draft_tokens": self.query_one("#llama-dspark-draft", Input).value,
             "draft_gpu_layers": self.query_one("#llama-dspark-ngl", Input).value,

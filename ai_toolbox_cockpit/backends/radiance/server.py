@@ -155,6 +155,12 @@ class RadianceServerPanel(BackendServerPanel):
         self.speculation_changed()
         vision = self.query_one('#radiance-vision', SearchableSelect)
         previous_vision = vision.value or saved.get('vision', 'enabled')
+        if getattr(self, '_vision_control_model', None) != model.id:
+            if model.vision and saved.get('vision_model_id') == model.id:
+                previous_vision = saved.get('vision', 'enabled')
+            elif model.family == 'qwen4' and model.vision:
+                previous_vision = 'enabled'
+            self._vision_control_model = model.id
         vision.set_options(([('Enabled', 'enabled')] if model.vision else []) + [('Disabled', 'disabled')])
         vision.value = previous_vision if model.vision else 'disabled'
         vision.disabled = not model.vision
@@ -290,7 +296,7 @@ class RadianceServerPanel(BackendServerPanel):
                 speculation=model.speculation if selections['speculation'] == 'bundled' else 'baseline',
                 draft_tokens=draft_tokens,
                 vision_enabled=selections['vision'] == 'enabled', thinking_effort=selections['thinking'])
-            self._pending_settings = {**values, **selections, 'draft_tokens': self.query_one('#radiance-draft-tokens', Input).value, 'models_dir': str(Path(values['directory']).expanduser().resolve())}
+            self._pending_settings = {**values, **selections, 'vision_model_id': model.id, 'draft_tokens': self.query_one('#radiance-draft-tokens', Input).value, 'models_dir': str(Path(values['directory']).expanduser().resolve())}
         except (ValueError, OSError) as error:
             self.notify(str(error), severity='error')
             return

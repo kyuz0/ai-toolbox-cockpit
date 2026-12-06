@@ -1227,8 +1227,35 @@
                 ]
               },
               "description": "Q8_0 Engram table for the Qwen4 Q4 XL recipe."
+            },
+            {
+              "name": "BF16 vision projector",
+              "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+              "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+              "role": "vision_projector",
+              "recommended_filename": "mmproj-BF16.gguf",
+              "description": "Qwen4 BF16 image encoder and projector.",
+              "recommended_pattern": "BF16 vision projector",
+              "allowed_patterns": [
+                "BF16 vision projector"
+              ],
+              "download_bundles": {
+                "BF16 vision projector": [
+                  {
+                    "path": "mmproj-BF16.gguf",
+                    "size_bytes": 902822144
+                  }
+                ]
+              }
             }
-          ]
+          ],
+          "vision_projector": {
+            "patterns": [
+              "mmproj-BF16.gguf"
+            ],
+            "size_bytes": 902822144,
+            "default": true
+          }
         },
         {
           "id": "llama-unsloth-qwen4-35b-a3b-q8xl-q8-engram",
@@ -4698,7 +4725,7 @@
           "draft_tokens": 7,
           "context_size": 1048576,
           "tensor_parallel": 4,
-          "vision": false,
+          "vision": true,
           "ngram_placement": "auto",
           "max_sessions": 16,
           "default_profile": "tp4-native",
@@ -4762,7 +4789,7 @@
           "draft_tokens": 7,
           "context_size": 1048576,
           "tensor_parallel": 1,
-          "vision": false,
+          "vision": true,
           "ngram_placement": "auto",
           "max_sessions": 1,
           "default_profile": "strix-native",
