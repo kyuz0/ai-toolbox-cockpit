@@ -83,11 +83,14 @@ def get_local_vision_projectors(
     if not model_file.is_file():
         return []
 
-    roots = [model_file.parent]
-    shard = re.fullmatch(r"(.+)-[0-9]{5}-of-[0-9]{5}\.gguf", model_file.name, re.IGNORECASE)
-    # Hub quantization directories keep the shared projector one level above shards.
-    if shard and shard.group(1).lower().endswith("-" + model_file.parent.name.lower()):
-        roots.append(model_file.parent.parent)
+    roots = []
+    # A curated bundle may link its target shards into another model store.
+    # Inspect both model-local layouts without searching unrelated bundles.
+    for file in dict.fromkeys((model_file, model_file.resolve())):
+        roots.append(file.parent)
+        shard = re.fullmatch(r"(.+)-[0-9]{5}-of-[0-9]{5}\.gguf", file.name, re.IGNORECASE)
+        if shard and shard.group(1).lower().endswith("-" + file.parent.name.lower()):
+            roots.append(file.parent.parent)
     projectors = {
         candidate
         for root in roots
@@ -95,7 +98,7 @@ def get_local_vision_projectors(
         for candidate in root.glob(pattern)
         if candidate.is_file()
     }
-    return sorted(projectors, key=lambda path: path.name.lower())
+    return sorted(projectors, key=lambda path: (path.name.lower(), str(path)))
 
 
 def get_local_mtp_models(filenames: list[str], repo: str = "") -> list[Path]:
