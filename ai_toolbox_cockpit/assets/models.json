@@ -4413,6 +4413,52 @@
               "size_bytes": 2776833
             }
           ]
+        },
+        {
+          "id": "gufo-qwen4-35b-a3b-ud-q4-k-xl",
+          "name": "Qwen4-35B-A3B \u2014 UD-Q4_K_XL + IQ4_NL Engram \u00b7 MTP7",
+          "family": "Qwen4",
+          "quant": "UD-Q4_K_XL",
+          "repo": "unsloth/Qwen4-35B-A3B-GGUF",
+          "revision": "85a51187d937d87d799be9a10fa30732ee31432c",
+          "directory": "Qwen4-35B-A3B-GGUF-Gufo",
+          "model_path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+          "served_model_name": "Qwen4-35B-A3B",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "tested_input_tokens": 1048320,
+          "server_defaults": {
+            "max_tokens": -1
+          },
+          "files": [
+            {
+              "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf",
+              "size_bytes": 24719106144
+            },
+            {
+              "path": "UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf",
+              "size_bytes": 11520258240
+            }
+          ],
+          "speculation": {
+            "mode": "mtp",
+            "embedded": true,
+            "draft_tokens": 7
+          },
+          "image_pin": {
+            "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
+            "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:247966e54063fe270c60a2eaa238d9e1ab0d93be68758fab6362bfa461a59451"
+          },
+          "sampling_defaults": {
+            "temperature": 1.0,
+            "top_p": 0.95,
+            "top_k": 20,
+            "min_p": 0.0,
+            "repeat_penalty": 1.0,
+            "presence_penalty": 0.0,
+            "frequency_penalty": 0.0,
+            "preserve_thinking": "on"
+          }
         }
       ]
     },

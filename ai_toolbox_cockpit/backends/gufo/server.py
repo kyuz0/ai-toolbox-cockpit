@@ -18,7 +18,7 @@ from ai_toolbox_cockpit.settings import (
 from ai_toolbox_cockpit.widgets import ConfirmModal, SearchableSelect
 
 from .model_manager import get_model, load_models, model_status, resolved_files
-from .server_runner import CONTAINER_NAME, build_server_cmd
+from .server_runner import effective_image, CONTAINER_NAME, build_server_cmd
 
 
 class GufoServerPanel(BackendServerPanel):
@@ -73,6 +73,7 @@ class GufoServerPanel(BackendServerPanel):
                 "Model files are mounted read-only. Ctrl+C stops the server.",
                 classes="panel-copy",
             )
+            yield Static("", id="gufo-model-image", classes="panel-copy")
             yield Static("", id="gufo-speech-info", classes="panel-copy")
             yield Button("Start Gufo", id="gufo-start", variant="primary")
 
@@ -174,21 +175,29 @@ class GufoServerPanel(BackendServerPanel):
             model = get_model(model_id)
         except ValueError:
             model = {}
+        pin = model.get("image_pin", {})
+        image_info = self.query_one("#gufo-model-image", Static)
+        selected = self.app.toolbox_catalog.toolboxes.get(self.query_one("#gufo-image", SearchableSelect).value)
+        pinned = bool(selected and pin.get("toolbox_image") == selected.image)
+        image_info.display = pinned
+        image_info.update("Model image: " + pin.get("image", "") if pinned else "")
         speculation = model.get("speculation")
         options = [("Disabled (baseline)", "baseline")]
         default = "baseline"
         if speculation:
             mode = speculation["mode"]
             label = {"mtp": "MTP", "dflash2": "DFlash2", "dspark": "DSpark"}[mode]
-            sidecar_ready = resolved_files(model)["sidecar"] is not None
+            sidecar_ready = bool(speculation.get("embedded")) or resolved_files(model)["sidecar"] is not None
             options.append((
+                f"{label} (embedded" + (f", model-controlled limit {speculation['draft_tokens']}" if speculation.get("draft_tokens") is not None else "") + ")"
+                if speculation.get("embedded") else
                 f"{label} ({'sidecar ready' if sidecar_ready else 'sidecar missing'})",
                 mode,
             ))
             if sidecar_ready:
                 default = mode
         draft_tokens = speculation.get("draft_tokens") if speculation else None
-        self.query_one("#gufo-draft-row").display = draft_tokens is not None
+        self.query_one("#gufo-draft-row").display = draft_tokens is not None and not speculation.get("embedded")
         if draft_tokens is not None:
             self.query_one("#gufo-draft-tokens", Input).value = str(draft_tokens)
         select = self.query_one("#gufo-speculation", SearchableSelect)

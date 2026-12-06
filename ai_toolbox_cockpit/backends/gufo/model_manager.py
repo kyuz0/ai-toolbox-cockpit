@@ -96,7 +96,7 @@ def resolved_files(model: dict) -> dict:
             speculation["path"], speculation["size_bytes"],
             speculation.get("directory", model["directory"]),
         )
-        if speculation else None
+        if speculation and not speculation.get("embedded") else None
     )
     vision = model.get("vision")
     projector = (
@@ -117,7 +117,7 @@ def missing_files(
     resolved = resolved_files(model)
     missing = [relative for relative, path in resolved["targets"].items() if path is None]
     speculation = model.get("speculation")
-    if include_speculation and speculation and resolved["sidecar"] is None:
+    if include_speculation and speculation and not speculation.get("embedded") and resolved["sidecar"] is None:
         missing.append(speculation["path"])
     if include_vision and model.get("vision") and resolved["vision"] is None:
         missing.append(model["vision"]["path"])
@@ -126,7 +126,7 @@ def missing_files(
 
 def model_size(model: dict, *, include_vision: bool = False) -> int:
     total = sum(item["size_bytes"] for item in model["files"])
-    if model.get("speculation"):
+    if model.get("speculation") and not model["speculation"].get("embedded"):
         total += model["speculation"]["size_bytes"]
     if include_vision and model.get("vision"):
         total += model["vision"]["size_bytes"]
@@ -142,7 +142,7 @@ def model_status(model: dict) -> str:
     if model.get("modality") in {"tts", "asr"}:
         return "Ready: speech to text (GPU / NPU)" if model.get("modality") == "asr" else "Ready: NPU speech"
     speculation = model.get("speculation")
-    if speculation and resolved["sidecar"] is None:
+    if speculation and not speculation.get("embedded") and resolved["sidecar"] is None:
         status = f"Baseline ready; {speculation['mode'].upper()} sidecar missing"
     elif speculation:
         status = f"Ready: baseline + {speculation['mode'].upper()}"
@@ -165,7 +165,7 @@ def get_download_commands(
         if resolved is None or resolved["targets"][item["path"]] is None
     )
     speculation = model.get("speculation")
-    if speculation and (resolved is None or resolved["sidecar"] is None):
+    if speculation and not speculation.get("embedded") and (resolved is None or resolved["sidecar"] is None):
         groups[(
             speculation["repo"], speculation["revision"],
             speculation.get("directory", model["directory"]),

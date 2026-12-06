@@ -53,6 +53,11 @@ def _speech_engine_args(arguments: list[str]) -> list[str]:
     return result
 
 
+def effective_image(image: str, model: dict) -> str:
+    pin = model.get("image_pin", {})
+    return pin["image"] if pin.get("toolbox_image") == image else image
+
+
 def build_server_cmd(
     *, engine: str, image: str, engine_args: list[str], platform_id: str,
     model_id: str, speculation_mode: str = "baseline",
@@ -89,6 +94,7 @@ def build_server_cmd(
         raise ValueError("Queued requests per client must be between 1 and 16.")
 
     model = get_model(model_id)
+    image = effective_image(image, model)
     if max_tokens is None:
         max_tokens = model.get("server_defaults", {}).get("max_tokens", 32768)
     context = context_size if context_size is not None else model["context_size"]
@@ -131,7 +137,7 @@ def build_server_cmd(
         return command
     target_paths = [Path(path) for path in resolved["targets"].values()]
     target_parents = {path.parent for path in target_paths}
-    if len(target_parents) != 1:
+    if len(target_parents) != 1 and not model.get("speculation", {}).get("embedded"):
         raise ValueError("All target shards must be stored in one directory.")
     model_path = Path(resolved["model"])
     target_parent = model_path.parent
@@ -141,7 +147,7 @@ def build_server_cmd(
     if speculation_mode != "baseline":
         if not speculation or speculation_mode != speculation["mode"]:
             raise ValueError("The selected model does not support that Gufo speculative mode.")
-        if sidecar_path is None:
+        if sidecar_path is None and not speculation.get("embedded"):
             raise ValueError(f"Download or repair the {speculation_mode.upper()} sidecar first.")
     default_draft_tokens = speculation.get("draft_tokens") if speculation else None
     if default_draft_tokens is None or draft_tokens is None:
@@ -206,12 +212,11 @@ def build_server_cmd(
     if speculation_mode == "baseline":
         command.extend(["--speculative", "off"])
     elif speculation_mode == "mtp":
-        command.extend([
-            "--speculative", "mtp",
-            "--mtp-model", container_sidecar,
-        ])
-        if draft_tokens is not None:
-            command.extend(["--draft-tokens", str(draft_tokens)])
+        command.extend(["--speculative", "mtp"])
+        if not speculation.get("embedded"):
+            command.extend(["--mtp-model", container_sidecar])
+            if draft_tokens is not None:
+                command.extend(["--draft-tokens", str(draft_tokens)])
     elif speculation_mode == "dflash2":
         command.extend([
             "--speculative", "dflash2",
@@ -220,5 +225,8 @@ def build_server_cmd(
         ])
     elif speculation_mode == "dspark":
         command.extend(["--dspark-model", container_sidecar])
+    for key, value in model.get("sampling_defaults", {}).items():
+        flag = "--" + key.replace("_", "-")
+        command.extend([flag, str(value)])
     command.extend(_extra_arguments(extra_args))
     return command
