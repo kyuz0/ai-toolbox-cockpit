@@ -35,6 +35,28 @@ class LoomModel:
         safe_path(entry["directory"]); safe_path(entry["package"])
         if type(entry.get("context_size")) is not int or entry["context_size"] < 1:
             raise ValueError("Context must be a positive integer.")
+        for key in ("rows", "draft_tokens"):
+            if key in entry and (type(entry[key]) is not int or entry[key] < 1):
+                raise ValueError(key + " must be a positive integer.")
+        for key in ("model_name", "preset"):
+            if key in entry and (not isinstance(entry[key], str) or not entry[key].strip()):
+                raise ValueError(key + " must be a nonempty string.")
+        if entry.get("speculation", "dspark") not in {"dspark", "mtp"}:
+            raise ValueError("Select DSpark or MTP for the package's speculative method.")
+        for key in ("vision", "active_completion"):
+            if key in entry and type(entry[key]) is not bool:
+                raise ValueError(key + " must be a boolean.")
+        if entry.get("pool_backing", "elastic") not in {"elastic", "fixed"}:
+            raise ValueError("Memory backing must be elastic or fixed.")
+        pin = entry.get("image_pin")
+        if pin is not None:
+            if not isinstance(pin, dict) or set(pin) != {"toolbox_image", "image"}:
+                raise ValueError("Image pin requires toolbox_image and image.")
+            if not isinstance(pin["toolbox_image"], str) or not isinstance(pin["image"], str):
+                raise ValueError("Image pin references must be strings.")
+            repo = pin["toolbox_image"].rsplit(":", 1)[0]
+            if not pin["image"].startswith(repo + "@sha256:") or not re.fullmatch(r"[0-9a-f]{64}", pin["image"].split("@sha256:", 1)[-1]):
+                raise ValueError("Image pin must identify the selected repository digest.")
         files = entry.get("files")
         if not isinstance(files, list) or not files:
             raise ValueError("Loom package must list its files.")

@@ -88,9 +88,11 @@ In **Server Mode**, select the matching Qwen4 profile under **llama-rocm-10.0**.
 
 Select **Loom** in Toolboxes, Models or Server Mode. The `rocm-10.0-loom` image uses the official Loom release and provides text inference for Inkling 2 Mini Q4 XL. Models downloads the revision-pinned Loom program package plus the matching Q4 target and Q8 DSpark drafter; complete local GGUFs are reused. The package is separate from the weights and requires both companions.
 
-Server Mode defaults to one active request, native adaptive DSpark and elastic memory backing. **Speculative decoding → Method** offers **DSpark** and **Disabled**; **Draft tokens** can retain Auto or use an explicit count. Context defaults to 1,048,576 and remains editable without an upper clamp. Chat clients can set temperature and `reasoning_effort`; the model's native default is high reasoning, with a 64-candidate sampling cap. The chat API is `/v1/chat/completions` and the dashboard is `/dashboard/` on the selected port. This is the standalone Loom server; `hrx-staging` remains a separate llama.cpp toolbox.
+The Inkling profile defaults to one active request, native adaptive DSpark and elastic memory backing. **Speculative decoding → Method** offers **DSpark** and **Disabled**; **Draft tokens** can retain Auto or use an explicit count. Context defaults to 1,048,576 and remains editable without an upper clamp. Chat clients can set temperature and `reasoning_effort`; the model's native default is high reasoning, with a 64-candidate sampling cap. The chat API is `/v1/chat/completions` and the dashboard is `/dashboard/` on the selected port. This is the standalone Loom server; `hrx-staging` remains a separate llama.cpp toolbox.
 
 On the tested Ryzen AI Max+ 395 with 128 GB RAM, both decoding modes served 1,048,026 input tokens plus 166 output tokens within the configured 1,048,576-token window.
+
+Qwen4-35B-A3B uses its pinned author package, Q4_K_M backbone, Q5_0 Engram table, MTP weights and BF16 image encoder. **Image input** supports text and images. **Speculative decoding** defaults to **MTP** with three draft tokens; **Disabled** remains available. The Qwen4 preset uses fixed memory backing and active GPU completion waiting. Context defaults to 131,072 and remains editable. The tested Qwen4 request used 129,060 input tokens plus 95 output tokens.
 
 AI Toolbox Cockpit supports either of these interactive-container combinations:
 
@@ -175,7 +177,7 @@ Server actions are enabled. Starting a server shows its generated command, suspe
 - `vllm.models`: Hugging Face repository IDs plus the launcher defaults imported from the vLLM toolbox;
 - `comfyui.bundles`: workflow/model families, variant choices, and the toolbox downloader script used by `model_manager`.
 
-The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, one Loom package, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
+The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, two Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
 
 llama.cpp, DS4, and Gufo downloads are explicit, confirmed Hugging Face CLI operations. A llama.cpp model can also declare auxiliary downloads, such as a fork-specific MTP sidecar repository, without presenting the sidecar as a standalone main model. The curated R9700 vLLM artifacts have explicit download/repair actions in Models; other vLLM repositories can download from Hub when `vllm serve` resolves them. ComfyUI downloads are delegated to the image's workflow-aware manager because one workflow may require several checkpoints, encoders, VAEs, and LoRAs.
 
