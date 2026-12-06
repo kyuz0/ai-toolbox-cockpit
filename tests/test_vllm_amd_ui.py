@@ -146,7 +146,7 @@ class AmdControlTests(IsolatedAsyncioTestCase):
                     await pilot.pause()
                     controls.select_model("vllm-amd-qwen38-flash-next-fp8")
                     self.assertEqual(controls.values()["prompt_token_details"], "on")
-                    self.assertIn("Per-request cache usage", str(controls.query_one("#vllm-amd-prompt_token_details-label", Label).render()))
+                    self.assertIn("Report cache usage", str(controls.query_one("#vllm-amd-prompt_token_details-label", Label).render()))
 
     async def test_modes_and_roles_keep_visible_labels(self):
         import tempfile

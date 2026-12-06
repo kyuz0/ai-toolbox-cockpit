@@ -57,7 +57,7 @@ class AmdPairControls(Vertical):
                                   ("control_interface", "Control interface"),
                                   ("layout", "USB4 layout file"), ("master_port", "Control port")))
         with Collapsible(title="Advanced", collapsed=True, id="vllm-amd-advanced"):
-            yield from self._rows((("prompt_token_details", "Per-request cache usage"),
+            yield from self._rows((("prompt_token_details", "Report cache usage"),
                                   ("kv_cache_gib", "KV cache (GiB)"),
                                   ("api_host", "API bind address"), ("api_port", "API port"),
                                   ("cache", "Runtime cache directory"), ("engram_source", "Engram source file")))
@@ -80,6 +80,7 @@ class AmdPairControls(Vertical):
         usage = self.query_one("#vllm-amd-prompt_token_details", SearchableSelect)
         usage.set_options([("Disabled", "off"), ("Enabled", "on")])
         usage.value = "off"
+        usage.tooltip = "Include cached-token counts in each API response."
         self.query_one("#vllm-amd-image_limit", Input).tooltip = "Set 0 for text-only requests."
         self._update_enabled()
 
