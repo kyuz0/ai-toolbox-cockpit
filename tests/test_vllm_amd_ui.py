@@ -111,6 +111,30 @@ class AmdControlTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")
 
+    async def test_qfn_tested_context_default_and_saved_override_reach_command(self):
+        import tempfile
+        import json
+        from pathlib import Path
+        from ai_toolbox_cockpit.backends.vllm.amd import build_amd_server_cmd
+        from ai_toolbox_cockpit.backends.vllm.amd_profiles import runtime_profile
+        self.assertEqual(runtime_profile("qwen38")["args"][runtime_profile("qwen38")["args"].index("--max-model-len")+1], "131072")
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
+            layout_path=Path(config)/"layout.json"
+            layout_path.write_text(json.dumps({f"1-{2+i//2}.0/{i%2}":{"device":f"/dev/tbstream{i}","openable":True} for i in range(4)}))
+            for restarted in (False, True):
+                app=ControlsApp()
+                async with app.run_test(size=(110,50)) as pilot:
+                    controls=app.query_one(AmdPairControls)
+                    controls.select_model("vllm-amd-qwen38-flash-next-fp8")
+                    await pilot.pause()
+                    self.assertEqual(controls.values()["context"], "4194304" if restarted else "262144")
+                    for key,value in {"context":"4194304","coordinator":"192.0.2.10","local_address":"192.0.2.10","control_interface":"eth0"}.items():
+                        controls.query_one("#vllm-amd-"+key,Input).value=value
+                    await pilot.pause()
+                    controls.select_model("vllm-amd-qwen38-flash-next-fp8")
+                    argv=build_amd_server_cmd(engine="podman",image="localhost/test:qualified",model_directory=Path("/data/main"),cache_directory=Path("/cache"),layout=layout_path,options=controls.options())
+                    self.assertEqual(argv[argv.index("--max-model-len")+1],"4194304")
+
     async def test_qfn_image_control_preserves_explicit_text_only(self):
         import tempfile
         with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config}):
@@ -310,7 +334,7 @@ class AmdSelectedProfileTests(IsolatedAsyncioTestCase):
                 for model_id,profile,mode,count,context in (
                     ('vllm-amd-deepseek41-flash1017-native','ds41','dspark',4,262144),
                     ('vllm-amd-glm53-reap25-mlx4','glm53reap','dspark',8,65536),
-                    ('vllm-amd-qwen38-flash-next-fp8','qwen38','mtp',5,131072),
+                    ('vllm-amd-qwen38-flash-next-fp8','qwen38','mtp',5,262144),
                     ('vllm-amd-glm53-flash-nvfp4','glm53','mtp',5,131072),
                 ):
                     controls.select_model(model_id)

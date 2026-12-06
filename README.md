@@ -58,7 +58,7 @@ pipx install --editable .
 
 ## AMD two-node USB4
 
-The [vLLM-AMD USB4 guide](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes/blob/main/docs/VLLM_AMD_USB4.md) covers the published toolbox image, native DeepSeek and full REAP25 preparation, pinned Engram/drafter downloads and two-node DSpark controls for two 192 GB gfx1151 systems.
+The [vLLM-AMD USB4 guide](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes/blob/main/docs/VLLM_AMD_USB4.md) covers the published toolbox image, native DeepSeek, full REAP25 and Qwen3.8 Flash Next FP8 preparation, pinned Engram/drafter downloads and two-node DSpark/MTP controls for two 192 GB gfx1151 systems.
 
 ## Intel B70 Qwen3.8 profiles
 

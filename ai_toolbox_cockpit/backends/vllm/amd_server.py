@@ -96,7 +96,7 @@ class AmdPairControls(Vertical):
         acquisition = settings.get("amd_acquisition", {}).get(model_id, {})
         draft_id = profile.get('draft_model_id')
         draft_path = settings.get('artifact_paths', {}).get(draft_id, {}).get('source', '') if draft_id else ''
-        values = {**DEFAULTS, **profile_defaults(self.profile_id), "role": "worker" if acquisition.get("rank") == 1 else "head",
+        values = {**DEFAULTS, **profile_defaults(self.profile_id), "context": profile.get("qualified_context", profile_defaults(self.profile_id)["context"]), "role": "worker" if acquisition.get("rank") == 1 else "head",
                   'draft_directory': draft_path,
                   **settings.get("amd_nodes", {}).get(model_id, {})}
         if not str(values['draft_directory']).strip():
