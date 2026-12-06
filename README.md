@@ -137,6 +137,7 @@ Every server endpoint has its own source file and pure command builder under `ai
 | Gufo (experimental; Strix Halo only) | Revision-pinned Inkling 2 Mini Q4XL with DSpark, Qwen3.8 Flash Next Q4, Qwen3.8 Flash Next Uncensored Q4 Mix (text), Qwen3.8 27B Q4, and DeepSeek V4 Flash 0731 GGUF bundles. The standard Flash Next and 27B bundles offer optional BF16 vision projectors. MTP, DFlash2 or DSpark is selected by default when the matching sidecar is ready. Controls include context, concurrent requests, output limit, thinking effort (High by default), per-client queue limit, and localhost binding. |
 | Maya (experimental; Strix Halo only) | Pinned GLM-5.3-Flash Maya-S24 and DeepSeek-V4.1-Flash-1017 Maya-S downloads, native preparation, Disabled, MTP or DSpark speculative decoding, context and localhost binding. See the [Maya guide](docs/MAYA.md). |
 | Loom (experimental; Strix Halo only) | Pinned Inkling 2 Mini Q4 XL program package and weights, native chat API and dashboard, Disabled or adaptive DSpark, editable draft depth, context, memory backing and localhost binding. |
+| Radiance (experimental; R9700 and Strix Halo) | Pinned native .rad downloads, GPU serving profiles, context, concurrent requests, thinking effort and Disabled or DFlash2 speculative decoding. Qwen4 uses native 1M context and High thinking by default. |
 | Halogen Flash (Strix Halo only) | Qwen3.8-Flash-Next W4B quality/speed bundle, model directory, image/engine, host/port, native request context, KV pool positions, concurrency, and prompt cache |
 
 The vLLM catalog imports the toolbox's model launch recipe rather than replacing it with generic defaults. Model-specific environment variables, parser flags, valid tensor-parallel sizes, eager mode, context, and locked attention implementations are applied by the command builder. DeepSeek V4, for example, keeps its model-specific sparse MLA path and does not receive a generic `--attention-backend` flag.
@@ -145,7 +146,9 @@ On R9700, install the rolling GGZ14, native-vLLM FP8 or current R9V channel from
 
 **Server Mode → Inference engine** and **Models → Inference engine** list llama.cpp, GGZ14, Radiance, vLLM TheRock, tcclaviger and R9V directly on R9700. Each named engine shows its compatible curated weights and preparation controls. llama.cpp Models defaults to the tested Unsloth Qwen3.8 27B UD-Q4_K_XL and Flash Next UD-Q2_K_XL repositories; the GGUF picker marks and prioritizes the measured quantization, including complete shard sets. Choose **All curated repositories** for other models. The **Model Manager** button on a selected toolbox opens its matching Models view.
 
-Toolboxes lists engine installations. GGZ14 has one entry: use **Server Mode → GPU build** to choose one card (RX9) or two cards (RX6). The matching rolling image and launch settings are selected together. Use **Download / Update build** for that channel; a missing image also downloads on first server launch. For llama.cpp, choose **ROCm 10.0** or **Vulkan RADV**, then use **Server Mode → Model / GPU profile** for the measured Qwen 27B single/dual-card, F16/Q8 KV, or Flash Next disk-PLE settings. These profiles share the installed engine image. Radiance has one toolbox entry; its Flash Next serving profiles select native 262K or single-user 1M context and the matching cache allocation. Existing containers and model files are preserved when upgrading.
+Toolboxes lists engine installations. GGZ14 has one entry: use **Server Mode → GPU build** to choose one card (RX9) or two cards (RX6). The matching rolling image and launch settings are selected together. Use **Download / Update build** for that channel; a missing image also downloads on first server launch. For llama.cpp, choose **ROCm 10.0** or **Vulkan RADV**, then use **Server Mode → Model / GPU profile** for the measured Qwen 27B single/dual-card, F16/Q8 KV, or Flash Next disk-PLE settings. These profiles share the installed engine image. Radiance has a toolbox for each supported architecture; its Flash Next serving profiles select native 262K or single-user 1M context and the matching cache allocation. Existing containers and model files are preserved when upgrading.
+
+For **Qwen4-35B-A3B**, select **Radiance** on R9700 or a 128 GB Strix Halo, then download the **IQ8R-RTN** model in **Models** (54.2 GiB). R9700 offers one-, two- and four-GPU serving profiles. Strix Halo uses one concurrent request, BF16 KV and an 80 GiB allocation. Both platforms default to native 1,048,576-token context and High thinking. In **Speculative decoding**, choose **DFlash2** with seven draft tokens or **Disabled**; the drafter is included in the model file. Context remains editable above the default.
 
 Server Mode offers everyday C1 and explicit measured server allocations. The benchmark's client concurrency is a separate setting. Use **Discover GPUs** in the selected engine image and enter the intended R9700 indices; enumeration can differ between ROCm and Vulkan. Flash Next keeps PLE on disk, and R9V's 64 GB profile disables the older large-context buttons. Rolling builds can change performance; recorded benchmark results identify the actual measured build.
 
@@ -277,7 +280,7 @@ The `toolbox_compatible: false` field in `toolboxes.json` selects the shared ser
 
 | Platform | Current catalog |
 | --- | --- |
-| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, experimental Gufo ROCm 10.0, standalone Loom, and Halogen Flash |
+| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, experimental Gufo ROCm 10.0, Radiance ROCm 10.1, standalone Loom, and Halogen Flash |
 | AMD Radeon AI PRO R9700 / gfx1201 | llama.cpp ROCm/Vulkan, Radiance ROCm 10.1, vLLM variants, R9V and experimental DS4 gfx1201 |
 | Intel Arc B70 | llama.cpp SYCL and Vulkan |
 | NVIDIA GB10 | [GB10 Toolboxes](https://github.com/kyuz0/gb10-toolboxes): llama.cpp CUDA 13, DS4 CUDA 13, and experimental vLLM CUDA 13 nightly |
@@ -301,7 +304,7 @@ ai_toolbox_cockpit/
     ├── r9v/                   # R9700 server, pinned package and PLE preparation
     ├── halogen/               # Strix Halo server and HGN precision bundles
     ├── gufo/                  # experimental Strix Halo server and pinned GGUF bundles
-    ├── radiance/              # native .rad models and R9700 server profiles
+    ├── radiance/              # native .rad models and R9700/Strix Halo profiles
     ├── vllm/                  # server and HF defaults/cache browser
     └── comfyui/               # server and workflow-bundle/model-manager bridge
 ```

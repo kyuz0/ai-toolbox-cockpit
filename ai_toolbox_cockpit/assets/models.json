@@ -4629,6 +4629,110 @@
               "description": "Single request with YaRN context extension. Uses SSD for n-grams."
             }
           ]
+        },
+        {
+          "id": "radiance-qwen4-iq8r-r9700-7e3f4bfd",
+          "name": "Qwen4-35B-A3B IQ8R-RTN \u00b7 R9700",
+          "repo": "StillDeadcode/qwen4-35b-a3b-iq8r-rtn",
+          "revision": "7e3f4bfd8a54687af4be6066ee30508b51b7e84b",
+          "directory": "qwen4-35b-a3b-iq8r-df2-7e3f4bfd",
+          "filename": "qwen4-35b-a3b-iq8r-df2.rad",
+          "size_bytes": 58201735168,
+          "family": "qwen4",
+          "speculation": "dflash2",
+          "draft_tokens": 7,
+          "context_size": 1048576,
+          "tensor_parallel": 4,
+          "vision": false,
+          "ngram_placement": "auto",
+          "max_sessions": 16,
+          "default_profile": "tp4-native",
+          "toolbox_ids": [
+            "r9700-radiance-rocm-10-1"
+          ],
+          "platforms": [
+            "r9700"
+          ],
+          "config_format": "yaml",
+          "kv_cache_dtype": "i8",
+          "thinking_effort": "high",
+          "serving_profiles": [
+            {
+              "id": "tp1-native",
+              "name": "1 R9700 GPU \u00b7 native 1M",
+              "tensor_parallel": 1,
+              "max_sessions": 16,
+              "default_sessions": 1,
+              "context_size": 1048576,
+              "checkpoint_slots": 32,
+              "placement": "auto",
+              "max_batched_tokens": null,
+              "host_pool_mib": 20480
+            },
+            {
+              "id": "tp2-native",
+              "name": "2 R9700 GPUs \u00b7 native 1M",
+              "tensor_parallel": 2,
+              "max_sessions": 16,
+              "default_sessions": 1,
+              "context_size": 1048576,
+              "checkpoint_slots": 32,
+              "placement": "auto",
+              "max_batched_tokens": null
+            },
+            {
+              "id": "tp4-native",
+              "name": "4 R9700 GPUs \u00b7 native 1M",
+              "tensor_parallel": 4,
+              "max_sessions": 16,
+              "default_sessions": 1,
+              "context_size": 1048576,
+              "checkpoint_slots": 32,
+              "placement": "auto",
+              "max_batched_tokens": null,
+              "ngram_placement": "ram"
+            }
+          ]
+        },
+        {
+          "id": "radiance-qwen4-iq8r-strix-7e3f4bfd",
+          "name": "Qwen4-35B-A3B IQ8R-RTN \u00b7 Strix Halo",
+          "repo": "StillDeadcode/qwen4-35b-a3b-iq8r-rtn",
+          "revision": "7e3f4bfd8a54687af4be6066ee30508b51b7e84b",
+          "directory": "qwen4-35b-a3b-iq8r-df2-7e3f4bfd",
+          "filename": "qwen4-35b-a3b-iq8r-df2.rad",
+          "size_bytes": 58201735168,
+          "family": "qwen4",
+          "speculation": "dflash2",
+          "draft_tokens": 7,
+          "context_size": 1048576,
+          "tensor_parallel": 1,
+          "vision": false,
+          "ngram_placement": "auto",
+          "max_sessions": 1,
+          "default_profile": "strix-native",
+          "toolbox_ids": [
+            "strix-halo-radiance-rocm-10-1"
+          ],
+          "platforms": [
+            "strix-halo"
+          ],
+          "config_format": "yaml",
+          "kv_cache_dtype": "bf16",
+          "thinking_effort": "high",
+          "serving_profiles": [
+            {
+              "id": "strix-native",
+              "name": "Strix Halo \u00b7 1 request \u00b7 native 1M",
+              "tensor_parallel": 1,
+              "max_sessions": 1,
+              "default_sessions": 1,
+              "context_size": 1048576,
+              "placement": "auto",
+              "gpu_memory_mib": 81920,
+              "max_batched_tokens": null
+            }
+          ]
         }
       ]
     },

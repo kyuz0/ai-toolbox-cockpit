@@ -46,6 +46,8 @@ class RadianceModelPanel(BackendModelPanel):
         self._hf_token: HubTokenChoice = ""
         self._pending_bundle: RadianceModel | None = None
         self._pending_directory = Path()
+        self.platform_id = ''
+        self._platform_models = {}
 
     def compose(self) -> ComposeResult:
         yield Static("Radiance uses pinned .rad model containers with bundled vision and drafting tensors. "
@@ -68,21 +70,32 @@ class RadianceModelPanel(BackendModelPanel):
             yield DataTable(id="radiance-local-models", cursor_type="row", zebra_stripes=True)
 
     def on_mount(self) -> None:
-        select = self.query_one("#radiance-download-model", SearchableSelect)
-        select.set_options([
-            (f"{entry['name']} — {bundle_size(entry) / 1024**3:.1f} GiB", entry["id"])
-            for entry in self.catalog.entries
-        ])
-        select.value = next(entry["id"] for entry in self.catalog.entries if entry.get("recommended"))
         self.query_one("#radiance-local-models", DataTable).add_columns("Bundle", "Local state", "Directory")
+        self.set_platform(getattr(self.app, 'active_platform_id', 'r9700'))
         self.refresh_inventory()
 
+    def set_platform(self, platform_id: str) -> None:
+        if self.is_mounted and self.platform_id:
+            self._platform_models[self.platform_id] = self.query_one('#radiance-download-model', SearchableSelect).value
+        self.platform_id = platform_id
+        if self.is_mounted:
+            self.refresh_inventory()
+
     def refresh_inventory(self) -> None:
+        entries = [entry for entry in self.catalog.entries
+                   if self.platform_id in entry.get('platforms', ['r9700'])]
+        select = self.query_one('#radiance-download-model', SearchableSelect)
+        ids = {entry['id'] for entry in entries}
+        previous = select.value if select.value in ids else self._platform_models.get(self.platform_id, '')
+        select.set_options([(f"{entry['name']} — {bundle_size(entry) / 1024**3:.1f} GiB", entry['id'])
+                            for entry in entries])
+        select.value = previous if previous in ids else (entries[0]['id'] if entries else '')
+        self.query_one('#radiance-download', Button).disabled = not entries
         directory = get_models_dir()
         self.query_one("#radiance-models-dir", Input).value = str(directory)
         table = self.query_one("#radiance-local-models", DataTable)
         table.clear()
-        for entry in self.catalog.entries:
+        for entry in entries:
             missing = incomplete_files(entry, directory)
             status = f"{len(missing)} missing / incomplete files" if missing else "Ready (file sizes checked)"
             table.add_row(entry["name"], status, str(directory), key=entry["id"])
