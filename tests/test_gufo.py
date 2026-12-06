@@ -244,6 +244,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                         "targets": {filename: target}, "model": target, "sidecar": None,
                     }
                     profile.value = "baseline"
+                    vision.value = "off"
                     app.query_one("#gufo-engine", SearchableSelect).value = "podman"
                     app.query_one("#gufo-start").press()
                     await pilot.pause()

@@ -163,7 +163,13 @@ class GufoServerPanel(BackendServerPanel):
             if preference in {"baseline", "mtp", "dflash2", "dspark"}
             else None
         )
-        self._next_vision_preference = "on" if settings.get("vision_enabled", False) else "off"
+        selected_model = next((entry for entry in models if entry["id"] == previous), {})
+        if previous and previous == self._context_model_id:
+            self._next_vision_preference = self.query_one("#gufo-vision", SearchableSelect).value
+        elif selected_model.get("default_vision") and settings.get("vision_model_id") != previous:
+            self._next_vision_preference = "on"
+        else:
+            self._next_vision_preference = "on" if settings.get("vision_enabled", False) else "off"
         select.value = previous if previous in ids else next(
             entry["id"] for entry in models if entry.get("recommended")
         )
@@ -271,6 +277,10 @@ class GufoServerPanel(BackendServerPanel):
         self._refresh_speculation(preference)
         vision_preference = self._next_vision_preference
         self._next_vision_preference = None
+        if model_changed:
+            selected_model = get_model(event.value)
+            if selected_model.get("default_vision"):
+                vision_preference = ("on" if settings.get("vision_enabled") else "off") if settings.get("vision_model_id") == event.value else "on"
         self._refresh_vision(vision_preference)
 
     @on(Button.Pressed, "#gufo-start")
@@ -325,7 +335,7 @@ class GufoServerPanel(BackendServerPanel):
                 extra_args=extra_args,
                 speech_device=speech_device,
             )
-            self._pending_settings = {
+            self._pending_settings = {"vision_model_id": model_id,
                 **values,
                 "engine": engine,
                 "model_id": model_id,

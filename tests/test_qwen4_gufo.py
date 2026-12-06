@@ -48,3 +48,50 @@ def test_missing_only_repair_does_not_download_embedded_mtp_or_complete_shard(tm
         assert len(commands) == 1
         assert model['files'][1]['path'] in commands[0]
         assert model['files'][0]['path'] not in commands[0]
+
+from unittest import IsolatedAsyncioTestCase
+from textual.widgets import TabbedContent
+from ai_toolbox_cockpit.app import AiToolboxCockpitApp
+from ai_toolbox_cockpit.widgets import ConfirmModal, SearchableSelect
+from ai_toolbox_cockpit.backends.gufo.models import GufoModelPanel
+
+
+class Qwen4VisionUITests(IsolatedAsyncioTestCase):
+    async def test_both_vision_defaults_and_projector_only_repair_dialog(self):
+        model = manager.get_model(MODEL)
+        resolved = {'targets': {f['path']: Path('/present') / Path(f['path']).name for f in model['files']}, 'model': Path('/present/model.gguf'), 'sidecar': None, 'vision': None}
+        with patch('ai_toolbox_cockpit.app.load_active_platform', return_value='strix-halo'), patch('ai_toolbox_cockpit.app.save_active_platform'), patch('ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update'), patch('ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed'), patch.object(manager, 'resolved_files', return_value=resolved), patch('ai_toolbox_cockpit.backends.gufo.server.resolved_files', return_value=resolved):
+            app = AiToolboxCockpitApp()
+            async with app.run_test(size=(180, 60)) as pilot:
+                app.query_one(TabbedContent).active = 'tab-models'
+                app.query_one('#model-backend-select', SearchableSelect).value = 'gufo'
+                app.query_one('#gufo-download-model', SearchableSelect).value = MODEL
+                await pilot.pause()
+                self.assertEqual(app.query_one('#gufo-download-vision', SearchableSelect).value, 'on')
+                panel = app.query_one(GufoModelPanel)
+                panel._pending_model = model
+                panel._pending_directory = Path('/tmp/models')
+                panel._pending_vision = True
+                panel._confirm_download()
+                await pilot.pause()
+                self.assertIsInstance(app.screen, ConfirmModal)
+                self.assertIn('mmproj-BF16.gguf', app.screen.copy_text)
+                self.assertNotIn('UD-Q4_K_XL/', app.screen.copy_text)
+                self.assertNotIn('sidecar', app.screen.message)
+                app.pop_screen()
+                app.query_one(TabbedContent).active = 'tab-servers'
+                app.query_one('#server-backend-select', SearchableSelect).value = 'gufo'
+                app.query_one('#gufo-model', SearchableSelect).value = MODEL
+                await pilot.pause()
+                vision = app.query_one('#gufo-vision', SearchableSelect)
+                self.assertEqual(vision.value, 'on')
+                self.assertFalse(vision.disabled)
+                self.assertEqual(app.query_one('#gufo-speculation', SearchableSelect).value, 'mtp')
+                server = app.query_one('GufoServerPanel')
+                server.refresh_model_inventory()
+                await pilot.pause()
+                self.assertEqual(vision.value, 'on')
+                vision.value = 'off'
+                server.refresh_model_inventory()
+                await pilot.pause()
+                self.assertEqual(vision.value, 'off')
