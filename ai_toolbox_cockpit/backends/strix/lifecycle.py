@@ -116,6 +116,7 @@ def run_native_server(command: list[str], state_dir: Path) -> int:
         if existing.stdout.strip():
             pause_after_failure('A Strix Halo Engine Lab rank is already running on this host. Stop its API node before starting another pair.')
             return 125
+        state_dir.mkdir(parents=True, exist_ok=True)
         identity = uuid4().hex
         command, native_plan = resolve_native_plan(command, identity)
         prepared, launch_dir = owned_launch_command(command, state_dir, identity)

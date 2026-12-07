@@ -137,3 +137,31 @@ def test_exec_transition_cleanup_accepts_only_the_exact_recorded_native_plan(mon
     else:
         lifecycle.graceful_stop('podman', CID, IDENTITY, IMAGE, configured_pid1=before['Config']['Cmd'], native_pid1=expected)
         assert calls == [['podman', 'kill', '--signal', 'TERM', CID]]
+
+
+def test_fresh_state_directory_exists_before_native_plan_mount(monkeypatch, tmp_path):
+    state = tmp_path / 'new' / 'native-state'
+    assert not state.exists()
+    monkeypatch.setattr(lifecycle, 'gpu_access_issue', lambda *args: None)
+    monkeypatch.setattr(lifecycle, 'uuid4', lambda: SimpleNamespace(hex=IDENTITY))
+    monkeypatch.setattr(lifecycle.signal, 'signal', lambda *args: None)
+    monkeypatch.setattr(lifecycle.subprocess, 'run', lambda *args, **kwargs: SimpleNamespace(stdout='', returncode=0))
+    expected = ['/usr/local/bin/strix-deepseek41-serve', '/models/main.gguf', '--profile', 'fast']
+    def output(argv, **kwargs):
+        if argv[1:3] == ['image', 'inspect']:
+            return 'sha256:' + IMAGE
+        assert '--dry-run' in argv
+        assert str(state) + ':/state:rw' in argv
+        assert state.is_dir()
+        assert not (state / 'launches').exists()
+        return lifecycle.shlex.join(expected) + '\n'
+    monkeypatch.setattr(lifecycle.subprocess, 'check_output', output)
+    def start(argv, **kwargs):
+        owner = json.loads((state / 'launches' / IDENTITY / 'owner.json').read_text())
+        assert owner['native_pid1'] == expected
+        return SimpleNamespace(wait=lambda: 0)
+    monkeypatch.setattr(lifecycle.subprocess, 'Popen', start)
+    command = ['podman', 'run', '--rm', '--name', 'strix-cockpit-server-rank0', '-v', str(state) + ':/state:rw',
+               'owner/strix:test', 'strix-serve', '--model', 'deepseek-v4.1-flash',
+               '--profile', 'fast', '--asset', '/models/main.gguf', '--', '--rank', '0']
+    assert lifecycle.run_native_server(command, state) == 0
