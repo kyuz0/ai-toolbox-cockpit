@@ -60,6 +60,8 @@ pipx install --editable .
 
 The [vLLM-AMD USB4 guide](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes/blob/main/docs/VLLM_AMD_USB4.md) covers the published toolbox image, native DeepSeek, full REAP25, Qwen3.8 Flash Next FP8 and GLM5.3 Flash NVFP4 preparation, pinned Engram/drafter downloads and two-node DSpark/MTP controls for two 192 GB gfx1151 systems.
 
+The [Strix Halo Engine Lab guide](https://github.com/kyuz0/amd-strix-halo-toolboxes/blob/main/docs/STRIX_HALO_ENGINE_LAB.md) covers its pullable ROCm 10.1 toolbox, pinned DeepSeek Q2/U6/Trellis/DSpark assets for a Gorgon USB4 pair, and Qwen3.8 Flash Next GGUF/distillG MTP preparation and single-node serving. The experimental profiles use tested context defaults of 1M for DeepSeek and 262K for Qwen, with editable context and native concurrency/speculation controls.
+
 ## Intel B70 Qwen3.8 profiles
 
 The [Intel B70 guide](docs/INTEL_B70.md) covers Qwen3.8 27B on one or two 32 GB cards and Flash Next on two cards. Cockpit provides named upstream vLLM, Intel Scaler, Trellis and Optimization Lab engines, the Vulkan/SYCL llama.cpp profiles, a patched Flash Next image, and Strata downloads/native preparation. Select the matching model and MTP configuration in Models and Server Mode.

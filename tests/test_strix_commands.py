@@ -171,7 +171,8 @@ def test_curated_bundles_include_only_the_two_authorized_models():
     from ai_toolbox_cockpit.backends.strix.model_manager import load_models
     models = load_models()
     assert {model.family for model in models} == {'deepseek-v4.1-flash-1017', 'qwen3.8-flash-next'}
-    assert all(model.tested_context is None or model.tested_context > 0 for model in models)
+    assert {model.family: model.tested_context for model in models} == {
+        'deepseek-v4.1-flash-1017': 1048576, 'qwen3.8-flash-next': 262144}
     for model in models:
         assert all(len(group.revision) == 40 for group in model.groups)
         assert all(item.size_bytes > 0 for group in model.groups for item in group.files)

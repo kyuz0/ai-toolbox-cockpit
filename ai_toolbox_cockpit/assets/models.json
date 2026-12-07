@@ -6739,7 +6739,7 @@
           "name": "DeepSeek V4.1 Flash 1017 \u00b7 Q2 + U6 / mix-B",
           "family": "deepseek-v4.1-flash-1017",
           "published_context": 1048576,
-          "tested_context": null,
+          "tested_context": 1048576,
           "groups": [
             {
               "id": "main",
@@ -7504,10 +7504,10 @@
         },
         {
           "id": "strix-qwen3-8-flash-next",
-          "name": "Qwen3.8 Flash Next \u00b7 UD-Q4_K_XL / distillG MTP",
+          "name": "Qwen3.8 Flash Next \u00b7 UD-Q4_K_XL + MTP",
           "family": "qwen3.8-flash-next",
           "published_context": 262144,
-          "tested_context": null,
+          "tested_context": 262144,
           "groups": [
             {
               "id": "target-shards",

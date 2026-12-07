@@ -42,8 +42,7 @@ class StrixServerPanel(BackendServerPanel):
     def compose(self) -> ComposeResult:
         with VerticalScroll():
             yield Label(self.backend_label, classes='panel-title')
-            yield Static('For paired models, start the peer with matching settings, then the API node. '
-                         'Stop the API node to shut down both ranks.', classes='panel-copy')
+            yield Static('', id='strix-topology-help', classes='panel-copy')
             for key, label in [('engine', 'Container engine'), ('image', 'Toolbox image'),
                                ('model', 'Model / precision'), ('rank', 'Pair role')]:
                 with Horizontal(classes='inline-row', id=f'strix-{key}-row'):
@@ -164,6 +163,9 @@ class StrixServerPanel(BackendServerPanel):
         for key in FIELDS:
             self.query_one(f'#strix-{key}', Input).value = str(saved.get(key, defaults[key]))
         paired = model.family != 'qwen3.8-flash-next'
+        self.query_one('#strix-topology-help', Static).update(
+            'Start the peer node first, then the API node. Stop the API node to shut down the pair.'
+            if paired else 'Qwen HTTP serving uses one system.')
         ranks = [('API node (rank 0)', '0'), ('Peer node (rank 1)', '1')] if paired else [('API node', '0')]
         rank = self.query_one('#strix-rank', SearchableSelect)
         rank.set_options(ranks)
