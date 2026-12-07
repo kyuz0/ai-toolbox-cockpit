@@ -10,6 +10,7 @@ from ai_toolbox_cockpit.runtime.toolboxes import upgrade_groups_for_podman
 from .model_manager import StrixModel, host_path, resolved_assets
 
 CONTAINER_NAME = 'strix-cockpit-server'
+DEFAULT_USB4_LAYOUT = Path('/run/usb4stream-layout.json')
 QWEN_TARGET_SHA256 = '8003d03db822cb089ab55caa5fff0f82f6f4199fe6ac58368bc9989365b6f8c2'
 QWEN_SIDECAR_SHA256 = '5516d3ce407783a424315b6a2a0d8b06341665bb3541b98e5db0fe944add4c3c'
 
@@ -121,9 +122,7 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str], platfor
         command += ['--security-opt', 'label=disable', '--userns=keep-id']
     command += ['-v', f'{state}:/state:rw', '-e', 'XDG_CACHE_HOME=/state/cache']
     if paired:
-        if layout is None:
-            raise ValueError('Select the USB4 stream layout for both nodes.')
-        layout = host_path(layout)
+        layout = host_path(layout if layout is not None else DEFAULT_USB4_LAYOUT)
         devices = usb4_devices(layout)
         command += ['-v', f'{layout}:/run/usb4stream-layout.json:ro']
         for device in devices:

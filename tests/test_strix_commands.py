@@ -351,3 +351,15 @@ def test_qwen_uma_budget_cannot_be_silently_ignored_by_other_models(tmp_path, fa
 def test_explicit_request_limit_reaches_native_server(tmp_path, slots):
     command = build(tmp_path, fixture_model(tmp_path), options=ServingOptions(context_size=8192, concurrent_requests=slots))
     assert command[command.index('--slots') + 1] == str(slots)
+
+
+def test_blank_layout_uses_the_driver_standard_layout(tmp_path, monkeypatch):
+    from ai_toolbox_cockpit.backends.strix import server_runner
+    model = fixture_model(tmp_path)
+    standard = tmp_path / 'driver-layout.json'
+    standard.write_text(json.dumps({'1-2.0/0': {'device': '/dev/tbstream0', 'openable': True},
+                                    '1-2.0/1': {'device': '/dev/tbstream1', 'openable': True}}))
+    monkeypatch.setattr(server_runner, 'DEFAULT_USB4_LAYOUT', standard)
+    command = build(tmp_path, model, layout=None)
+    assert f'{standard}:/run/usb4stream-layout.json:ro' in command
+    assert '/dev/tbstream0' in command and '/dev/tbstream1' in command
