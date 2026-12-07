@@ -54,7 +54,7 @@ def test_head_and_worker_preserve_native_bytes_and_include_every_indexed_shard(t
 def test_wrong_metadata_stops_before_staging(tmp_path, monkeypatch):
     fixture(tmp_path, monkeypatch)
     (tmp_path/'source0/config.json').write_text('{}')
-    with pytest.raises(ValueError, match='pinned original QFN metadata'):
+    with pytest.raises(ValueError, match='pinned original model metadata'):
         module.prepare(tmp_path/'source0', tmp_path/'prepared', 0)
     assert not (tmp_path/'prepared').exists() and not list(tmp_path.glob('.prepared.preparing-*'))
 
@@ -77,3 +77,29 @@ def test_curated_role_download_retains_all_131_native_shards_on_head_only():
     assert len([r for r in head if r['path'].endswith('.safetensors')]) == 131
     assert not any(r['path'].endswith('.safetensors') for r in worker)
     assert {r['path'] for r in worker} == {r['path'] for r in head if not r['path'].endswith('.safetensors')}
+
+
+def test_glm_flash_role_selection_keeps_nonnumbered_mtp_file_on_head():
+    entry=next(e for e in load_model_catalog().backends['vllm'].entries if e['id']=='vllm-amd-glm53-flash-nvfp4')
+    head=download_entry(entry,0)['download']['files']
+    worker=download_entry(entry,1)['download']['files']
+    assert len([x for x in head if x['path'].endswith('.safetensors')])==11
+    assert 'model_mtp.safetensors' in {x['path'] for x in head}
+    assert not any(x['path'].endswith('.safetensors') for x in worker)
+
+
+def test_glm_flash_worker_keeps_indexed_mtp_as_typed_peer(tmp_path,monkeypatch):
+    files={'model-00001-of-00001.safetensors':'target','model_mtp.safetensors':'model.language_model.layers.45.mlp.weight'}
+    source=tmp_path/'source';source.mkdir()
+    metadata={'config.json':b'{"model_type":"glm5_next"}', 'model.safetensors.index.json':json.dumps({'weight_map':{tensor:name for name,tensor in files.items()}}).encode()}
+    for n,data in metadata.items():(source/n).write_bytes(data)
+    spec={'repository':'fixture/glmflash','revision':'b'*40,'expected_metadata':{n:hashlib.sha256(v).hexdigest() for n,v in metadata.items()},'index_sha256':hashlib.sha256(metadata['model.safetensors.index.json']).hexdigest(),'expected_files':dict.fromkeys(files,128)}
+    monkeypatch.setattr(module,'checkpoint_profile',lambda profile:spec if profile=='glm53' else pytest.fail('Wrong native checkpoint profile'))
+    dest=tmp_path/'worker';state=module.prepare(source,dest,1,profile_id='glm53')
+    assert state['profile_id']=='glm53' and state['metadata_changed'] is False
+    assert (dest/'model.safetensors.index.json').read_bytes()==metadata['model.safetensors.index.json']
+    storage=json.loads((dest/'vllm-amd-storage.json').read_text())
+    assert (dest/'model_mtp.safetensors').stat().st_size==0
+    assert storage['files']['model_mtp.safetensors']=={'source':'peer','owner_rank':0,'size_bytes':128}
+    remote=json.loads((dest/'.strix_remote.json').read_text())
+    assert set(remote)==set(files)

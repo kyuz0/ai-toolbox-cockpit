@@ -4087,6 +4087,121 @@
               }
             ]
           }
+        },
+        {
+          "id": "vllm-amd-glm53-flash-nvfp4",
+          "name": "GLM5.3 Flash NVFP4",
+          "repo": "RedHatAI/GLM-5.3-Flash-NVFP4",
+          "revision": "6550832d4233ac6159a42a851768349096d8f1ff",
+          "requires_local_model": true,
+          "requires_preparation": true,
+          "preparation": "vllm-amd-deepseek-native",
+          "local_directory": "~/models/vllm-amd/glm53-flash-nvfp4-6550832d/prepared",
+          "toolbox_ids": [
+            "strix-vllm-amd-usb4"
+          ],
+          "trust_remote": true,
+          "valid_tp": [
+            2
+          ],
+          "attention_backend": null,
+          "attention_backend_label": "Native GLM sparse MLA",
+          "ctx": "131072",
+          "default_max_num_seqs": 2,
+          "extra_flags": [],
+          "download": {
+            "directory": "~/models/vllm-amd/glm53-flash-nvfp4-6550832d/source",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1635
+              },
+              {
+                "path": "LICENSE",
+                "size_bytes": 1069
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 3660
+              },
+              {
+                "path": "chat_template.jinja",
+                "size_bytes": 10830
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 53876
+              },
+              {
+                "path": "generation_config.json",
+                "size_bytes": 194
+              },
+              {
+                "path": "model-00001-of-00010.safetensors",
+                "size_bytes": 20002894272
+              },
+              {
+                "path": "model-00002-of-00010.safetensors",
+                "size_bytes": 20002803476
+              },
+              {
+                "path": "model-00003-of-00010.safetensors",
+                "size_bytes": 20000726256
+              },
+              {
+                "path": "model-00004-of-00010.safetensors",
+                "size_bytes": 20000334356
+              },
+              {
+                "path": "model-00005-of-00010.safetensors",
+                "size_bytes": 20000724512
+              },
+              {
+                "path": "model-00006-of-00010.safetensors",
+                "size_bytes": 20000331556
+              },
+              {
+                "path": "model-00007-of-00010.safetensors",
+                "size_bytes": 20000725168
+              },
+              {
+                "path": "model-00008-of-00010.safetensors",
+                "size_bytes": 20000332348
+              },
+              {
+                "path": "model-00009-of-00010.safetensors",
+                "size_bytes": 20000722232
+              },
+              {
+                "path": "model-00010-of-00010.safetensors",
+                "size_bytes": 10215657876
+              },
+              {
+                "path": "model.safetensors.index.json",
+                "size_bytes": 17055736
+              },
+              {
+                "path": "model_mtp.safetensors",
+                "size_bytes": 7618560424
+              },
+              {
+                "path": "processor_config.json",
+                "size_bytes": 909
+              },
+              {
+                "path": "recipe.yaml",
+                "size_bytes": 1200
+              },
+              {
+                "path": "tokenizer.json",
+                "size_bytes": 20217442
+              },
+              {
+                "path": "tokenizer_config.json",
+                "size_bytes": 761
+              }
+            ]
+          }
         }
       ],
       "config": {

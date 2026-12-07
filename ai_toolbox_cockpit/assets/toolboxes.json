@@ -2364,7 +2364,8 @@
         "supported_model_ids": [
           "vllm-amd-deepseek41-flash1017-native",
           "vllm-amd-glm53-reap25-mlx4",
-          "vllm-amd-qwen38-flash-next-fp8"
+          "vllm-amd-qwen38-flash-next-fp8",
+          "vllm-amd-glm53-flash-nvfp4"
         ]
       },
       "toolbox_compatible": false

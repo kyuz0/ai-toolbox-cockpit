@@ -214,5 +214,35 @@
     },
     "model_mount": "/models/main",
     "engram_layers": {}
+  },
+  "glm53": {
+    "profile_id": "glm53",
+    "repository": "RedHatAI/GLM-5.3-Flash-NVFP4",
+    "revision": "6550832d4233ac6159a42a851768349096d8f1ff",
+    "expected_metadata": {
+      "chat_template.jinja": "2614a3c896d53e265f564c23701173c0049f985dacfbae79fc4bcd9f5ba083f4",
+      "config.json": "29c9f4171196910e99b9c069d6b76c56e3cdcd0f436dc1bacbc9513c9a7529ac",
+      "generation_config.json": "230c30609ecbbb9e6583bedde8e7bdda0c6eb8fe5fad0eaeb3d1b293d751cb4f",
+      "model.safetensors.index.json": "015faae91e8189c7553f1d48ec3d0694b8c02b282d7f58af2d7b4064a81ce4c0",
+      "processor_config.json": "aae38374c94b08cc9b0547c6e64f05b951bd9735cea571c6988f5ed552bed3ed",
+      "tokenizer.json": "19e773648cb4e65de8660ea6365e10acca112d42a854923df93db4a6f333a82d",
+      "tokenizer_config.json": "98b1271574f41abf89427ae2dda030d94dc9478f0edc5a8bd240db213c6fd5fc"
+    },
+    "index_sha256": "015faae91e8189c7553f1d48ec3d0694b8c02b282d7f58af2d7b4064a81ce4c0",
+    "expected_files": {
+      "model-00001-of-00010.safetensors": 20002894272,
+      "model-00002-of-00010.safetensors": 20002803476,
+      "model-00003-of-00010.safetensors": 20000726256,
+      "model-00004-of-00010.safetensors": 20000334356,
+      "model-00005-of-00010.safetensors": 20000724512,
+      "model-00006-of-00010.safetensors": 20000331556,
+      "model-00007-of-00010.safetensors": 20000725168,
+      "model-00008-of-00010.safetensors": 20000332348,
+      "model-00009-of-00010.safetensors": 20000722232,
+      "model-00010-of-00010.safetensors": 10215657876,
+      "model_mtp.safetensors": 7618560424
+    },
+    "model_mount": "/models/main",
+    "engram_layers": []
   }
 }
