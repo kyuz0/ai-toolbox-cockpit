@@ -300,7 +300,7 @@ def test_qwen_http_mtp_uses_prepared_calibration_seed_inside_state(tmp_path, con
         assert '--known-prefix-uma-budget-bytes' not in command
     else:
         assert command[command.index('--known-prefix-uma-budget-bytes') + 1] == str(uma_budget * 1024**3)
-    assert 'strix-serve' in command
+    assert command[command.index('strix'):][:4] == ['strix', 'serve', '--model', 'qwen3.8-flash-next']
     assert command[command.index('--profile') + 1] == 'fast'
     assert '--http-batch' not in command
     for flag in ('--http-default-temperature', '--prefix-cache', '--numerical-profile', '--known-prefix-prefill-rows', '--mtp-golden'):

@@ -181,7 +181,7 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str], platfor
         command += ['-v', f'{assets["main"]}:{target}:ro',
                     '-v', f'{assets["draft"]}:{QWEN_CONTAINER_DIR}/{QWEN_SIDECAR}:ro',
                     '-v', f'{prepared.bundle}:{target}.mtp-bundle.json:ro',
-                    image, 'strix-serve', '--model', 'qwen3.8-flash-next', '--profile', 'fast',
+                    image, 'strix', 'serve', '--model', 'qwen3.8-flash-next', '--profile', 'fast',
                     '--asset', target, '--bind', '0.0.0.0', '--port', str(options.port),
                     '--', '--prompt-ids', '/state/' + str(seed_relative), '--generate', '64',
                     '--context', str(options.context_size)]

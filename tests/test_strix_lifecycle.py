@@ -98,11 +98,12 @@ def test_failed_native_exit_is_recorded_before_interactive_prompt(monkeypatch, t
     assert len(prompts) == 1
 
 
+@pytest.mark.parametrize('launcher', [('strix-serve',), ('strix', 'serve')])
 @pytest.mark.parametrize('family, executable', [('qwen3.8-flash-next', 'strix-hip-decode-token'), ('deepseek-v4.1-flash', 'strix-deepseek41-serve')])
-def test_native_plan_pins_image_and_parses_exec_transition_without_publishing_port(monkeypatch, family, executable):
+def test_native_plan_pins_image_and_parses_exec_transition_without_publishing_port(monkeypatch, family, executable, launcher):
     command = ['podman', 'run', '--rm', '-it', '--name', 'strix-cockpit-server-rank0',
                '--device', '/dev/kfd', '-p', '127.0.0.1:18914:18914',
-               'owner/strix:test', 'strix-serve', '--model', family, '--profile', 'fast',
+               'owner/strix:test', *launcher, '--model', family, '--profile', 'fast',
                '--asset', '/models/model with spaces.gguf', '--bind', '0.0.0.0', '--port', '18914',
                '--', '--prompt-ids', '/state/seed.ids', '--generate', '64']
     calls = []
@@ -117,7 +118,7 @@ def test_native_plan_pins_image_and_parses_exec_transition_without_publishing_po
     assert calls[1][calls[1].index('strix'):][:3] == ['strix', 'serve', '--model']
     assert '--dry-run' in calls[1] and '--rm' in calls[1]
     assert plan['native_pid1'] == expected
-    assert plan['configured_pid1'] == command[command.index('strix-serve'):]
+    assert plan['configured_pid1'] == command[command.index(launcher[0]):]
 
 
 @pytest.mark.parametrize('changed', [False, True])

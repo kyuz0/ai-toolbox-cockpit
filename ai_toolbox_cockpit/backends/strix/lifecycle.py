@@ -45,16 +45,22 @@ def inspect_owned(engine: str, cid: str, identity: str, expected_image: str | No
 
 
 def resolve_native_plan(command: list[str], identity: str) -> tuple[list[str], dict]:
-    if 'strix-serve' not in command:
-        return list(command), {}
+    if 'strix-serve' in command:
+        entry = command.index('strix-serve')
+        argument_start = 1
+    else:
+        entry = next((i for i, value in enumerate(command[:-1])
+                      if value == 'strix' and command[i + 1] == 'serve'), None)
+        if entry is None:
+            return list(command), {}
+        argument_start = 2
     prepared = list(command)
-    entry = prepared.index('strix-serve')
     image = subprocess.check_output([prepared[0], 'image', 'inspect', '--format', '{{.Id}}', prepared[entry - 1]], text=True).strip().removeprefix('sha256:')
     if not re.fullmatch('[0-9a-f]{64}', image):
         raise ValueError('Could not identify the Strix toolbox image.')
     prepared[entry - 1] = 'sha256:' + image
     configured = prepared[entry:]
-    family_args = configured[1:]
+    family_args = configured[argument_start:]
     separator = family_args.index('--')
     native = ['strix', 'serve', *family_args[:separator], '--dry-run', *family_args[separator:]]
     container = prepared[:entry]
