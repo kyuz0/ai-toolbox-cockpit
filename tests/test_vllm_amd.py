@@ -178,7 +178,7 @@ def test_qfn_vision_default_and_explicit_text_only(layout):
         argv=command(layout, replace(opts, image_limit=limit))
         assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1]) == {"image":limit,"video":0}
     with pytest.raises(ValueError, match="no image input"):
-        options(image_limit=1)
+        replace(opts, profile_id="glm53reap", image_limit=1)
 
 
 def test_image_disabled_profile_retains_its_original_cli(layout):
@@ -188,3 +188,11 @@ def test_image_disabled_profile_retains_its_original_cli(layout):
     assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1]) == {"image":0,"video":0}
     with pytest.raises(ValueError, match="no image input"):
         replace(opts,image_limit=1)
+
+
+def test_deepseek_image_control_keeps_source_default_and_supports_text_only(layout):
+    opts=options()
+    assert opts.image_limit==32
+    for limit in (32,0,64):
+        argv=command(layout,replace(opts,image_limit=limit))
+        assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1])=={"image":limit}
