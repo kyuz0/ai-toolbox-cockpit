@@ -153,8 +153,12 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str], platfor
                     '-v', f'{assets["dense"] / "aux/vocab"}:/models/deepseek/packs/vocab:ro']
         if 'draft' in assets:
             command += ['-v', f'{assets["draft"]}:/models/deepseek/{Path(model.assets["draft"].path).name}:ro']
-        command += [image, 'strix-deepseek41-serve', target, '--rank', str(options.rank),
-                    '--transport', 'usb4auto', '--context', str(options.context_size)]
+        command += [image, 'strix-serve', '--model', 'deepseek-v4.1-flash',
+                    '--profile', 'fast', '--asset', target]
+        if options.rank == 0:
+            command += ['--bind', '0.0.0.0', '--port', str(options.port)]
+        command += ['--', '--rank', str(options.rank), '--transport', 'usb4auto',
+                    '--context', str(options.context_size)]
         if options.concurrent_requests is not None:
             command += ['--slots', str(options.concurrent_requests)]
         if speculation == 'dspark':
@@ -164,8 +168,6 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str], platfor
                 command += ['--dspark-window', f'fixed:{options.draft_tokens + 1}']
         else:
             command += ['--no-dspark']
-        if options.rank == 0:
-            command += ['--http-bind', '0.0.0.0', '--http-port', str(options.port)]
 
     else:
         if qwen_mtp is None:

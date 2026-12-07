@@ -98,14 +98,15 @@ def test_failed_native_exit_is_recorded_before_interactive_prompt(monkeypatch, t
     assert len(prompts) == 1
 
 
-def test_qwen_native_plan_pins_image_and_parses_exec_transition_without_publishing_port(monkeypatch):
+@pytest.mark.parametrize('family, executable', [('qwen3.8-flash-next', 'strix-hip-decode-token'), ('deepseek-v4.1-flash', 'strix-deepseek41-serve')])
+def test_native_plan_pins_image_and_parses_exec_transition_without_publishing_port(monkeypatch, family, executable):
     command = ['podman', 'run', '--rm', '-it', '--name', 'strix-cockpit-server-rank0',
                '--device', '/dev/kfd', '-p', '127.0.0.1:18914:18914',
-               'owner/strix:test', 'strix-serve', '--model', 'qwen3.8-flash-next', '--profile', 'fast',
+               'owner/strix:test', 'strix-serve', '--model', family, '--profile', 'fast',
                '--asset', '/models/model with spaces.gguf', '--bind', '0.0.0.0', '--port', '18914',
                '--', '--prompt-ids', '/state/seed.ids', '--generate', '64']
     calls = []
-    expected = ['/usr/local/bin/strix-hip-decode-token', '/models/model with spaces.gguf', '--http-serve']
+    expected = ['/usr/local/bin/' + executable, '/models/model with spaces.gguf', '--profile', 'fast']
     def output(argv, **kwargs):
         calls.append(argv)
         return 'sha256:' + IMAGE if argv[1:3] == ['image', 'inspect'] else '# placement\n' + lifecycle.shlex.join(expected) + '\n'

@@ -70,8 +70,14 @@ def resolve_native_plan(command: list[str], identity: str) -> tuple[list[str], d
     if len(lines) != 1:
         raise ValueError('The native server plan did not identify one command.')
     expected = shlex.split(lines[0], posix=True)
-    if not expected or expected[0] != '/usr/local/bin/strix-hip-decode-token':
+    family = family_args[family_args.index('--model') + 1]
+    executable = {'qwen3.8-flash-next': '/usr/local/bin/strix-hip-decode-token',
+                  'deepseek-v4.1-flash': '/usr/local/bin/strix-deepseek41-serve'}.get(family)
+    if not executable or not expected or expected[0] != executable:
         raise ValueError('The native server plan selected an unexpected executable.')
+    if family == 'deepseek-v4.1-flash' and (
+            expected.count('--profile') != 1 or expected[expected.index('--profile') + 1] != 'fast'):
+        raise ValueError('The native DeepSeek plan must resolve the recommended FAST profile.')
     return prepared, {'image_id': image, 'configured_pid1': configured, 'native_pid1': expected}
 
 

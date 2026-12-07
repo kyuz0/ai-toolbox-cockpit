@@ -53,7 +53,7 @@ def test_context_above_published_value_is_forwarded_unchanged(tmp_path, family, 
 def test_pair_peer_has_no_http_publication_or_network_dependency(tmp_path):
     model = fixture_model(tmp_path)
     command = build(tmp_path, model, options=ServingOptions(context_size=1048576, rank=1, speculation='dspark', draft_tokens=5))
-    assert '-p' not in command and '--http-port' not in command
+    assert '-p' not in command and '--http-port' not in command and '--bind' not in command and '--port' not in command
     assert command[command.index('--rank') + 1] == '1'
     assert command[command.index('--dspark-window') + 1] == 'fixed:6'
     assert command[command.index('--transport') + 1] == 'usb4auto'
@@ -65,7 +65,9 @@ def test_pair_preserves_runtime_groups_and_recommended_automatic_defaults(tmp_pa
     model = fixture_model(tmp_path)
     command = build(tmp_path, model, engine_args=['--group-add', 'video', '--group-add', 'render'])
     assert 'keep-groups' in command
-    for flag in ('--profile', '--default-thinking', '--cache-profile', '--peer-timeout', '--connect-timeout', '--slots', '--dspark', '--dspark-vocab'):
+    assert command[command.index('strix-serve'):] [:7] == ['strix-serve', '--model', 'deepseek-v4.1-flash', '--profile', 'fast', '--asset', '/models/deepseek/main.gguf']
+    assert command[command.index('--') + 1] == '--rank'
+    for flag in ('--default-thinking', '--cache-profile', '--peer-timeout', '--connect-timeout', '--slots', '--dspark', '--dspark-vocab'):
         assert flag not in command
     assert command[command.index('-p') + 1] == '127.0.0.1:18914:18914'
     assert f'{tmp_path}/bundle/main.gguf:/models/deepseek/main.gguf:ro' in command
