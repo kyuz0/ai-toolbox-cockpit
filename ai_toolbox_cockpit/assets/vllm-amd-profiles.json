@@ -279,6 +279,7 @@
     "source_url": "https://github.com/charlie12345/vLLM-AMD/blob/631bf2a37e61f30b8865b9f3ba1ac933370c8e0d/docker/entrypoint.py",
     "extra_safetensors": [
       "model_mtp.safetensors"
-    ]
+    ],
+    "qualified_context": 1048576
   }
 }

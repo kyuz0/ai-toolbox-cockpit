@@ -352,7 +352,7 @@ class AmdSelectedProfileTests(IsolatedAsyncioTestCase):
                     ('vllm-amd-deepseek41-flash1017-native','ds41','dspark',4,262144),
                     ('vllm-amd-glm53-reap25-mlx4','glm53reap','dspark',8,65536),
                     ('vllm-amd-qwen38-flash-next-fp8','qwen38','mtp',5,262144),
-                    ('vllm-amd-glm53-flash-nvfp4','glm53','mtp',5,131072),
+                    ('vllm-amd-glm53-flash-nvfp4','glm53','mtp',5,1048576),
                 ):
                     controls.select_model(model_id)
                     for key,value in {'coordinator':'192.0.2.10','local_address':'192.0.2.10','control_interface':'eth0'}.items():
@@ -364,6 +364,9 @@ class AmdSelectedProfileTests(IsolatedAsyncioTestCase):
                     self.assertEqual(controls.query_one('#vllm-amd-engram_source-row').display,profile=='ds41')
                     controls.query_one('#vllm-amd-context',Input).value='4194304'
                     await pilot.pause()
+                controls.select_model('vllm-amd-glm53-flash-nvfp4')
+                await pilot.pause()
+                self.assertEqual(controls.options().context,4194304)
                 controls.select_model('vllm-amd-glm53-reap25-mlx4')
                 await pilot.pause()
                 self.assertEqual(controls.options().context,4194304)
