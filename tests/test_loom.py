@@ -107,6 +107,13 @@ class LoomUITests(IsolatedAsyncioTestCase):
                 panel.refresh_model_inventory(); await pilot.pause()
                 assert app.query_one("#loom-speculation", SearchableSelect).value == "disabled"
                 assert app.query_one("#loom-context", Input).value == "4194304"
+                app.query_one("#loom-model", SearchableSelect).value = "loom-qwen4-35b-a3b-q4km-188cdd6e"
+                await pilot.pause()
+                assert app.query_one("#loom-speculation", SearchableSelect).value == "mtp"
+                assert app.query_one("#loom-draft-tokens", Input).value == "2"
+                assert app.query_one("#loom-pool-backing", SearchableSelect).value == "elastic"
+                assert app.query_one("#loom-context", Input).placeholder == "1048576"
+                assert "581b8e99" in str(app.query_one("#loom-image-ref").render())
                 panel.query_one(VerticalScroll).scroll_end(animate=False)
                 await pilot.pause()
                 assert app.query_one("#loom-start", Button).region.bottom <= app.size.height
@@ -163,3 +170,30 @@ def test_qwen4_image_pin_does_not_replace_an_explicit_custom_image():
     model = manager.get_bundle("loom-qwen4-35b-a3b-q4km")
     assert effective_image(model["image_pin"]["toolbox_image"], model) == model["image_pin"]["image"]
     assert effective_image("example/custom:testing", model) == "example/custom:testing"
+
+
+def test_current_qwen4_budget_and_isolated_defaults(tmp_path):
+    model = copy.deepcopy(manager.get_bundle("loom-qwen4-35b-a3b-q4km-188cdd6e"))
+    assert model["context_size"] == 1048576
+    assert model["draft_tokens"] == 2
+    assert model["pool_backing"] == "elastic"
+    assert model["memory_bytes"] == 83000000000
+    assert model["vision"]
+    assert any(f["source"]["revision"] == "06c1bf24df22f0045948928730f4ac8169a81f30" and f["size_bytes"] == 2006806176 for f in model["files"])
+    for f in model["files"]:
+        f["size_bytes"] = 4
+        path = tmp_path / model["directory"] / f["path"]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"test")
+    with patch("ai_toolbox_cockpit.backends.loom.server_runner.get_bundle", return_value=model):
+        kwargs = dict(engine="podman", image="own/loom:tested", engine_args=[], platform_id="strix-halo", model_id=model["id"], models_dir=tmp_path)
+        cmd = build_server_cmd(**kwargs)
+        assert cmd[cmd.index("--memory-bytes") + 1] == "83000000000"
+        assert cmd[cmd.index("--draft-tokens") + 1] == "2"
+        assert cmd[cmd.index("--pool-backing") + 1] == "elastic"
+        assert cmd[cmd.index("--context") + 1] == "1048576"
+        custom = build_server_cmd(**kwargs, memory_bytes=84000000000, context_size=4194304, pool_backing="fixed")
+        assert custom[custom.index("--memory-bytes") + 1] == "84000000000"
+        assert custom[custom.index("--context") + 1] == "4194304"
+        with pytest.raises(ValueError):
+            build_server_cmd(**kwargs, memory_bytes=0)

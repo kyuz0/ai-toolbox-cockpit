@@ -35,7 +35,7 @@ class LoomModel:
         safe_path(entry["directory"]); safe_path(entry["package"])
         if type(entry.get("context_size")) is not int or entry["context_size"] < 1:
             raise ValueError("Context must be a positive integer.")
-        for key in ("rows", "draft_tokens"):
+        for key in ("rows", "draft_tokens", "memory_bytes"):
             if key in entry and (type(entry[key]) is not int or entry[key] < 1):
                 raise ValueError(key + " must be a positive integer.")
         for key in ("model_name", "preset"):

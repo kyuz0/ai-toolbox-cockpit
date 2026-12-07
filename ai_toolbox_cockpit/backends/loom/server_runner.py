@@ -15,7 +15,7 @@ def effective_image(image, model):
 
 def build_server_cmd(*, engine, image, engine_args, platform_id, model_id,
                      models_dir, host="127.0.0.1", port=8000, context_size=None,
-                     speculation=None, draft_tokens=None, pool_backing=None, active_completion=None):
+                     speculation=None, draft_tokens=None, pool_backing=None, active_completion=None, memory_bytes=None):
     if platform_id != "strix-halo":
         raise ValueError("Loom supports Strix Halo (gfx1151) on this toolbox.")
     if engine not in {"podman", "docker"}:
@@ -67,4 +67,9 @@ def build_server_cmd(*, engine, image, engine_args, platform_id, model_id,
         raise ValueError("Active completion must be a boolean.")
     if active:
         command += ["--active-completion"]
+    budget = model.get("memory_bytes") if memory_bytes is None else memory_bytes
+    if budget is not None:
+        if type(budget) is not int or budget < 1:
+            raise ValueError("Memory bytes must be a positive integer.")
+        command += ["--memory-bytes", str(budget)]
     return command

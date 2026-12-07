@@ -6541,7 +6541,7 @@
         },
         {
           "id": "loom-qwen4-35b-a3b-q4km",
-          "name": "Qwen4-35B-A3B \u2014 Q4_K_M + Q5_0 Engram \u00b7 MTP3 \u00b7 Vision",
+          "name": "Qwen4-35B-A3B \u2014 Q4_K_M + Q5_0 Engram \u00b7 MTP3 \u00b7 Vision \u00b7 128K",
           "directory": "loom/Qwen-Qwen4-35B-A3B-6c7babeb",
           "package": "model.json",
           "context_size": 131072,
@@ -6722,6 +6722,192 @@
           "image_pin": {
             "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
             "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:cecbe049807f2bf2fb01818771ee511c44daf05b013f5cb534adacd4888b8ea6"
+          }
+        },
+        {
+          "id": "loom-qwen4-35b-a3b-q4km-188cdd6e",
+          "name": "Qwen4-35B-A3B \u2014 Q4_K_M + Q5_0 Engram \u00b7 Q8 MTP2 \u00b7 Vision \u00b7 1M",
+          "directory": "loom/Qwen-Qwen4-35B-A3B-188cdd6e",
+          "package": "model.json",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "model_name": "Qwen4-35B-A3B",
+          "preset": "chat",
+          "rows": 4,
+          "speculation": "mtp",
+          "draft_tokens": 2,
+          "vision": true,
+          "files": [
+            {
+              "path": "head_weights.loom",
+              "size_bytes": 3850,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "head_weights.loom"
+              }
+            },
+            {
+              "path": "llm_config.json",
+              "size_bytes": 70048,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "llm_config.json"
+              }
+            },
+            {
+              "path": "model.json",
+              "size_bytes": 4788,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "model.json"
+              }
+            },
+            {
+              "path": "model.json.lock",
+              "size_bytes": 1525,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "model.json.lock"
+              }
+            },
+            {
+              "path": "program/control.loom",
+              "size_bytes": 210230,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/control.loom"
+              }
+            },
+            {
+              "path": "program/llm.loom",
+              "size_bytes": 9710895,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/llm.loom"
+              }
+            },
+            {
+              "path": "program/prepare.loom",
+              "size_bytes": 20642,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/prepare.loom"
+              }
+            },
+            {
+              "path": "program/service.loom",
+              "size_bytes": 26473,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/service.loom"
+              }
+            },
+            {
+              "path": "program/storage.loom",
+              "size_bytes": 12933,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/storage.loom"
+              }
+            },
+            {
+              "path": "program/vision_control.loom",
+              "size_bytes": 8539,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/vision_control.loom"
+              }
+            },
+            {
+              "path": "program/vision_encoder.loom",
+              "size_bytes": 251150,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/vision_encoder.loom"
+              }
+            },
+            {
+              "path": "program/vision_prepare.loom",
+              "size_bytes": 1814,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/vision_prepare.loom"
+              }
+            },
+            {
+              "path": "program/vision_stages.loom",
+              "size_bytes": 916,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "program/vision_stages.loom"
+              }
+            },
+            {
+              "path": "tokenizer.json",
+              "size_bytes": 9833560,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "tokenizer.json"
+              }
+            },
+            {
+              "path": "weights.loom",
+              "size_bytes": 467996,
+              "source": {
+                "repo": "loom-fun/Qwen-Qwen4-35B-A3B-loom",
+                "revision": "188cdd6ee83641cf248080c2b1416e972eba8a24",
+                "path": "weights.loom"
+              }
+            },
+            {
+              "path": "parameter/Qwen4-35B-A3B-Q4_K_M.gguf",
+              "size_bytes": 36007915136,
+              "source": {
+                "repo": "loom-fun/Qwen4-35B-A3B-GGUF",
+                "revision": "900d704785a9c33062361bf7d773655f99d30fe6",
+                "path": "Qwen4-35B-A3B-Q4_K_M.gguf"
+              }
+            },
+            {
+              "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf",
+              "size_bytes": 902822368,
+              "source": {
+                "repo": "loom-fun/Qwen4-35B-A3B-GGUF",
+                "revision": "900d704785a9c33062361bf7d773655f99d30fe6",
+                "path": "mmproj-Qwen4-35B-A3B-BF16.gguf"
+              }
+            },
+            {
+              "path": "parameter/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+              "size_bytes": 2006806176,
+              "source": {
+                "repo": "ggml-org/Qwen4-35B-A3B-GGUF",
+                "revision": "06c1bf24df22f0045948928730f4ac8169a81f30",
+                "path": "mtp-Qwen4-35B-A3B-Q8_0.gguf"
+              }
+            }
+          ],
+          "pool_backing": "elastic",
+          "active_completion": true,
+          "tested_input_tokens": 1046574,
+          "memory_bytes": 83000000000,
+          "image_pin": {
+            "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
+            "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:581b8e99dc5fe86935bef2968a6fb5fb59e60542dab2f93bba204a0ef6083d69"
           }
         }
       ]

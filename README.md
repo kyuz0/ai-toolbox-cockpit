@@ -98,7 +98,7 @@ The Inkling profile defaults to one active request, native adaptive DSpark and e
 
 On the tested Ryzen AI Max+ 395 with 128 GB RAM, both decoding modes served 1,048,026 input tokens plus 166 output tokens within the configured 1,048,576-token window.
 
-Qwen4-35B-A3B uses its pinned author package, Q4_K_M backbone, Q5_0 Engram table, MTP weights and BF16 image encoder. **Image input** supports text and images. **Speculative decoding** defaults to **MTP** with three draft tokens; **Disabled** remains available. The Qwen4 preset uses fixed memory backing and active GPU completion waiting. Context defaults to 131,072 and remains editable. The tested Qwen4 request used 129,060 input tokens plus 95 output tokens.
+Qwen4-35B-A3B uses its pinned author package, Q4_K_M backbone, Q5_0 Engram table, MTP weights and BF16 image encoder. **Image input** supports text and images. **Speculative decoding** defaults to **MTP** with two draft tokens; **Disabled** remains available. The current Qwen4 package uses Q8_0 MTP weights with two draft tokens, elastic backing, active GPU completion waiting and an 83 GB serving budget. Context defaults to 1,048,576 and remains editable; the native check exercised 1,046,574 input plus 256 output tokens. The separately labelled 128K/MTP3 package remains available.
 
 AI Toolbox Cockpit supports either of these interactive-container combinations:
 
@@ -183,7 +183,7 @@ Server actions are enabled. Starting a server shows its generated command, suspe
 - `vllm.models`: Hugging Face repository IDs plus the launcher defaults imported from the vLLM toolbox;
 - `comfyui.bundles`: workflow/model families, variant choices, and the toolbox downloader script used by `model_manager`.
 
-The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, two Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
+The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, three Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
 
 llama.cpp, DS4, and Gufo downloads are explicit, confirmed Hugging Face CLI operations. A llama.cpp model can also declare auxiliary downloads, such as a fork-specific MTP sidecar repository, without presenting the sidecar as a standalone main model. The curated R9700 vLLM artifacts have explicit download/repair actions in Models; other vLLM repositories can download from Hub when `vllm serve` resolves them. ComfyUI downloads are delegated to the image's workflow-aware manager because one workflow may require several checkpoints, encoders, VAEs, and LoRAs.
 
