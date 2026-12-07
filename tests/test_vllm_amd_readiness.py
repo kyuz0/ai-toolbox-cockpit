@@ -213,7 +213,7 @@ def test_reap_uses_indexed_peer_shards_and_unindexed_drafter_without_engram(tmp_
     (draft/'config.py').write_text('# pinned remote code\n')
     spec['draft']={'expected_metadata':{name:hashlib.sha256((draft/name).read_bytes()).hexdigest() for name in ('config.json','config.py')},
                    'expected_files':{'model.safetensors':len(data)},'header_sha256':{'model.safetensors':hashlib.sha256(header).hexdigest()}}
-    options=replace(options,profile_id='glm53reap',draft_tokens=8)
+    options=replace(options,image_limit=None,profile_id='glm53reap',draft_tokens=8)
     with pytest.raises(ValueError,match='matching DSpark drafter'):
         validate_amd_checkpoint(root,options,profile=spec)
     ready=validate_amd_checkpoint(root,options,profile=spec,draft_directory=draft)
