@@ -31,8 +31,10 @@ def command(layout, opts):
 
 
 @pytest.mark.parametrize("context", [1048576, 2097152, 4194304])
-def test_explicit_context_above_native_passes_unchanged(layout, context):
-    argv = command(layout, options(context=context))
+@pytest.mark.parametrize('profile_id', ['ds41', 'glm53'])
+def test_explicit_context_above_native_passes_unchanged(layout, context, profile_id):
+    opts=AmdNodeOptions(role='head',coordinator='192.0.2.10',local_address='192.0.2.10',control_interface='eth0',profile_id=profile_id,context=context)
+    argv = command(layout, opts)
     assert argv[argv.index("--max-model-len") + 1] == str(context)
     assert argv.count("--max-model-len") == 1
 

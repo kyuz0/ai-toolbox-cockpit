@@ -4106,7 +4106,7 @@
           ],
           "attention_backend": null,
           "attention_backend_label": "Native GLM sparse MLA",
-          "ctx": "131072",
+          "ctx": "1048576",
           "default_max_num_seqs": 2,
           "extra_flags": [],
           "download": {
