@@ -5,6 +5,8 @@ from .loom.server import LoomServerPanel
 from .maya.models import MayaModelPanel
 from .maya.server import MayaServerPanel
 from .base import BackendDefinition
+from .strix.models import StrixModelPanel
+from .strix.server import StrixServerPanel
 from .hipfire.models import HipfireModelPanel
 from .hipfire.server import HipfireServerPanel
 from .affinity.models import AffinityModelPanel
@@ -32,6 +34,7 @@ from .vllm.server import VllmServerPanel
 BACKENDS: dict[str, BackendDefinition] = {
     "strata": BackendDefinition("strata", "Strata", StrataServerPanel, StrataModelPanel),
     "llama_cpp": BackendDefinition("llama_cpp", "llama.cpp", LlamaCppServerPanel, LlamaCppModelPanel),
+    "strix": BackendDefinition("strix", "Strix Halo Engine Lab", StrixServerPanel, StrixModelPanel),
     "vllm": BackendDefinition("vllm", "vLLM", VllmServerPanel, VllmModelPanel),
     "comfyui": BackendDefinition("comfyui", "ComfyUI", ComfyUiServerPanel, ComfyUiModelPanel),
     "ds4": BackendDefinition("ds4", "DwarfStar (ds4)", Ds4ServerPanel, Ds4ModelPanel),

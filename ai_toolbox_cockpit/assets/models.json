@@ -6725,6 +6725,866 @@
           }
         }
       ]
+    },
+    "strix": {
+      "kind": "strix_native_bundle",
+      "storage": {
+        "config_key": "strix_models_dir",
+        "default": "~/models/strix-halo-engine-lab"
+      },
+      "config": {},
+      "models": [
+        {
+          "id": "strix-deepseek-v4-1-flash-1017",
+          "name": "DeepSeek V4.1 Flash 1017 \u00b7 Q2 + U6 / mix-B",
+          "family": "deepseek-v4.1-flash-1017",
+          "published_context": 1048576,
+          "tested_context": null,
+          "groups": [
+            {
+              "id": "main",
+              "repo": "hyukudan/deepseek-v4.1-flash-gguf-mirror",
+              "revision": "311b7b64963b8eaa38ef18800c62e8046fd44faf",
+              "directory": "deepseek-v4.1-flash-1017",
+              "files": [
+                {
+                  "path": "DeepSeek-V4.1-Flash-1017-Q2.gguf",
+                  "size_bytes": 365713686528
+                }
+              ],
+              "satisfied_by": "main"
+            },
+            {
+              "id": "draft",
+              "repo": "hyukudan/deepseek-v4.1-flash-gguf-mirror",
+              "revision": "311b7b64963b8eaa38ef18800c62e8046fd44faf",
+              "directory": "deepseek-v4.1-flash-1017",
+              "files": [
+                {
+                  "path": "DeepSeek-V4.1-Flash-1017-DSpark-MXFP4.gguf",
+                  "size_bytes": 7966294016
+                }
+              ],
+              "satisfied_by": "draft"
+            },
+            {
+              "id": "dense-u6",
+              "repo": "hyukudan/DeepSeek-V4.1-Flash-1017-strix-dense-U6",
+              "revision": "289359b3992d3f7838c5c7cbde9390efa09fd870",
+              "directory": "deepseek-dense-u6-289359b3992d",
+              "files": [
+                {
+                  "path": "LICENSE",
+                  "size_bytes": 1084
+                },
+                {
+                  "path": "README.md",
+                  "size_bytes": 8880
+                },
+                {
+                  "path": "SHA256SUMS",
+                  "size_bytes": 2905
+                },
+                {
+                  "path": "aux/draft-keep-stats.jsonl",
+                  "size_bytes": 16122
+                },
+                {
+                  "path": "aux/vocab/core-ranked.bin",
+                  "size_bytes": 512228
+                },
+                {
+                  "path": "aux/vocab/core16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/core24k.bin",
+                  "size_bytes": 98304
+                },
+                {
+                  "path": "aux/vocab/core32k.bin",
+                  "size_bytes": 131072
+                },
+                {
+                  "path": "aux/vocab/core48k.bin",
+                  "size_bytes": 196608
+                },
+                {
+                  "path": "aux/vocab/core64k.bin",
+                  "size_bytes": 262144
+                },
+                {
+                  "path": "aux/vocab/pack-code.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-code16k.bin",
+                  "size_bytes": 61576
+                },
+                {
+                  "path": "aux/vocab/pack-de.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-de16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-en.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-en16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-es.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-es16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-fr.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-fr16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-it.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-it16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ja.bin",
+                  "size_bytes": 49152
+                },
+                {
+                  "path": "aux/vocab/pack-ja16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ko.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-ko16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-pt.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-pt16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ru.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-ru16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-zh.bin",
+                  "size_bytes": 131072
+                },
+                {
+                  "path": "aux/vocab/pack-zh16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "c-u6.gguf",
+                  "size_bytes": 7588516384
+                },
+                {
+                  "path": "c-u6.json",
+                  "size_bytes": 43325
+                },
+                {
+                  "path": "calib/cpu.imat",
+                  "size_bytes": 16798870
+                }
+              ],
+              "satisfied_by": "dense"
+            },
+            {
+              "id": "trellis-mixb",
+              "repo": "hyukudan/DeepSeek-V4.1-Flash-1017-strix-trellis-EXL3",
+              "revision": "1cb035dd585e0b6d8b9838f6ebeee1d90c611745",
+              "directory": "deepseek-trellis-mixB-1cb035dd585e",
+              "files": [
+                {
+                  "path": "LICENSE",
+                  "size_bytes": 1084
+                },
+                {
+                  "path": "README.md",
+                  "size_bytes": 7998
+                },
+                {
+                  "path": "SHA256SUMS",
+                  "size_bytes": 16873
+                },
+                {
+                  "path": "mixB.txt",
+                  "size_bytes": 196
+                },
+                {
+                  "path": "ours-K4.sha256",
+                  "size_bytes": 4057
+                },
+                {
+                  "path": "ours-K4/dense.L0.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L1.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L10.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L11.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L12.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L13.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L14.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L15.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L16.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L17.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L18.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L19.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L2.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L20.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L21.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L22.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L23.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L24.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L25.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L26.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L27.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L28.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L29.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L3.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L30.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L31.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L32.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L33.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L34.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L35.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L36.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L37.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L38.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L39.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L4.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L5.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L6.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L7.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L8.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L9.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.head.safetensors",
+                  "size_bytes": 331225908
+                },
+                {
+                  "path": "ours-K4/index.json",
+                  "size_bytes": 25310
+                },
+                {
+                  "path": "ours-K4/proxy_err.tsv",
+                  "size_bytes": 19793
+                },
+                {
+                  "path": "ours-K5.sha256",
+                  "size_bytes": 4057
+                },
+                {
+                  "path": "ours-K5/dense.head.safetensors",
+                  "size_bytes": 413965108
+                }
+              ],
+              "satisfied_by": "trellis"
+            }
+          ],
+          "assets": {
+            "main": {
+              "path": "deepseek-v4.1-flash-1017/DeepSeek-V4.1-Flash-1017-Q2.gguf",
+              "directory": false,
+              "files": [
+                {
+                  "path": "DeepSeek-V4.1-Flash-1017-Q2.gguf",
+                  "size_bytes": 365713686528
+                }
+              ]
+            },
+            "draft": {
+              "path": "deepseek-v4.1-flash-1017/DeepSeek-V4.1-Flash-1017-DSpark-MXFP4.gguf",
+              "directory": false,
+              "files": [
+                {
+                  "path": "DeepSeek-V4.1-Flash-1017-DSpark-MXFP4.gguf",
+                  "size_bytes": 7966294016
+                }
+              ]
+            },
+            "dense": {
+              "path": "deepseek-dense-u6-289359b3992d",
+              "directory": true,
+              "files": [
+                {
+                  "path": "LICENSE",
+                  "size_bytes": 1084
+                },
+                {
+                  "path": "README.md",
+                  "size_bytes": 8880
+                },
+                {
+                  "path": "SHA256SUMS",
+                  "size_bytes": 2905
+                },
+                {
+                  "path": "aux/draft-keep-stats.jsonl",
+                  "size_bytes": 16122
+                },
+                {
+                  "path": "aux/vocab/core-ranked.bin",
+                  "size_bytes": 512228
+                },
+                {
+                  "path": "aux/vocab/core16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/core24k.bin",
+                  "size_bytes": 98304
+                },
+                {
+                  "path": "aux/vocab/core32k.bin",
+                  "size_bytes": 131072
+                },
+                {
+                  "path": "aux/vocab/core48k.bin",
+                  "size_bytes": 196608
+                },
+                {
+                  "path": "aux/vocab/core64k.bin",
+                  "size_bytes": 262144
+                },
+                {
+                  "path": "aux/vocab/pack-code.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-code16k.bin",
+                  "size_bytes": 61576
+                },
+                {
+                  "path": "aux/vocab/pack-de.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-de16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-en.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-en16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-es.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-es16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-fr.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-fr16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-it.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-it16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ja.bin",
+                  "size_bytes": 49152
+                },
+                {
+                  "path": "aux/vocab/pack-ja16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ko.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-ko16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-pt.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-pt16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-ru.bin",
+                  "size_bytes": 32768
+                },
+                {
+                  "path": "aux/vocab/pack-ru16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "aux/vocab/pack-zh.bin",
+                  "size_bytes": 131072
+                },
+                {
+                  "path": "aux/vocab/pack-zh16k.bin",
+                  "size_bytes": 65536
+                },
+                {
+                  "path": "c-u6.gguf",
+                  "size_bytes": 7588516384
+                },
+                {
+                  "path": "c-u6.json",
+                  "size_bytes": 43325
+                },
+                {
+                  "path": "calib/cpu.imat",
+                  "size_bytes": 16798870
+                }
+              ]
+            },
+            "trellis": {
+              "path": "deepseek-trellis-mixB-1cb035dd585e",
+              "directory": true,
+              "files": [
+                {
+                  "path": "LICENSE",
+                  "size_bytes": 1084
+                },
+                {
+                  "path": "README.md",
+                  "size_bytes": 7998
+                },
+                {
+                  "path": "SHA256SUMS",
+                  "size_bytes": 16873
+                },
+                {
+                  "path": "mixB.txt",
+                  "size_bytes": 196
+                },
+                {
+                  "path": "ours-K4.sha256",
+                  "size_bytes": 4057
+                },
+                {
+                  "path": "ours-K4/dense.L0.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L1.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L10.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L11.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L12.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L13.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L14.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L15.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L16.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L17.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L18.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L19.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L2.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L20.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L21.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L22.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L23.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L24.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L25.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L26.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L27.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L28.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L29.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L3.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L30.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L31.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L32.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L33.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L34.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L35.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L36.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L37.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L38.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L39.safetensors",
+                  "size_bytes": 81253468
+                },
+                {
+                  "path": "ours-K4/dense.L4.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L5.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L6.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L7.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L8.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.L9.safetensors",
+                  "size_bytes": 81253412
+                },
+                {
+                  "path": "ours-K4/dense.head.safetensors",
+                  "size_bytes": 331225908
+                },
+                {
+                  "path": "ours-K4/index.json",
+                  "size_bytes": 25310
+                },
+                {
+                  "path": "ours-K4/proxy_err.tsv",
+                  "size_bytes": 19793
+                },
+                {
+                  "path": "ours-K5.sha256",
+                  "size_bytes": 4057
+                },
+                {
+                  "path": "ours-K5/dense.head.safetensors",
+                  "size_bytes": 413965108
+                }
+              ]
+            }
+          },
+          "serving_context": 4096
+        },
+        {
+          "id": "strix-qwen3-8-flash-next",
+          "name": "Qwen3.8 Flash Next \u00b7 UD-Q4_K_XL / distillG MTP",
+          "family": "qwen3.8-flash-next",
+          "published_context": 262144,
+          "tested_context": null,
+          "groups": [
+            {
+              "id": "target-shards",
+              "repo": "hyukudan/Qwen3.8-Flash-Next-GGUF-mirror",
+              "revision": "b056e49fcdf2f3251f956c8a89512397e2d2470d",
+              "directory": "qwen-flash-next-source",
+              "files": [
+                {
+                  "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+                  "size_bytes": 10946624
+                },
+                {
+                  "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+                  "size_bytes": 49859583136
+                },
+                {
+                  "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+                  "size_bytes": 49376141504
+                },
+                {
+                  "path": "UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+                  "size_bytes": 12087983520
+                }
+              ],
+              "satisfied_by": "main"
+            },
+            {
+              "id": "qwen-distillg",
+              "repo": "hyukudan/Qwen3.8-Flash-Next-MTP-distillG-Q8_0",
+              "revision": "1233b2ca95ed5d6f927a3573c3ce5838e52a33c7",
+              "directory": "qwen-flash-next-distillG-1233b2ca95ed",
+              "files": [
+                {
+                  "path": "LICENSE",
+                  "size_bytes": 3235
+                },
+                {
+                  "path": "README.md",
+                  "size_bytes": 6090
+                },
+                {
+                  "path": "SHA256SUMS",
+                  "size_bytes": 189
+                },
+                {
+                  "path": "mtp-Qwen3.8-Flash-Next-shared-distillG-Q8_0.gguf",
+                  "size_bytes": 2786568256
+                }
+              ],
+              "satisfied_by": "draft"
+            }
+          ],
+          "assets": {
+            "main": {
+              "path": "qwen-flash-next-canonical/Qwen3.8-Flash-Next-UD-Q4_K_XL.gguf",
+              "directory": false,
+              "files": [
+                {
+                  "path": "Qwen3.8-Flash-Next-UD-Q4_K_XL.gguf",
+                  "size_bytes": 111334654400
+                }
+              ]
+            },
+            "draft": {
+              "path": "qwen-flash-next-distillG-1233b2ca95ed/mtp-Qwen3.8-Flash-Next-shared-distillG-Q8_0.gguf",
+              "directory": false,
+              "files": [
+                {
+                  "path": "mtp-Qwen3.8-Flash-Next-shared-distillG-Q8_0.gguf",
+                  "size_bytes": 2786568256
+                }
+              ]
+            }
+          },
+          "serving_context": 8192
+        }
+      ]
     }
   }
 }

@@ -114,7 +114,7 @@ def main() -> None:
     # imported from one of the source files above.
     shipped_models = Path(__file__).resolve().parents[1] / "ai_toolbox_cockpit/assets/models.json"
     shipped = load_json(shipped_models)["backends"]
-    for backend in ("loom", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "maya"):
+    for backend in ("loom", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "maya", "strix"):
         output["backends"][backend] = shipped[backend]
     # Native USB4 checkpoints are curated here, not in the generic toolbox table.
     curated = [entry for entry in shipped["vllm"]["models"]

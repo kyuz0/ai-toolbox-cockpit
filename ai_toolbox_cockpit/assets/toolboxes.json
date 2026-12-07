@@ -2369,6 +2369,26 @@
         ]
       },
       "toolbox_compatible": false
+    },
+    {
+      "id": "strix-halo-engine-lab-rocm-10-1",
+      "backend": "strix",
+      "name": "Strix Halo Engine Lab \u00b7 ROCm 10.1",
+      "container_name": "strix-halo-engine-lab-rocm-10.1",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c1940034b13982827e4b19dfe5baf9b4478155d3270bcf2e8fc64852ea45ae9d",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Native gfx1151 serving for DeepSeek V4.1 Flash 1017 over USB4 and Qwen3.8 Flash Next.",
+      "runtime_profile": "amd-rocm",
+      "features": {
+        "interactive": "experimental",
+        "server": "experimental",
+        "models": "experimental"
+      },
+      "backend_config": {
+        "local_image": false
+      }
     }
   ],
   "platforms": [
@@ -2397,7 +2417,8 @@
         "strix-halo-maya-rocm-10-0",
         "strix-halo-loom-rocm-10-0",
         "strix-halo-radiance-rocm-10-1",
-        "strix-vllm-amd-usb4"
+        "strix-vllm-amd-usb4",
+        "strix-halo-engine-lab-rocm-10-1"
       ],
       "defaults": {
         "llama_cpp": "strix-halo-llama-rocm-10-0",
@@ -2408,7 +2429,8 @@
         "halogen": "strix-halo-halogen-flash",
         "maya": "strix-halo-maya-rocm-10-0",
         "loom": "strix-halo-loom-rocm-10-0",
-        "radiance": "strix-halo-radiance-rocm-10-1"
+        "radiance": "strix-halo-radiance-rocm-10-1",
+        "strix": "strix-halo-engine-lab-rocm-10-1"
       }
     },
     {

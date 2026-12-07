@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
-BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire"})
+BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "strix"})
 FEATURE_STATES = frozenset({"supported", "experimental", "unavailable"})
 FEATURE_IDS = frozenset({"interactive", "models", "server"})
 CHANNELS = frozenset({"stable", "development", "experimental"})
@@ -12,6 +12,7 @@ MATURITY_STATES = frozenset({"stable", "experimental"})
 LLAMA_KV_CACHE_TYPES = frozenset({"default", "f16", "q8_0", "q5_1", "q5_0", "q4_1", "q4_0"})
 LLAMA_LOAD_MODES = frozenset({"none", "mmap", "dio"})
 MODEL_KINDS = {
+    "strix": "strix_native_bundle",
     "loom": "loom_package",
     "maya": "maya_native_pack",
     "hipfire": "hipfire_mq2r",
@@ -72,6 +73,13 @@ def _validate_llama_download_bundles(data: dict, context: str) -> None:
 
 def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) -> None:
     _required_string(entry, "name", context)
+    if backend_id == "strix":
+        from ai_toolbox_cockpit.backends.strix.model_manager import StrixModel
+        try:
+            StrixModel.from_entry(entry)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CatalogError(f"{context}: {error}") from error
+        return
     if backend_id == "loom":
         from ai_toolbox_cockpit.backends.loom.model_manager import LoomModel
         try:
