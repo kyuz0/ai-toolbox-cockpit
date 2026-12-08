@@ -15,6 +15,7 @@ from ai_toolbox_cockpit.backends.halogen.model_manager import (
     bundle_directory, fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, load_bundles, required_files, save_models_dir,
 )
 from ai_toolbox_cockpit.backends.halogen.runner import CONTAINER_NAME, build_server_cmd
+from ai_toolbox_cockpit.backends.halogen.models import HalogenModelPanel
 from ai_toolbox_cockpit.catalog import load_model_catalog, load_toolbox_catalog
 from ai_toolbox_cockpit.catalog.schema import CatalogError, ModelCatalog, ToolboxCatalog
 from ai_toolbox_cockpit.runtime.engines import ContainerEngine
@@ -44,6 +45,55 @@ def small_bundle(directory: Path, entry: dict | None = None) -> dict:
 
 
 class HalogenTests(TestCase):
+    def test_qwen4_bundle_directory_link_uses_actual_disk_and_mounts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            configured = root / "configured"
+            configured.mkdir()
+            bundle = small_bundle(root / "other-disk", get_bundle("qwen4-35b-a3b-ht4-vision"))
+            target = root / "other-disk" / bundle["subdirectory"]
+            (configured / bundle["subdirectory"]).symlink_to(target, target_is_directory=True)
+            self.assertEqual(bundle_directory(bundle, configured), target)
+            self.assertEqual(get_download_commands(bundle, configured), [])
+            with patch("ai_toolbox_cockpit.backends.halogen.runner.get_bundle", return_value=bundle):
+                command = build_server_cmd(engine="podman", image="example:latest", engine_args=[],
+                    platform_id="strix-halo", models_dir=configured, bundle_id=bundle["id"])
+            self.assertIn(f"{target / bundle['checkpoint']}:/models/{bundle['checkpoint']}:ro", command)
+            (target / bundle["checkpoint"]).unlink()
+            download, = get_download_commands(bundle, configured)
+            self.assertEqual(download[-1], str(target))
+
+    def test_qwen4_file_and_tokenizer_links_outside_bundle_stop_repair_and_launch(self):
+        for kind in ("file", "directory"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                bundle = small_bundle(root / "models", get_bundle("qwen4-35b-a3b-ht4-vision"))
+                target = bundle_directory(bundle, root / "models")
+                outside = root / "outside"
+                outside.mkdir()
+                if kind == "file":
+                    path = target / bundle["vision_tower"]
+                    path.unlink()
+                    other = outside / "tower.hgn"
+                    other.write_bytes(b"test")
+                    path.symlink_to(other)
+                else:
+                    path = target / "tokenizer"
+                    path.rename(target / "original-tokenizer")
+                    path.symlink_to(outside, target_is_directory=True)
+                with self.assertRaisesRegex(ValueError, "outside the selected bundle directory"):
+                    get_download_commands(bundle, root / "models")
+                with patch("ai_toolbox_cockpit.backends.halogen.runner.get_bundle", return_value=bundle):
+                    with self.assertRaises(ValueError):
+                        build_server_cmd(engine="podman", image="example:latest", engine_args=[],
+                            platform_id="strix-halo", models_dir=root / "models", bundle_id=bundle["id"])
+                panel = HalogenModelPanel(load_model_catalog().backends["halogen"])
+                panel._pending_bundle = bundle
+                panel._pending_directory = root / "models"
+                with patch.object(panel, "notify") as notify:
+                    panel._confirm_download()
+                    self.assertIn("Repair its link", notify.call_args.args[0])
+
     def test_qwen4_owner_generation_allowances_reach_server(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

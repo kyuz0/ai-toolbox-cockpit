@@ -37,11 +37,13 @@ def get_bundle(bundle_id: str) -> dict:
 
 
 def bundle_directory(bundle: dict, directory: Path) -> Path:
-    root = directory.expanduser().resolve()
-    selected = (root / bundle.get("subdirectory", "")).resolve()
-    if not selected.is_relative_to(root):
-        raise ValueError("Bundle directory must stay inside the models directory.")
-    return selected
+    relative = bundle.get("subdirectory", "")
+    if (not isinstance(relative, str) or Path(relative).is_absolute()
+            or ".." in relative.split("/") or "\\" in relative
+            or ":" in relative or relative.startswith("-")):
+        raise ValueError("Bundle subdirectory must be a safe relative path.")
+    # A user-managed bundle directory can live on another disk through a directory link.
+    return (directory.expanduser().resolve() / relative).resolve()
 
 
 def required_files(bundle: dict) -> list[dict]:
@@ -98,6 +100,10 @@ def _download_cmd(repo: str, revision: str, files: list[str], directory: Path) -
 
 
 def get_download_commands(bundle: dict, directory: Path) -> list[list[str]]:
+    root = bundle_directory(bundle, directory)
+    for item in required_files(bundle):
+        if not (root / item["path"]).resolve().is_relative_to(root):
+            raise ValueError(f"{item['path']} resolves outside the selected bundle directory. Repair its link before downloading.")
     sources: dict[tuple[str, str], list[str]] = {}
     for item in incomplete_files(bundle, directory):
         source = item.get("source", bundle)

@@ -74,7 +74,9 @@ class HalogenModelPanel(BackendModelPanel):
             missing = incomplete_files(entry, directory)
             status = f"{len(missing)} missing / incomplete files" if missing else "Ready (file sizes checked)"
             table.add_row(entry["name"], status, str(bundle_directory(entry, directory)), key=entry["id"])
-        self.query_one("#halogen-disk-space", Static).update(disk_space_text(directory))
+        selected = self.query_one("#halogen-download-model", SearchableSelect).value
+        target = bundle_directory(get_bundle(selected), directory) if selected else directory
+        self.query_one("#halogen-disk-space", Static).update(disk_space_text(target))
 
     def refresh_all_model_controls(self) -> None:
         self.refresh_inventory()
@@ -98,6 +100,7 @@ class HalogenModelPanel(BackendModelPanel):
             event.value and get_bundle(event.value).get("fast_draft_head")
             and get_bundle(event.value).get("default_draft_head") != "fast"
         )
+        self.refresh_inventory()
 
     @on(Button.Pressed, "#halogen-download-fast-head")
     def download_fast_head_pressed(self) -> None:
@@ -130,10 +133,14 @@ class HalogenModelPanel(BackendModelPanel):
 
     def _confirm_download(self) -> None:
         bundle, directory = self._pending_bundle, self._pending_directory
-        missing = incomplete_files(bundle, directory)
-        space = disk_space_for_path(directory)
-        note = download_space_note(sum(item["size_bytes"] for item in missing), space.free if space else None)
-        commands = get_download_commands(bundle, directory)
+        try:
+            commands = get_download_commands(bundle, directory)
+            missing = incomplete_files(bundle, directory)
+            space = disk_space_for_path(bundle_directory(bundle, directory))
+            note = download_space_note(sum(item["size_bytes"] for item in missing), space.free if space else None)
+        except (ValueError, OSError, RuntimeError) as error:
+            self.notify(str(error), severity="error")
+            return
         if not commands:
             self.notify("The selected Halogen download is already complete.")
             return
