@@ -31,16 +31,22 @@ DEFAULTS = {
 class AmdPairControls(Vertical):
     DEFAULT_CSS = """
     AmdPairControls { height: auto; }
-    AmdPairControls .inline-row { height: 3 !important; margin: 0 0 1 0 !important; }
-    AmdPairControls .inline-row .inline-label { width: 24 !important; height: 3; content-align: left middle; }
-    AmdPairControls .inline-row > Input { height: 3 !important; border: tall #34383d !important; padding: 0 1; }
-    AmdPairControls .inline-row > Input:focus { border: tall $primary !important; }
-    AmdPairControls .inline-row SearchableSelect { height: 3 !important; padding: 1 0; }
-    AmdPairControls Collapsible { height: auto; }
-    AmdPairControls .setup-note { width: 100%; height: auto; margin: 0 0 1 0; }
-    AmdPairControls .setup-actions { height: 3; margin: 0 0 1 0; }
-    AmdPairControls .setup-actions Button { width: 1fr; min-width: 0; height: 3; }
-    AmdPairControls #vllm-amd-guide { height: 3; width: 100%; }
+    AmdPairControls .inline-row { height: 1 !important; margin: 0 !important; }
+    AmdPairControls .inline-row .inline-label { width: 24 !important; height: 1; content-align: left middle; }
+    AmdPairControls .inline-row > Input { height: 1 !important; border: none !important; padding: 0 1; background: #25292e; }
+    AmdPairControls .inline-row > Input:focus { background: #34383d; }
+    AmdPairControls .inline-row SearchableSelect { height: 1 !important; padding: 0; }
+    AmdPairControls Collapsible { height: auto; border: none; padding: 0; margin: 0; }
+    AmdPairControls .settings-title { margin: 1 0 0 0; }
+    AmdPairControls .setup-note { width: 100%; height: auto; margin: 0; }
+    AmdPairControls .setup-actions { height: 1; margin: 1 0 0 0; }
+    AmdPairControls .setup-actions Button { width: auto; min-width: 0; height: 1; border: none; padding: 0 1; }
+    AmdPairControls #vllm-amd-guide { height: 1; width: auto; }
+    .compact-amd-server #title-banner, .compact-amd-server ServersView > .view-note,
+    .compact-amd-server #vllm-server-title, .compact-amd-server #vllm-server-summary { display: none; }
+    .compact-amd-server #platform-row { margin: 0 2; }
+    .compact-amd-server #server-backend-row { height: 1; margin: 0 1 1 1; }
+    .compact-amd-server #server-panel-vllm > VerticalScroll > .inline-row { height: 1; margin: 0 1; }
     """
 
     def __init__(self, **kwargs):
@@ -69,15 +75,12 @@ class AmdPairControls(Vertical):
 
     def compose(self) -> ComposeResult:
         yield Label("Two-computer USB4 setup", classes="settings-title")
-        yield Label('Both computers need two USB4 cables and an Ethernet LAN connection. Each Start button starts only this computer.',
-                    classes='setup-note', id='vllm-amd-setup-note')
         yield from self._rows((("role", "Node role"),))
         yield Label('', classes='setup-note', id='vllm-amd-role-help')
         with Horizontal(classes='inline-row'):
             yield Label('This computer’s LAN', classes='inline-label', id='vllm-amd-lan-label')
             yield SearchableSelect('Choose an Ethernet IPv4 connection', id='vllm-amd-lan')
         yield from self._rows((("coordinator", "API node LAN address"),))
-        yield Label('', classes='setup-note', id='vllm-amd-address-help')
         with Horizontal(classes='setup-actions'):
             yield Button('Detect local setup', id='vllm-amd-detect')
             yield Button('Copy API address', id='vllm-amd-copy-address')
@@ -98,6 +101,7 @@ class AmdPairControls(Vertical):
                                   ("cache", "Runtime cache directory"), ("engram_source", "Engram source file")))
             yield Label('HTTP listen address is separate from the API node’s LAN address above. With 127.0.0.1, clients on another computer need an SSH forward. The worker has no HTTP listener.', classes='setup-note')
         with Collapsible(title='How to start both computers', collapsed=True, id='vllm-amd-instructions'):
+            yield Label('Connect the computers with two USB4 cables and an Ethernet LAN connection. Each Start starts only this computer.', classes='setup-note', id='vllm-amd-setup-note')
             yield Label('1. Pull the same vLLM-AMD toolbox and select the same model on both computers. In Models, download and prepare each computer’s matching API node or Worker checkpoint.\n2. Choose API node on the first computer and Worker on the second. Detect local setup on each. Copy the API node’s LAN address into the worker. Match the model, context, concurrent requests, speculative decoding and control port.\n3. Start the API node, then start the worker immediately. Do not wait for the API node to become ready first. Keep both terminal windows open; large models can take several minutes to load.\n4. Connect your client to the HTTP API on the API node. A client on another computer needs an SSH forward when it listens on 127.0.0.1.\n\nIf USB4 streams are missing, complete the host setup from the guide on both computers. Detection never installs drivers or changes networking.', classes='setup-note')
             yield Button('Copy USB4 setup guide link', id='vllm-amd-guide')
 
@@ -306,9 +310,9 @@ class AmdPairControls(Vertical):
     def _update_setup_help(self):
         worker = self.query_one('#vllm-amd-role', SearchableSelect).value == 'worker'
         self.query_one('#vllm-amd-role-help', Label).update(
-            'Joins the API node. Enter the first computer’s LAN address below. This worker has no HTTP API.' if worker else
-            'Serves the HTTP API. Start this node first, then start the worker immediately; do not wait for readiness.')
-        self.query_one('#vllm-amd-address-help', Label).update(
+            'Paste the API node’s LAN address below. This worker has no HTTP API.' if worker else
+            'Start this API node, then the worker immediately.')
+        self.query_one('#vllm-amd-coordinator', Input).tooltip = (
             'Paste the address from Copy API address on the first computer. Use that same API node address on both.' if worker else
             'Use this computer’s LAN address here. Copy it to the worker; it is separate from the HTTP listen address.')
         self.query_one('#vllm-amd-copy-address', Button).disabled = not bool(self.query_one('#vllm-amd-coordinator', Input).value.strip())

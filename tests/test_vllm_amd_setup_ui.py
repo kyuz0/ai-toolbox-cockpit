@@ -56,8 +56,9 @@ class SetupTests(IsolatedAsyncioTestCase):
             self.assertTrue(Path(values['layout']).is_relative_to(self.directory.name))
             controls.copy_address()
             self.assertEqual(app.clipboard, '192.0.2.10')
-            self.assertGreater(app.query_one('#vllm-amd-setup-note').size.height, 1)
-            self.assertEqual(app.query_one('#vllm-amd-coordinator', Input).outer_size.height, 3)
+            self.assertEqual(app.query_one('#vllm-amd-coordinator', Input).outer_size.height, 1)
+            self.assertEqual(app.query_one('#vllm-amd-detect').outer_size.height, 1)
+            self.assertLess(app.query_one('#vllm-amd-detect').outer_size.width, 30)
             self.assertTrue(controls.query_one('#vllm-amd-connection', Collapsible).collapsed)
             app.save_screenshot('/tmp/cockpit-amd-setup-80.svg')
 

@@ -240,12 +240,15 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
     async def test_named_engine_worker_acquisition_survives_restart(self):
         import tempfile
         from ai_toolbox_cockpit.app import AiToolboxCockpitApp
+        from ai_toolbox_cockpit.backends.vllm.amd_discovery import LocalSetup, LanAddress
         from textual.widgets import TabbedContent, Button
         from ai_toolbox_cockpit.backends.vllm.models import VllmModelPanel
-        with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", {"XDG_CONFIG_HOME": root}), patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed"), patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update"), patch("ai_toolbox_cockpit.app.available_update", return_value=None), patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=[]):
+        layout={f'{i//2}-2.0/data{i%2}': {'device': f'/dev/tbstream{i}', 'openable': True} for i in range(4)}
+        setup=LocalSetup((LanAddress('eth0','192.0.2.11'),),layout,'Local USB4: 2 links, 4 accessible streams detected.')
+        with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", {"XDG_CONFIG_HOME": root}), patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed"), patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update"), patch("ai_toolbox_cockpit.app.available_update", return_value=None), patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=[]), patch('ai_toolbox_cockpit.backends.vllm.amd_server.discover_local_setup',return_value=setup):
             for restart in (False, True):
                 app = AiToolboxCockpitApp()
-                async with app.run_test(size=(160, 50)) as pilot:
+                async with app.run_test(size=(100, 40)) as pilot:
                     app.query_one("#platform-select", SearchableSelect).value = "strix-halo"
                     app.query_one(TabbedContent).active = "tab-models"
                     app.query_one("#model-backend-select", SearchableSelect).value = "vllm-amd"
@@ -268,6 +271,19 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
                     self.assertTrue(server.query_one(AmdPairControls).display)
                     self.assertEqual(server.query_one("#vllm-amd-role", SearchableSelect).value, "worker")
                     self.assertEqual(server.query_one("#vllm-model", SearchableSelect).value, "vllm-amd-deepseek41-flash1017-native")
+                    app.set_focus(None)
+                    server.query_one(VerticalScroll).scroll_home(animate=False)
+                    await pilot.pause()
+                    self.assertTrue(app.has_class('compact-amd-server'))
+                    self.assertFalse(app.query_one('#title-banner').display)
+                    for selector in ('#vllm-model', '#vllm-amd-context', '#vllm-amd-concurrent_requests', '#vllm-amd-speculation', '#vllm-start'):
+                        region=server.query_one(selector).region
+                        self.assertGreaterEqual(region.y,0)
+                        self.assertLessEqual(region.bottom,39,selector)
+                    app.query_one(TabbedContent).active='tab-models'
+                    await pilot.pause()
+                    self.assertFalse(app.has_class('compact-amd-server'))
+                    self.assertTrue(app.query_one('#title-banner').display)
 
 
 class AmdCompactUiTests(IsolatedAsyncioTestCase):
