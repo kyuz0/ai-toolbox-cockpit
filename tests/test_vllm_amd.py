@@ -192,9 +192,9 @@ def test_image_disabled_profile_retains_its_original_cli(layout):
         replace(opts,image_limit=1)
 
 
-def test_deepseek_image_control_keeps_source_default_and_supports_text_only(layout):
+def test_deepseek_image_control_uses_requested_default_and_preserves_overrides(layout):
     opts=options()
-    assert opts.image_limit==32
-    for limit in (32,0,64):
+    assert opts.image_limit==128
+    for limit in (128,0,32,256):
         argv=command(layout,replace(opts,image_limit=limit))
         assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1])=={"image":limit}

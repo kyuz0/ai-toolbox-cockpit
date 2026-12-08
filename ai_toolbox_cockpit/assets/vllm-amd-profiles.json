@@ -57,7 +57,8 @@
     "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
     "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
     "source_url": "https://github.com/charlie12345/vLLM-AMD/blob/631bf2a37e61f30b8865b9f3ba1ac933370c8e0d/docker/entrypoint.py",
-    "image_input": true
+    "image_input": true,
+    "default_image_limit": 128
   },
   "glm53reap": {
     "model_id": "vllm-amd-glm53-reap25-mlx4",

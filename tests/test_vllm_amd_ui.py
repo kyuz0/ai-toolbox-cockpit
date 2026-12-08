@@ -154,7 +154,7 @@ class AmdControlTests(IsolatedAsyncioTestCase):
                     await pilot.pause()
                     field=controls.query_one("#vllm-amd-image_limit",Input)
                     self.assertTrue(field.parent.display)
-                    self.assertEqual(field.value,"0" if restarted else "32")
+                    self.assertEqual(field.value,"0" if restarted else "128")
                     field.value="0"
                     await pilot.pause()
                     controls.select_model("vllm-amd-deepseek41-flash1017-native")

@@ -35,6 +35,8 @@ For example, an API node at `192.0.2.10` and worker at `192.0.2.11` both use `19
 
 ## Start and connect a client
 
+DeepSeek's **Images per request** defaults to128. This counts images across the whole request, including conversation history. Change it on both nodes before starting; a running server keeps its launch-time limit. Explicit saved values are retained.
+
 1. Check the matching model, context, concurrent requests, speculative decoding and control port on both computers.
 2. Start the **API node**, confirm its preview, then start the **Worker immediately** in the other terminal. Do not wait for the API node to become ready before starting the worker. Keep both terminals open. Large checkpoints can take several minutes to load.
 3. Wait for the API node to report that its HTTP server is ready. The worker does not expose a separate HTTP API.
