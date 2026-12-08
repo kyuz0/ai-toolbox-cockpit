@@ -51,6 +51,13 @@ class AmdParentPanelTests(IsolatedAsyncioTestCase):
                 self.assertTrue(controls.display)
                 self.assertFalse(panel.query_one("#vllm-standard-limits").display)
                 self.assertFalse(panel.query_one("#vllm-standard-speculation").display)
+                # An old generic model event may arrive during the engine switch.
+                panel._apply_model_policy('vllm-meta-llama-meta-llama-3-1-8b-instruct')
+                self.assertEqual(controls.model_id, 'vllm-amd-deepseek41-flash1017-native')
+                model_select = panel.query_one('#vllm-model', SearchableSelect)
+                with patch.object(panel, '_apply_model_policy') as policy:
+                    panel.model_changed(SearchableSelect.Changed('obsolete-model', model_select))
+                    policy.assert_not_called()
                 controls.query_one("#vllm-amd-context", Input).value = "2097152"
                 panel._apply_model_policy("vllm-amd-deepseek41-flash1017-native")
                 self.assertEqual(controls.query_one("#vllm-amd-context", Input).value, "2097152")

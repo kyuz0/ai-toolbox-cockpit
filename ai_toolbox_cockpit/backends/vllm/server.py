@@ -275,6 +275,8 @@ class VllmServerPanel(BackendServerPanel):
 
     @on(SearchableSelect.Changed, "#vllm-model")
     def model_changed(self, event: SearchableSelect.Changed) -> None:
+        if event.value != event.select.value:
+            return
         self._apply_model_policy(str(event.value))
 
     @on(SearchableSelect.Changed, "#vllm-image")
@@ -380,6 +382,11 @@ class VllmServerPanel(BackendServerPanel):
         return apply_toolbox_policy_overrides(policy, toolbox.backend_config if toolbox else None)
 
     def _apply_model_policy(self, model_id: str) -> None:
+        if self._is_amd():
+            toolbox = self.app.toolbox_catalog.toolboxes[str(self.query_one('#vllm-image', SearchableSelect).value)]
+            if model_id not in toolbox.backend_config.get('supported_model_ids', []):
+                # The image change selects its curated model after queued old events.
+                return
         policy = self._effective_policy(self._policy_by_id.get(model_id, {}))
         speculation = self.query_one("#vllm-speculation", SearchableSelect)
         self.query_one("#vllm-offload-row").display = policy.get("runtime_variant") == "tcclaviger"
