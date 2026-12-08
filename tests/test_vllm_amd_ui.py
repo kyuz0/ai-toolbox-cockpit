@@ -248,7 +248,8 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as root, patch.dict("os.environ", {"XDG_CONFIG_HOME": root}), patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed"), patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update"), patch("ai_toolbox_cockpit.app.available_update", return_value=None), patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=[]), patch('ai_toolbox_cockpit.backends.vllm.amd_server.discover_local_setup',return_value=setup):
             for restart in (False, True):
                 app = AiToolboxCockpitApp()
-                async with app.run_test(size=(100, 40)) as pilot:
+                size = (80, 24) if restart else (100, 40)
+                async with app.run_test(size=size) as pilot:
                     app.query_one("#platform-select", SearchableSelect).value = "strix-halo"
                     app.query_one(TabbedContent).active = "tab-models"
                     app.query_one("#model-backend-select", SearchableSelect).value = "vllm-amd"
@@ -276,14 +277,22 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
                     await pilot.pause()
                     self.assertTrue(app.has_class('compact-amd-server'))
                     self.assertFalse(app.query_one('#title-banner').display)
-                    for selector in ('#vllm-model', '#vllm-amd-context', '#vllm-amd-concurrent_requests', '#vllm-amd-speculation', '#vllm-start'):
-                        region=server.query_one(selector).region
-                        self.assertGreaterEqual(region.y,0)
-                        self.assertLessEqual(region.bottom,39,selector)
+                    fields = [server.query_one(selector).region for selector in (
+                        '#vllm-engine', '#vllm-model', '#vllm-local-model', '#vllm-amd-role',
+                        '#vllm-amd-context', '#vllm-amd-concurrent_requests', '#vllm-amd-speculation',
+                    )]
+                    for previous, current in zip(fields, fields[1:]):
+                        self.assertEqual(current.x, previous.x)
+                        self.assertGreaterEqual(current.y - previous.bottom, 1)
+                    viewport = server.query_one(VerticalScroll)
+                    start = server.query_one('#vllm-start', Button)
+                    viewport.scroll_end(animate=False)
+                    await pilot.pause()
+                    self.assertTrue(viewport.content_region.contains_region(start.region))
                     app.query_one(TabbedContent).active='tab-models'
                     await pilot.pause()
                     self.assertFalse(app.has_class('compact-amd-server'))
-                    self.assertTrue(app.query_one('#title-banner').display)
+                    self.assertEqual(app.query_one('#title-banner').display, not app.has_class('short-terminal'))
 
 
 class AmdCompactUiTests(IsolatedAsyncioTestCase):

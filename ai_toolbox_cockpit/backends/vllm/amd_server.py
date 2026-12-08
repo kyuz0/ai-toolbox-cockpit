@@ -31,22 +31,20 @@ DEFAULTS = {
 class AmdPairControls(Vertical):
     DEFAULT_CSS = """
     AmdPairControls { height: auto; }
-    AmdPairControls .inline-row { height: 1 !important; margin: 0 !important; }
-    AmdPairControls .inline-row .inline-label { width: 24 !important; height: 1; content-align: left middle; }
     AmdPairControls .inline-row > Input { height: 1 !important; border: none !important; padding: 0 1; background: #25292e; }
     AmdPairControls .inline-row > Input:focus { background: #34383d; }
     AmdPairControls .inline-row SearchableSelect { height: 1 !important; padding: 0; }
-    AmdPairControls Collapsible { height: auto; border: none; padding: 0; margin: 0; }
-    AmdPairControls .settings-title { margin: 1 0 0 0; }
-    AmdPairControls .setup-note { width: 100%; height: auto; margin: 0; }
-    AmdPairControls .setup-actions { height: 1; margin: 1 0 0 0; }
+    AmdPairControls Collapsible { height: auto; border: none; padding: 0; margin: 0 1; }
+    AmdPairControls .settings-title { margin: 1 1; }
+    AmdPairControls .setup-note { width: 1fr; height: auto; margin: 0 1; }
+    AmdPairControls .setup-actions { height: 1; margin: 1 1; }
     AmdPairControls .setup-actions Button { width: auto; min-width: 0; height: 1; border: none; padding: 0 1; }
     AmdPairControls #vllm-amd-guide { height: 1; width: auto; }
     .compact-amd-server #title-banner, .compact-amd-server ServersView > .view-note,
     .compact-amd-server #vllm-server-title, .compact-amd-server #vllm-server-summary { display: none; }
     .compact-amd-server #platform-row { margin: 0 2; }
     .compact-amd-server #server-backend-row { height: 1; margin: 0 1 1 1; }
-    .compact-amd-server #server-panel-vllm > VerticalScroll > .inline-row { height: 1; margin: 0 1; }
+    .compact-amd-server #server-panel-vllm .inline-row > .inline-label { width: 24; }
     """
 
     def __init__(self, **kwargs):
