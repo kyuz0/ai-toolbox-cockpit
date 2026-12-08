@@ -10,3 +10,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -e . pytest
       - run: python -m pytest -q tests/test_main.py tests/test_updates.py tests/test_context_policy.py tests/test_radiance_commands.py tests/test_loom.py tests/test_app.py::AppMountTests::test_every_input_and_searchable_select_has_its_own_persistent_label
+      - run: python -m pytest -q tests/test_vllm_amd_discovery.py tests/test_vllm_amd_setup_ui.py tests/test_vllm_amd.py tests/test_vllm_amd_readiness.py tests/test_vllm_amd_ui.py tests/test_vllm_amd_models_ui.py

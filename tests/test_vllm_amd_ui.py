@@ -59,8 +59,9 @@ class AmdParentPanelTests(IsolatedAsyncioTestCase):
                 panel.query_one("#vllm-local-model", Input).value = "/prepared"
                 # A stale generic cache-reset selection must not affect this engine.
                 panel.query_one("#vllm-reset-caches", CockpitCheckbox).value = True
-                argv = ["podman", "run", "--max-model-len", "2097152"]
-                with patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_node") as node, patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_checkpoint") as checkpoint, patch("ai_toolbox_cockpit.backends.vllm.amd.build_amd_server_cmd", return_value=argv) as build, patch("ai_toolbox_cockpit.backends.vllm.server.checkpoint_ready", side_effect=AssertionError("generic readiness")), patch("ai_toolbox_cockpit.backends.vllm.server.run_amd_server") as run, patch.object(app, "suspend", return_value=nullcontext()):
+                devices = tuple(f'/dev/tbstream{i}' for i in range(4))
+                argv = ["podman", "run", *[arg for device in devices for arg in ('--device', device)], "--max-model-len", "2097152"]
+                with patch("ai_toolbox_cockpit.backends.vllm.amd.usb4_devices", return_value=devices), patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_node") as node, patch("ai_toolbox_cockpit.backends.vllm.amd_readiness.validate_amd_checkpoint") as checkpoint, patch("ai_toolbox_cockpit.backends.vllm.amd.build_amd_server_cmd", return_value=argv) as build, patch("ai_toolbox_cockpit.backends.vllm.server.checkpoint_ready", side_effect=AssertionError("generic readiness")), patch("ai_toolbox_cockpit.backends.vllm.server.run_amd_server") as run, patch.object(app, "suspend", return_value=nullcontext()):
                     panel._prepare_start()
                     await pilot.pause()
                     self.assertIsInstance(app.screen, ConfirmModal)

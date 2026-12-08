@@ -79,7 +79,7 @@ class AmdNodeOptions:
             raise ValueError("This model profile has no image input control.")
         if self.role not in {"head", "worker"}:
             raise ValueError("Choose the API node or worker node.")
-        for label, value in (("Coordinator", self.coordinator), ("Local address", self.local_address)):
+        for label, value in (("API node LAN address", self.coordinator), ("This computer’s LAN IP", self.local_address)):
             try:
                 address = ipaddress.IPv4Address(value)
             except ipaddress.AddressValueError as error:

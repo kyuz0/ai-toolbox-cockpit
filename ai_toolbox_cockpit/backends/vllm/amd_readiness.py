@@ -220,10 +220,10 @@ def validate_amd_node(options: AmdNodeOptions, layout: Path, cache: Path) -> Non
     selected = {address["local"] for row in rows if row["ifname"] == options.control_interface
                 for address in row.get("addr_info", [])}
     if options.local_address not in selected:
-        raise ValueError("Local address is not assigned to the selected control interface.")
+        raise ValueError("This computer’s LAN IP is not assigned to the selected LAN interface. Detect local setup or review Connection details.")
     if ((options.role == "head" and options.coordinator not in local)
             or (options.role == "worker" and options.coordinator in local)):
-        raise ValueError("Coordinator address does not match the selected two-host node role.")
+        raise ValueError("The API node LAN address must belong to the API node, not the worker. Check Node role and the address on both computers.")
     cache = cache.expanduser().resolve()
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryFile(dir=cache) as stream:

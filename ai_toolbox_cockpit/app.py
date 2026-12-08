@@ -20,6 +20,7 @@ from .updates import (
 )
 from .views import ModelsView, ServersView, ToolboxesView
 from .widgets import ConfirmModal, SearchableSelect, SelectModal
+from .backends.vllm.amd_server import AmdPairControls, AmdLaunchConfirmModal
 
 
 def generate_banner(version: str) -> str:
@@ -390,6 +391,9 @@ class AiToolboxCockpitApp(App):
 
     VerticalScroll { height: 1fr; }
     """
+
+    # Backend-owned styles must follow the shell's compact global field rules.
+    CSS += AmdPairControls.DEFAULT_CSS + AmdLaunchConfirmModal.DEFAULT_CSS
 
     def __init__(self) -> None:
         super().__init__()

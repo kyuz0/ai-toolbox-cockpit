@@ -458,7 +458,7 @@ class VllmServerPanel(BackendServerPanel):
             custom.value = ""
         self.query_one("#vllm-start", Button).label = "Start vLLM-AMD node" if native else "Start vLLM Server"
         self.query_one("#vllm-server-summary", Static).update(
-            "Launch one API node and one worker using the same coordinator address and control port."
+            "Run Cockpit on both computers: one API node and one worker. Use two USB4 cables plus the existing Ethernet LAN."
             if native else "Launch a curated Hugging Face repository with maintained defaults for tensor parallelism, attention, eager mode, environment, and extra flags.")
 
     def _prepare_amd_start(self, engine: str, toolbox) -> None:
@@ -479,9 +479,12 @@ class VllmServerPanel(BackendServerPanel):
         method = {"dspark": "DSpark", "mtp": "MTP"}.get(options.speculation)
         mode = f"{method} ({options.draft_tokens} draft tokens)" if method else "Disabled"
         summary = (f"Start {'API node' if options.role == 'head' else 'worker'}?\n"
-                   f"Coordinator {options.coordinator}:{options.master_port}\n"
+                   f"API node LAN address {options.coordinator} · Control port {options.master_port}\n"
+                   f"This computer: {options.local_address} on {options.control_interface}\n"
                    f"Context {options.context} · Concurrent requests {options.concurrent_requests}\n"
-                   f"Speculative decoding: {mode}")
+                   f"Speculative decoding: {mode}\n"
+                   + (f"HTTP API: http://{options.api_host}:{options.api_port}\nStart the worker immediately after this node."
+                      if options.role == 'head' else 'This worker joins the API node and has no HTTP listener.'))
         self.app.push_screen(AmdLaunchConfirmModal(summary, yes_text="Start", copy_text=shlex.join(preview)),
                              self._start_confirmed)
 
