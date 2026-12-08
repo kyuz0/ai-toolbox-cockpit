@@ -16,7 +16,7 @@ from ai_toolbox_cockpit.storage import disk_space_for_path, disk_space_text, dow
 from ai_toolbox_cockpit.widgets import ConfirmModal, HfTokenModal, SearchableSelect
 
 from .model_manager import (
-    bundle_size, fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, save_models_dir,
+    bundle_directory, bundle_size, fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, save_models_dir,
 )
 
 
@@ -31,6 +31,7 @@ class HalogenModelPanel(BackendModelPanel):
 
     def compose(self) -> ComposeResult:
         yield Static(
+            "Qwen4-35B-A3B HT4 includes its v2 MTP head and vision tower (37.5 GiB; Halogen 0.22.4 or newer). "
             "Qwen3.8-Flash-Next v2 uses an HGN checkpoint, a separate n-gram table, and tokenizer "
             "files (about 109.8 GiB; server 0.15 or newer). v2 is the default; "
             "W4B bundles use a precision overlay (about 118 GiB total). Vision bundles add a "
@@ -72,7 +73,7 @@ class HalogenModelPanel(BackendModelPanel):
         for entry in self.catalog.entries:
             missing = incomplete_files(entry, directory)
             status = f"{len(missing)} missing / incomplete files" if missing else "Ready (file sizes checked)"
-            table.add_row(entry["name"], status, str(directory), key=entry["id"])
+            table.add_row(entry["name"], status, str(bundle_directory(entry, directory)), key=entry["id"])
         self.query_one("#halogen-disk-space", Static).update(disk_space_text(directory))
 
     def refresh_all_model_controls(self) -> None:
@@ -95,6 +96,7 @@ class HalogenModelPanel(BackendModelPanel):
     def update_fast_head_visibility(self, event: SearchableSelect.Changed) -> None:
         self.query_one("#halogen-download-fast-head").display = bool(
             event.value and get_bundle(event.value).get("fast_draft_head")
+            and get_bundle(event.value).get("default_draft_head") != "fast"
         )
 
     @on(Button.Pressed, "#halogen-download-fast-head")
@@ -138,7 +140,7 @@ class HalogenModelPanel(BackendModelPanel):
         preview = "\n".join(shlex.join(command) for command in commands)
         self.app.push_screen(
             ConfirmModal(
-                f"Download / repair {bundle['name']} into {directory}?\n"
+                f"Download / repair {bundle['name']} into {bundle_directory(bundle, directory)}?\n"
                 "Existing complete files are reused.\n\n"
                 f"{note}\n\n{preview}", yes_text="Download",
                 copy_text=preview,

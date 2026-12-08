@@ -265,6 +265,26 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
                 or not re.fullmatch(r"[0-9a-f]{64}", str(ple.get("sha256", "")))):
             raise CatalogError(f"{context}.ple must specify the extracted filename, size and SHA256")
     elif backend_id == "halogen":
+        if "subdirectory" in entry:
+            directory = _required_string(entry, "subdirectory", context)
+            if (PurePosixPath(directory).is_absolute() or ".." in directory.split("/")
+                    or "\\" in directory or ":" in directory or directory.startswith("-")):
+                raise CatalogError(f"{context}.subdirectory must be a safe relative directory")
+        if entry.get("default_draft_head", "builtin") not in {"builtin", "fast"}:
+            raise CatalogError(f"{context}.default_draft_head must be builtin or fast")
+        if entry.get("default_draft_head") == "fast" and not entry.get("fast_draft_head"):
+            raise CatalogError(f"{context}.default_draft_head fast requires fast_draft_head")
+        if "reasoning_effort" in entry and entry["reasoning_effort"] not in {"off", "low", "high", "xhigh"}:
+            raise CatalogError(f"{context}.reasoning_effort is unsupported")
+        if "generation_defaults" in entry:
+            defaults = entry["generation_defaults"]
+            fields = {"max_tokens", "max_thinking_tokens", "thinking_answer_room"}
+            if not isinstance(defaults, dict) or set(defaults) != fields:
+                raise CatalogError(f"{context}.generation_defaults needs {', '.join(sorted(fields))}")
+            if any(type(value) is not int or value < 1 for value in defaults.values()):
+                raise CatalogError(f"{context}.generation_defaults must be positive integers")
+            if defaults["max_thinking_tokens"] + defaults["thinking_answer_room"] > defaults["max_tokens"]:
+                raise CatalogError(f"{context}.generation_defaults exceeds the combined output budget")
         for key in ("repo", "revision", "quant", "checkpoint", "tokenizer_dir"):
             _required_string(entry, key, context)
         if "served_model_name" in entry:
@@ -281,7 +301,10 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             if not isinstance(fast_head, dict) or "source" not in fast_head or "ngram_table" not in entry:
                 raise CatalogError(f"{context}.fast_draft_head requires a pinned source and a separate n-gram table")
             head_path = _required_string(fast_head, "path", f"{context}.fast_draft_head")
-            expected = PurePosixPath(entry["checkpoint"]).parent / "qwen38-flash-next-drafter-r2-ht4.hgn"
+            head_filename = ("qwen4-35b-a3b-drafter-v2.hgn"
+                             if PurePosixPath(entry["checkpoint"]).name == "qwen4-35b-a3b-ht4.hgn"
+                             else "qwen38-flash-next-drafter-r2-ht4.hgn")
+            expected = PurePosixPath(entry["checkpoint"]).parent / head_filename
             if PurePosixPath(head_path) != expected:
                 raise CatalogError(f"{context}.fast_draft_head must use the Halogen filename beside the checkpoint")
         paths: set[str] = set()

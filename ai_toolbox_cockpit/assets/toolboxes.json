@@ -1864,7 +1864,7 @@
       "image": "ghcr.io/peonist-ai/halogen-flash-server:latest",
       "channel": "experimental",
       "maturity": "experimental",
-      "description": "Qwen3.8-Flash-Next HGN server for Strix Halo (gfx1151). Pull the image here; start it in Server Mode. Not a Toolbx/Distrobox image.",
+      "description": "Halogen HGN server for Strix Halo (gfx1151), including Qwen4-35B-A3B. Pull the image here; start it in Server Mode. Not a Toolbx/Distrobox image.",
       "runtime_profile": "halogen-strix-halo",
       "toolbox_compatible": false,
       "features": {

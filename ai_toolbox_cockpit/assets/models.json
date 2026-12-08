@@ -5264,6 +5264,78 @@
               }
             }
           ]
+        },
+        {
+          "id": "qwen4-35b-a3b-ht4-vision",
+          "name": "Qwen4-35B-A3B HT4 + vision",
+          "repo": "peonist-ai/halogen-qwen4-35b-a3b-ht4",
+          "revision": "b49f2a553122bd316b53a805952126355a44ea9e",
+          "quant": "HT4",
+          "checkpoint": "qwen4-35b-a3b-ht4.hgn",
+          "ngram_table": "qwen4-35b-a3b-ht4-ngram.hgn",
+          "vision_tower": "qwen4-35b-a3b-vision.hgn",
+          "tokenizer_dir": "tokenizer",
+          "subdirectory": "qwen4-35b-a3b-ht4",
+          "served_model_name": "halogen-qwen4-35b-a3b",
+          "recommended": false,
+          "default_draft_head": "fast",
+          "reasoning_effort": "high",
+          "server_defaults": {
+            "context": 1048576,
+            "pool": 1048576,
+            "slots": 4
+          },
+          "fast_draft_head": {
+            "path": "qwen4-35b-a3b-drafter-v2.hgn",
+            "size_bytes": 510166272,
+            "source": {
+              "repo": "peonist-ai/halogen-qwen4-35b-a3b-ht4",
+              "revision": "b49f2a553122bd316b53a805952126355a44ea9e"
+            }
+          },
+          "files": [
+            {
+              "path": "qwen4-35b-a3b-ht4-ngram.hgn",
+              "size_bytes": 20480459136
+            },
+            {
+              "path": "qwen4-35b-a3b-ht4.hgn",
+              "size_bytes": 18395858880
+            },
+            {
+              "path": "qwen4-35b-a3b-vision.hgn",
+              "size_bytes": 893196800
+            },
+            {
+              "path": "tokenizer/chat_template.jinja",
+              "size_bytes": 11897
+            },
+            {
+              "path": "tokenizer/generation_config.json",
+              "size_bytes": 201
+            },
+            {
+              "path": "tokenizer/merges.txt",
+              "size_bytes": 3600846
+            },
+            {
+              "path": "tokenizer/tokenizer.json",
+              "size_bytes": 13305274
+            },
+            {
+              "path": "tokenizer/tokenizer_config.json",
+              "size_bytes": 8645
+            },
+            {
+              "path": "tokenizer/vocab.json",
+              "size_bytes": 6970804
+            }
+          ],
+          "generation_defaults": {
+            "max_tokens": 393216,
+            "max_thinking_tokens": 262144,
+            "thinking_answer_room": 131072
+          }
         }
       ]
     },

@@ -12,7 +12,7 @@ from textual.widgets import Button, Input, Label, TabbedContent
 
 from ai_toolbox_cockpit.app import AiToolboxCockpitApp
 from ai_toolbox_cockpit.backends.halogen.model_manager import (
-    fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, load_bundles, save_models_dir,
+    bundle_directory, fast_draft_download, get_bundle, get_download_commands, get_models_dir, incomplete_files, load_bundles, required_files, save_models_dir,
 )
 from ai_toolbox_cockpit.backends.halogen.runner import CONTAINER_NAME, build_server_cmd
 from ai_toolbox_cockpit.catalog import load_model_catalog, load_toolbox_catalog
@@ -34,15 +34,37 @@ ORCA_ID = "qwen38-flash-next-orca-vision"
 def small_bundle(directory: Path, entry: dict | None = None) -> dict:
     """Small fixture files exercise real inventory checks without any weights."""
     bundle = copy.deepcopy(entry if entry is not None else load_bundles()[0])
-    for item in bundle["files"]:
+    directory = bundle_directory(bundle, directory)
+    for item in required_files(bundle):
         item["size_bytes"] = 4
         path = directory / item["path"]
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(b"test")
+        path.write_bytes(b"HGN1" if item["path"] == bundle.get("fast_draft_head", {}).get("path") else b"test")
     return bundle
 
 
 class HalogenTests(TestCase):
+    def test_qwen4_owner_generation_allowances_reach_server(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            bundle = small_bundle(directory, get_bundle("qwen4-35b-a3b-ht4-vision"))
+            with patch("ai_toolbox_cockpit.backends.halogen.runner.get_bundle", return_value=bundle):
+                command = build_server_cmd(engine="podman", image="example:latest", engine_args=[],
+                    platform_id="strix-halo", models_dir=directory, bundle_id=bundle["id"])
+            for setting in ("MAX_TOKENS_DEFAULT=393216", "MAX_TOKENS_CAP=393216",
+                            "MAX_THINKING_TOKENS=262144", "THINKING_ANSWER_ROOM=131072"):
+                self.assertIn("HALOGEN_" + setting, command)
+
+    def test_qwen4_bundle_repair_detects_invalid_default_head_signature(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            bundle = small_bundle(directory, get_bundle("qwen4-35b-a3b-ht4-vision"))
+            self.assertEqual(incomplete_files(bundle, directory), [])
+            head = bundle["fast_draft_head"]
+            (bundle_directory(bundle, directory) / head["path"]).write_bytes(b"oops")
+            self.assertEqual(incomplete_files(bundle, directory), [head])
+            self.assertIn(head["path"], get_download_commands(bundle, directory)[0])
+
     def test_source_import_preserves_curated_halogen_bundles(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -111,10 +133,61 @@ class HalogenTests(TestCase):
                 self.assertIn("tokenizer/chat_template.jinja", command)
                 self.assertIn("tokenizer/tokenizer_config.json", command)
                 self.assertEqual(command[command.index("--revision") + 1], bundle["revision"])
-                self.assertEqual(command[-1], str(directory))
-                self.assertEqual("qwen38-flash-next-vision.hgn" in command, "vision_tower" in bundle)
+                self.assertEqual(command[-1], str(bundle_directory(bundle, directory)))
+                if bundle.get("vision_tower"):
+                    self.assertIn(bundle["vision_tower"], command)
             self.assertNotIn(speed["overlay"], get_download_commands(quality, directory)[0])
             self.assertNotIn(quality["overlay"], get_download_commands(speed, directory)[0])
+
+    def test_qwen4_bundle_keeps_its_tokenizer_separate_and_includes_current_drafter(self):
+        bundle = get_bundle("qwen4-35b-a3b-ht4-vision")
+        self.assertEqual(bundle["revision"], "b49f2a553122bd316b53a805952126355a44ea9e")
+        self.assertEqual(bundle["default_draft_head"], "fast")
+        self.assertEqual(len(required_files(bundle)), 10)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            command, = get_download_commands(bundle, root)
+            self.assertEqual(command[-1], str(root / "qwen4-35b-a3b-ht4"))
+            for filename in ("qwen4-35b-a3b-drafter-v2.hgn", "qwen4-35b-a3b-vision.hgn",
+                             "tokenizer/generation_config.json"):
+                self.assertIn(filename, command)
+            fixture = small_bundle(root, bundle)
+            self.assertFalse(incomplete_files(fixture, root))
+            self.assertFalse((root / "tokenizer/tokenizer.json").exists())
+            self.assertTrue((root / bundle["subdirectory"] / "tokenizer/tokenizer.json").is_file())
+
+    def test_qwen4_defaults_mount_current_head_and_vision_and_preserve_overrides(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            bundle = small_bundle(root, get_bundle("qwen4-35b-a3b-ht4-vision"))
+            with patch("ai_toolbox_cockpit.backends.halogen.runner.get_bundle", return_value=bundle):
+                options = dict(engine="podman", image="halogen:test", engine_args=[],
+                               platform_id="strix-halo", models_dir=root, bundle_id=bundle["id"])
+                command = build_server_cmd(**options)
+                self.assertNotIn("HALOGEN_CK_OVERLAY=none", command)
+                self.assertIn("HALOGEN_REASONING_EFFORT=high", command)
+                self.assertIn("HALOGEN_VISION_TOWER=/models/qwen4-35b-a3b-vision.hgn", command)
+                self.assertIn(str(root / bundle["subdirectory"] / "qwen4-35b-a3b-drafter-v2.hgn")
+                              + ":/models/qwen4-35b-a3b-drafter-v2.hgn:ro", command)
+                override = build_server_cmd(**options, context_size=2097152, reasoning_effort="xhigh")
+                self.assertIn("HALOGEN_CTX=2097152", override)
+                self.assertIn("HALOGEN_KV_POOL_POSITIONS=2097152", override)
+                self.assertIn("HALOGEN_REASONING_EFFORT=xhigh", override)
+                disabled = build_server_cmd(**options, speculation="disabled")
+                for flag in ("HALOGEN_MTP=0", "HALOGEN_PLD=0", "HALOGEN_PLD_SAMPLED=0",
+                             "HALOGEN_GRAMMAR_DRAFT=0", "HALOGEN_CONC_MODE=0"):
+                    self.assertIn(flag, disabled)
+
+    def test_qwen4_catalog_rejects_bad_storage_and_draft_defaults(self):
+        original = json.loads((ROOT / "ai_toolbox_cockpit/assets/models.json").read_text())
+        for key, value in (("subdirectory", "../escape"), ("default_draft_head", "unknown"),
+                           ("reasoning_effort", "invented")):
+            data = copy.deepcopy(original)
+            entry = next(e for e in data["backends"]["halogen"]["models"]
+                         if e["id"] == "qwen4-35b-a3b-ht4-vision")
+            entry[key] = value
+            with self.assertRaises(CatalogError):
+                ModelCatalog.from_dict(data)
 
     def test_faster_head_is_a_separate_pinned_download_shared_by_v2_bundles(self):
         text = get_bundle(V2_ID)
@@ -237,7 +310,7 @@ class HalogenTests(TestCase):
         self.assertEqual([entry["id"] for entry in load_bundles() if entry.get("recommended")],
                          ["qwen38-flash-next-v2"])
         for entry in load_bundles():
-            if "ngram_table" not in entry:
+            if entry["checkpoint"] != "qwen38-flash-next-v2.hgn":
                 continue
             with self.subTest(bundle=entry["id"]), tempfile.TemporaryDirectory() as temporary:
                 root = Path(temporary)
@@ -287,11 +360,11 @@ class HalogenTests(TestCase):
                     if tower:
                         self.assertIn(f"HALOGEN_VISION_TOWER=/models/{tower}", command)
                         for content in (b"", b"par"):
-                            (root / tower).write_bytes(content)
-                            self.assertEqual(incomplete_files(bundle, root), [bundle["files"][-1]])
+                            (bundle_directory(bundle, root) / tower).write_bytes(content)
+                            self.assertEqual(incomplete_files(bundle, root), [next(f for f in bundle["files"] if f["path"] == tower)])
                             with self.assertRaisesRegex(ValueError, "Missing/incomplete.*vision"):
                                 build_server_cmd(**options)
-                        (root / tower).unlink()
+                        (bundle_directory(bundle, root) / tower).unlink()
                         with self.assertRaisesRegex(ValueError, "Missing/incomplete.*vision"):
                             build_server_cmd(**options)
                     else:
@@ -430,6 +503,31 @@ class HalogenAppTests(IsolatedAsyncioTestCase):
             self.assertEqual(app.query_one("#halogen-context", Input).value, "400000")
             self.assertEqual(app.query_one("#halogen-context", Input).placeholder, "262144")
             self.assertEqual(app.query_one("#halogen-slots", Input).placeholder, "1")
+
+    async def test_qwen4_selects_current_drafter_and_keeps_context_and_method_choices(self):
+        self.assertTrue(save_backend_settings("halogen", {"bundle_id": "qwen4-35b-a3b-ht4-vision",
+                                                         "context": "2097152"}))
+        app = AiToolboxCockpitApp()
+        async with app.run_test(size=(150, 55)) as pilot:
+            app.query_one(TabbedContent).active = "tab-servers"
+            app.query_one("#server-backend-select", SearchableSelect).value = "halogen"
+            await pilot.pause()
+            panel = app.query_one("#server-panel-halogen")
+            self.assertEqual(panel.query_one("#halogen-model", SearchableSelect).value,
+                             "qwen4-35b-a3b-ht4-vision")
+            self.assertEqual(panel.query_one("#halogen-draft-head", SearchableSelect).value, "fast")
+            self.assertEqual(panel.query_one("#halogen-speculation", SearchableSelect).value, "mtp")
+            self.assertEqual(panel.query_one("#halogen-context", Input).value, "2097152")
+            self.assertEqual(panel.query_one("#halogen-reasoning", SearchableSelect).value, "auto")
+            panel.query_one("#halogen-speculation", SearchableSelect).value = "disabled"
+            await pilot.pause()
+            panel.refresh_model_inventory()
+            await pilot.pause()
+            self.assertEqual(panel.query_one("#halogen-speculation", SearchableSelect).value, "disabled")
+            self.assertEqual(panel.query_one("#halogen-context", Input).value, "2097152")
+            panel.query_one("#halogen-model", SearchableSelect).value = V2_ID
+            await pilot.pause()
+            self.assertEqual(panel.query_one("#halogen-draft-head", SearchableSelect).value, "builtin")
 
     async def test_server_image_pull_and_enter_need_no_toolbox_wrapper(self):
         app = AiToolboxCockpitApp()
@@ -616,7 +714,7 @@ class HalogenAppTests(IsolatedAsyncioTestCase):
             self.assertEqual(head.value, "fast")
             self.assertGreater(server_panel.query_one("#halogen-draft-head-label").region.width, 0)
             self.assertEqual(server_panel.query_one("#halogen-greedy-draft-tokens", Input).value, "4")
-            self.assertIn("Get the faster MTP head in Models",
+            self.assertIn("Download or repair the faster MTP head in Models",
                           str(server_panel.query_one("#halogen-draft-head-status").render()))
             method = server_panel.query_one("#halogen-speculation", SearchableSelect)
             method.value = "disabled"
@@ -630,7 +728,7 @@ class HalogenAppTests(IsolatedAsyncioTestCase):
             method.value = "mtp"
             await pilot.pause()
             self.assertFalse(head.disabled)
-            self.assertEqual(head.value, "fast")
+            self.assertEqual(head.value, "builtin")
 
     async def test_halogen_selects_have_visible_labels(self):
         app = AiToolboxCockpitApp()

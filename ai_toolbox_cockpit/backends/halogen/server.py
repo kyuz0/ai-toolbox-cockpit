@@ -28,13 +28,14 @@ class HalogenServerPanel(BackendServerPanel):
         self.platform_id = ""
         self._pending_command: list[str] = []
         self._pending_settings: dict = {}
+        self._head_bundle_id = ""
 
     def compose(self) -> ComposeResult:
         with VerticalScroll():
             yield Label(self.backend_label, classes="panel-title")
             yield Static(
                 "Strix Halo (gfx1151) only. "
-                "Download a Qwen3.8-Flash-Next bundle in Models, then start the server here. "
+                "Download a model bundle in Models, then start the server here. "
                 "Choose a + vision bundle to accept images. "
                 "This image runs directly in Podman/Docker and cannot be entered as a toolbox.",
                 classes="panel-copy",
@@ -69,6 +70,9 @@ class HalogenServerPanel(BackendServerPanel):
             with Horizontal(classes="inline-row"):
                 yield Label("Prompt cache", id="halogen-prompt-cache-label", classes="inline-label")
                 yield SearchableSelect("Select prompt cache mode", id="halogen-prompt-cache")
+            with Horizontal(classes="inline-row"):
+                yield Label("Thinking effort", id="halogen-reasoning-label", classes="inline-label")
+                yield SearchableSelect("Select thinking effort", id="halogen-reasoning")
             with Vertical(classes="model-zone", id="halogen-speculation-settings"):
                 yield Label("Speculative decoding", classes="zone-title")
                 for control, label in (("speculation", "Method"), ("draft-head", "MTP draft head")):
@@ -104,12 +108,16 @@ class HalogenServerPanel(BackendServerPanel):
         speculation.set_options([("MTP", "mtp"), ("Disabled", "disabled")])
         speculation.value = "disabled" if settings.get("speculation") == "disabled" else "mtp"
         head = self.query_one("#halogen-draft-head", SearchableSelect)
-        head.set_options([("Built-in (default)", "builtin"), ("Faster", "fast")])
+        head.set_options([("Built-in", "builtin"), ("Faster", "fast")])
         head.value = "fast" if settings.get("draft_head") == "fast" else "builtin"
         for key in ("greedy", "sampled"):
             self.query_one(f"#halogen-{key}-draft-tokens", Input).value = str(
                 settings.get(f"{key}_draft_tokens", "")
             )
+        effort = self.query_one("#halogen-reasoning", SearchableSelect)
+        effort.set_options([("Model default", "auto"), ("Off", "off"), ("Low", "low"),
+                            ("High", "high"), ("Xhigh", "xhigh")])
+        effort.value = settings.get("reasoning_effort", "auto")
         self.set_platform(self.app.active_platform_id)
         self.refresh_model_inventory()
 
@@ -155,6 +163,11 @@ class HalogenServerPanel(BackendServerPanel):
         self.query_one("#halogen-speculation-settings").display = supported
         active = self.query_one("#halogen-speculation", SearchableSelect).value == "mtp"
         head = self.query_one("#halogen-draft-head", SearchableSelect)
+        if self._head_bundle_id != bundle_id:
+            settings = get_backend_settings("halogen")
+            saved = settings.get("draft_head") if settings.get("bundle_id") == bundle_id else None
+            head.value = saved if saved is not None else bundle.get("default_draft_head", "builtin")
+            self._head_bundle_id = bundle_id
         head.disabled = not active
         for key in ("greedy", "sampled"):
             self.query_one(f"#halogen-{key}-draft-tokens", Input).disabled = not active
@@ -167,8 +180,8 @@ class HalogenServerPanel(BackendServerPanel):
             except (OSError, RuntimeError, ValueError):
                 ready = False
             status.update(
-                "Faster head ready. Requires Halogen 0.20.7 or newer." if ready
-                else "Get the faster MTP head in Models (1.39 GiB, Halogen 0.20.7 or newer)."
+                "Faster MTP head ready." if ready
+                else "Download or repair the faster MTP head in Models."
             )
 
     @on(Button.Pressed, "#halogen-server-save-path")
@@ -229,10 +242,12 @@ class HalogenServerPanel(BackendServerPanel):
                 kv_pool_positions=allocations["pool"], kv_slots=allocations["slots"], prompt_cache=cache,
                 speculation=speculation_options.get("speculation", "mtp"),
                 draft_head=speculation_options.get("draft_head", "builtin"),
+                reasoning_effort=self.query_one("#halogen-reasoning", SearchableSelect).value,
                 **draft_limits,
             )
             self._pending_settings = {**values, **speculation_options, "models_dir": str(Path(directory).expanduser().resolve()),
-                                      "engine": engine, "bundle_id": bundle_id, "prompt_cache": cache}
+                                      "engine": engine, "bundle_id": bundle_id, "prompt_cache": cache,
+                                      "reasoning_effort": self.query_one("#halogen-reasoning", SearchableSelect).value}
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error", timeout=10)
             return

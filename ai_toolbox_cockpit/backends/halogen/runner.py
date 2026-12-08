@@ -5,7 +5,7 @@ from pathlib import Path
 
 from ai_toolbox_cockpit.runtime.toolboxes import upgrade_groups_for_podman
 
-from .model_manager import fast_draft_download, get_bundle, get_server_defaults, incomplete_files
+from .model_manager import bundle_directory, fast_draft_download, get_bundle, get_server_defaults, incomplete_files
 
 
 CONTAINER_NAME = "ai-toolbox-cockpit-halogen-server"
@@ -36,7 +36,8 @@ def build_server_cmd(
     models_dir: Path, bundle_id: str, host: str = "127.0.0.1", port: int = 8731,
     context_size: int | None = None, kv_pool_positions: int | None = None,
     kv_slots: int | None = None, prompt_cache: str = "2",
-    speculation: str = "mtp", draft_head: str = "builtin",
+    speculation: str = "mtp", draft_head: str | None = None,
+    reasoning_effort: str | None = None,
     greedy_draft_tokens: int | None = None, sampled_draft_tokens: int | None = None,
 ) -> list[str]:
     if platform_id != "strix-halo":
@@ -66,10 +67,10 @@ def build_server_cmd(
         ipaddress.ip_address(host)
     except ValueError as error:
         raise ValueError("Host must be an IP address or localhost.") from error
-    directory = models_dir.expanduser().resolve()
+    directory = bundle_directory(bundle, models_dir)
     if ":" in str(directory):
         raise ValueError("Models directory cannot contain ':' in a container volume mount.")
-    missing = incomplete_files(bundle, directory)
+    missing = incomplete_files(bundle, models_dir)
     if missing:
         raise ValueError("Download or repair the selected bundle in Models first. Missing/incomplete: "
                          + ", ".join(item["path"] for item in missing))
@@ -88,17 +89,25 @@ def build_server_cmd(
         environment["HALOGEN_CK_OVERLAY"] = "none"
         if bundle.get("ngram_table"):
             environment["HALOGEN_NGRAM_TABLE"] = f"/models/{bundle['ngram_table']}"
+    if draft_head is None:
+        draft_head = bundle.get("default_draft_head", "builtin")
+    effort = reasoning_effort if reasoning_effort not in {None, "auto"} else bundle.get("reasoning_effort")
+    if effort is not None:
+        if effort not in {"off", "low", "high", "xhigh"}:
+            raise ValueError("Select a supported thinking effort.")
+        environment["HALOGEN_REASONING_EFFORT"] = effort
     files = bundle["files"]
     if speculation not in {"mtp", "disabled"} or draft_head not in {"builtin", "fast"}:
         raise ValueError("Select a speculative decoding mode and MTP draft head.")
     if speculation == "disabled":
-        environment.update(HALOGEN_MTP="0", HALOGEN_PLD="0", HALOGEN_GRAMMAR_DRAFT="0")
+        environment.update(HALOGEN_MTP="0", HALOGEN_PLD="0", HALOGEN_PLD_SAMPLED="0",
+                           HALOGEN_GRAMMAR_DRAFT="0", HALOGEN_CONC_MODE="0")
     else:
         if draft_head == "fast":
             if not bundle.get("fast_draft_head"):
-                raise ValueError("The faster MTP head is available for the Qwen3.8-Flash-Next v2 bundles.")
+                raise ValueError("This bundle has no faster MTP head.")
             draft = fast_draft_download(bundle)
-            if incomplete_files(draft, directory):
+            if incomplete_files(draft, models_dir):
                 raise ValueError("Download or repair the Faster MTP head in Models, or select the built-in head.")
             files = [*files, *draft["files"]]
             # Use the entrypoint's discovery so it also selects the head's auto-tuned draft policy.
@@ -111,6 +120,10 @@ def build_server_cmd(
                 if type(count) is not int or not 1 <= count <= 7:
                     raise ValueError(f"{label} must be an integer from 1 to 7, or blank for Auto.")
                 environment[flag] = str(count)
+    for key, value in bundle.get("generation_defaults", {}).items():
+        environment[f"HALOGEN_{key.upper()}" if key != "max_tokens" else "HALOGEN_MAX_TOKENS_DEFAULT"] = str(value)
+    if bundle.get("generation_defaults"):
+        environment["HALOGEN_MAX_TOKENS_CAP"] = str(bundle["generation_defaults"]["max_tokens"])
     if bundle.get("vision_tower"):
         environment["HALOGEN_VISION_TOWER"] = f"/models/{bundle['vision_tower']}"
     if bundle.get("served_model_name"):
