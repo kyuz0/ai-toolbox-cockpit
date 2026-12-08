@@ -372,6 +372,27 @@ python -m pip wheel --no-deps --no-build-isolation . --wheel-dir dist
 Command tests cover toolbox operations and representative llama.cpp, DS4, Gufo, vLLM, and ComfyUI launch construction. The Textual smoke test mocks container inspection and the update network call.
 
 
+### Gufo NPU host setup
+
+Cockpit's NPU speech profiles request an 8 GiB locked-memory (`memlock`) limit.
+For rootless Podman, the login running Cockpit must allow at least that amount.
+[Gufo's host setup](https://github.com/gufo-org/gufo/blob/main/docs/install.md#memory-settings)
+recommends unlimited locked memory. Configure it for your account on the machine
+running Cockpit:
+
+```sh
+printf '%s - memlock unlimited\n' "$(id -un)" | sudo tee /etc/security/limits.d/90-gufo-memlock.conf
+```
+
+This user-specific setting survives reboots and applies to new PAM login sessions,
+such as a fresh SSH login. Disconnect and reconnect, then check `ulimit -Hl` before
+starting Cockpit: it should report `unlimited` or at least `8388608` KiB. Existing
+Cockpit processes, shells and tmux sessions retain their previous limits. For a
+systemd system service, set `LimitMEMLOCK=infinity` on that service. A systemd
+user service also needs its user manager to permit the higher hard limit; see
+[systemd resource limits](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#LimitCPU=).
+Increasing the limit does not reserve that amount of RAM.
+
 ### Gufo NPU speech
 
 In **Models → Gufo**, download **Qwen3-TTS 1.7B VoiceDesign — NPU speech**. In **Server Mode → Gufo**, select that profile and start the server. The profile uses the normal Gufo toolbox, exposes the NPU device, and defaults to port 18081. The host must provide a working amdxdna driver and /dev/accel/accel0 with read/write access for your account. VoiceDesign’s fused NPU talker covers 4,096 positions; larger contexts use Gufo’s CPU/NPU path.

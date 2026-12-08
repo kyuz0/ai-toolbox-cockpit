@@ -1,5 +1,6 @@
 """Gufo Strix Halo server controls."""
 
+import getpass
 import shlex
 
 from textual import on
@@ -75,6 +76,7 @@ class GufoServerPanel(BackendServerPanel):
             )
             yield Static("", id="gufo-model-image", classes="panel-copy")
             yield Static("", id="gufo-speech-info", classes="panel-copy")
+            yield Static("", id="gufo-npu-setup", classes="panel-copy", markup=False)
             yield Button("Start Gufo", id="gufo-start", variant="primary")
 
     def on_mount(self) -> None:
@@ -228,6 +230,28 @@ class GufoServerPanel(BackendServerPanel):
         value = preferred if preferred is not None else previous
         select.value = value if value in {v for _, v in options} else "off"
 
+    @on(SearchableSelect.Changed, "#gufo-speech-device")
+    @on(SearchableSelect.Changed, "#gufo-engine")
+    def speech_runtime_changed(self, event: SearchableSelect.Changed) -> None:
+        self._update_npu_setup()
+
+    def _update_npu_setup(self) -> None:
+        model_id = self.query_one("#gufo-model", SearchableSelect).value
+        model = get_model(model_id) if model_id else {}
+        npu = model.get("modality") == "tts" or (
+            model.get("modality") == "asr"
+            and self.query_one("#gufo-speech-device", SearchableSelect).value == "npu"
+        )
+        note = self.query_one("#gufo-npu-setup", Static)
+        note.display = npu and self.query_one("#gufo-engine", SearchableSelect).value == "podman"
+        note.update(
+            "NPU container memlock: 8 GiB. For rootless Podman, set "
+            f"{getpass.getuser()} - memlock unlimited in "
+            "/etc/security/limits.d/90-gufo-memlock.conf (sudo required). "
+            "Reconnect in a new login before starting Cockpit. "
+            "Check ulimit -Hl: unlimited or at least 8388608 KiB."
+        )
+
     @on(SearchableSelect.Changed, "#gufo-model")
     def model_changed(self, event: SearchableSelect.Changed) -> None:
         model_changed = bool(event.value and event.value != self._context_model_id)
@@ -264,6 +288,7 @@ class GufoServerPanel(BackendServerPanel):
             "Upload audio to /v1/audio/transcriptions. Live audio: /v1/realtime?intent=transcription."
             if modality == "asr" else "NPU speech: send text and a voice description to /v1/audio/speech."
         )
+        self._update_npu_setup()
         if model_changed:
             default_port = "18082" if modality == "asr" else "18081" if speech else "18080"
             if settings.get("model_id") != event.value:
