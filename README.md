@@ -17,6 +17,8 @@ Choose the hardware platform once, then use one cockpit to:
 
 The cockpit does not pretend these backends are interchangeable. Each backend owns its model semantics, server form, validation, and command builder. Shared container behavior lives in one runtime layer.
 
+Ciru's Qwen4-35B-A3B MASTERCLASS package is available under **Models → Loom**. Its Strix Halo profile selects the custom G4 weights, Q8 PLE, BF16 vision projector and MTP3, with eight serving rows, elastic backing and a 110 GB memory budget. The profile configures 1,048,576 tokens. The native test processed 1,046,574 uncached input tokens and generated 256. Chat clients can request high thinking with `reasoning_effort: "high"`.
+
 ## Install
 
 Install the current GitHub version in an isolated environment:

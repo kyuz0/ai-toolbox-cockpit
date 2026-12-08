@@ -197,3 +197,20 @@ def test_current_qwen4_budget_and_isolated_defaults(tmp_path):
         assert custom[custom.index("--context") + 1] == "4194304"
         with pytest.raises(ValueError):
             build_server_cmd(**kwargs, memory_bytes=0)
+
+
+def test_ciru_masterclass_default_profile_and_complete_pinned_download(tmp_path):
+    bundle = manager.get_bundle("loom-qwen4-35b-a3b-ciru-masterclass-6afb5820")
+    assert bundle["vision"] is True
+    assert len(bundle["files"]) == 159
+    assert {f["source"]["revision"] for f in bundle["files"]} == {"6afb5820bab98345ab5a0db69c84ff0c073388b3"}
+    with patch("ai_toolbox_cockpit.backends.loom.server_runner.incomplete_files", return_value=[]):
+        command = build_server_cmd(engine="podman", image="docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom", engine_args=[],
+                                   platform_id="strix-halo", model_id=bundle["id"], models_dir=tmp_path)
+        larger = build_server_cmd(engine="podman", image="docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom", engine_args=[],
+                                  platform_id="strix-halo", model_id=bundle["id"], models_dir=tmp_path, context_size=4194304)
+    for flag, value in [("--context", "1048576"), ("--speculation", "mtp"), ("--draft-tokens", "3"),
+                        ("--rows", "8"), ("--memory-bytes", "110000000000"), ("--pool-backing", "elastic"),
+                        ("--preset", "vision-mtp-1m-c8")]:
+        assert command[command.index(flag) + 1] == value
+    assert larger[larger.index("--context") + 1] == "4194304"

@@ -6909,6 +6909,1461 @@
             "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
             "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:581b8e99dc5fe86935bef2968a6fb5fb59e60542dab2f93bba204a0ef6083d69"
           }
+        },
+        {
+          "id": "loom-qwen4-35b-a3b-ciru-masterclass-6afb5820",
+          "name": "Qwen4-35B-A3B Ciru MASTERCLASS \u2014 G4 + Q8 PLE \u00b7 MTP3 \u00b7 Vision \u00b7 1M",
+          "directory": "loom/Qwen4-35B-A3B-Ciru-MASTERCLASS-6afb5820",
+          "package": "model.json",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "model_name": "Qwen4-35B-A3B-Ciru-MASTERCLASS",
+          "preset": "vision-mtp-1m-c8",
+          "rows": 8,
+          "speculation": "mtp",
+          "draft_tokens": 3,
+          "vision": true,
+          "pool_backing": "elastic",
+          "active_completion": true,
+          "tested_input_tokens": 1046574,
+          "memory_bytes": 110000000000,
+          "image_pin": {
+            "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
+            "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c933609e0fd8c391b879d1663f5876e43afee0966726f773b41f5c350fc32d0c"
+          },
+          "files": [
+            {
+              "path": "llm_config.json",
+              "size_bytes": 8145,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "llm_config.json"
+              }
+            },
+            {
+              "path": "model.json",
+              "size_bytes": 25513,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "model.json"
+              }
+            },
+            {
+              "path": "model.json.lock",
+              "size_bytes": 27104,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "model.json.lock"
+              }
+            },
+            {
+              "path": "parameter/mtp-foundry-g4.gguf",
+              "size_bytes": 1015483776,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "parameter/mtp-foundry-g4.gguf"
+              }
+            },
+            {
+              "path": "parameter/ple-00002-of-00002.gguf",
+              "size_bytes": 21760487520,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "parameter/ple-00002-of-00002.gguf"
+              }
+            },
+            {
+              "path": "parameter/winner-v5e-core-00001-of-00002.gguf",
+              "size_bytes": 18883861088,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "parameter/winner-v5e-core-00001-of-00002.gguf"
+              }
+            },
+            {
+              "path": "program/attention.loom",
+              "size_bytes": 2437,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/attention.loom"
+              }
+            },
+            {
+              "path": "program/config.loom",
+              "size_bytes": 7272,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/config.loom"
+              }
+            },
+            {
+              "path": "program/dflash_propose.loom",
+              "size_bytes": 23555,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dflash_propose.loom"
+              }
+            },
+            {
+              "path": "program/dflash_warm.loom",
+              "size_bytes": 6995,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dflash_warm.loom"
+              }
+            },
+            {
+              "path": "program/dflash_weights.loom",
+              "size_bytes": 432,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dflash_weights.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/capture.loom",
+              "size_bytes": 5494,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/capture.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/embedding.loom",
+              "size_bytes": 644,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/embedding.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/experts.loom",
+              "size_bytes": 36019,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/experts.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/gdn.loom",
+              "size_bytes": 21728,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/gdn.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/gdn_fusion.loom",
+              "size_bytes": 2473,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/gdn_fusion.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/hyperconnection.loom",
+              "size_bytes": 25852,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/hyperconnection.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/ple_consumer.loom",
+              "size_bytes": 2671,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/ple_consumer.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/ple_hash.loom",
+              "size_bytes": 1942,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/ple_hash.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/ple_lookup.loom",
+              "size_bytes": 679,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/ple_lookup.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/projection.loom",
+              "size_bytes": 22320,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/projection.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/qsa_split_attention.loom",
+              "size_bytes": 6312,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/qsa_split_attention.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/routing.loom",
+              "size_bytes": 10620,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/routing.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/vision.loom",
+              "size_bytes": 19445,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/vision.loom"
+              }
+            },
+            {
+              "path": "program/dispatch/weights_prepare.loom",
+              "size_bytes": 1413,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/dispatch/weights_prepare.loom"
+              }
+            },
+            {
+              "path": "program/epoch.loom",
+              "size_bytes": 28691,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/epoch.loom"
+              }
+            },
+            {
+              "path": "program/ffn.loom",
+              "size_bytes": 3840,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ffn.loom"
+              }
+            },
+            {
+              "path": "program/head.loom",
+              "size_bytes": 63100,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/head.loom"
+              }
+            },
+            {
+              "path": "program/identity.loom",
+              "size_bytes": 258,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/identity.loom"
+              }
+            },
+            {
+              "path": "program/kernel/dflash_attn_lds.loom",
+              "size_bytes": 27222,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/dflash_attn_lds.loom"
+              }
+            },
+            {
+              "path": "program/kernel/dflash_ops.loom",
+              "size_bytes": 60820,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/dflash_ops.loom"
+              }
+            },
+            {
+              "path": "program/kernel/dflash_selector.loom",
+              "size_bytes": 52716,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/dflash_selector.loom"
+              }
+            },
+            {
+              "path": "program/kernel/draft_vocab.loom",
+              "size_bytes": 18373,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/draft_vocab.loom"
+              }
+            },
+            {
+              "path": "program/kernel/embedding.loom",
+              "size_bytes": 10157,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/embedding.loom"
+              }
+            },
+            {
+              "path": "program/kernel/experts.loom",
+              "size_bytes": 38074,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/experts.loom"
+              }
+            },
+            {
+              "path": "program/kernel/f32_projection.loom",
+              "size_bytes": 38077,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/f32_projection.loom"
+              }
+            },
+            {
+              "path": "program/kernel/g4_gdn_fusion.loom",
+              "size_bytes": 16554,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/g4_gdn_fusion.loom"
+              }
+            },
+            {
+              "path": "program/kernel/g4g3_vperm_tier.loom",
+              "size_bytes": 436392,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/g4g3_vperm_tier.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn.loom",
+              "size_bytes": 26376,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn_beta_alpha_q8.loom",
+              "size_bytes": 8781,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn_beta_alpha_q8.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn_commit_fused.loom",
+              "size_bytes": 64750,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn_commit_fused.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn_decode.loom",
+              "size_bytes": 108233,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn_decode.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn_fusion.loom",
+              "size_bytes": 31200,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn_fusion.loom"
+              }
+            },
+            {
+              "path": "program/kernel/gdn_window.loom",
+              "size_bytes": 127342,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/gdn_window.loom"
+              }
+            },
+            {
+              "path": "program/kernel/head_q6_k.loom",
+              "size_bytes": 82734,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/head_q6_k.loom"
+              }
+            },
+            {
+              "path": "program/kernel/hyperconnection.loom",
+              "size_bytes": 314424,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/hyperconnection.loom"
+              }
+            },
+            {
+              "path": "program/kernel/hyperconnection_matrix.loom",
+              "size_bytes": 162164,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/hyperconnection_matrix.loom"
+              }
+            },
+            {
+              "path": "program/kernel/hyperconnection_s4.loom",
+              "size_bytes": 10361,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/hyperconnection_s4.loom"
+              }
+            },
+            {
+              "path": "program/kernel/iq4nl_h32_attn.loom",
+              "size_bytes": 63575,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/iq4nl_h32_attn.loom"
+              }
+            },
+            {
+              "path": "program/kernel/last_layer.loom",
+              "size_bytes": 12889,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/last_layer.loom"
+              }
+            },
+            {
+              "path": "program/kernel/lookup.loom",
+              "size_bytes": 22536,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/lookup.loom"
+              }
+            },
+            {
+              "path": "program/kernel/lookup_cohort.loom",
+              "size_bytes": 30527,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/lookup_cohort.loom"
+              }
+            },
+            {
+              "path": "program/kernel/mtp.loom",
+              "size_bytes": 24771,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/mtp.loom"
+              }
+            },
+            {
+              "path": "program/kernel/mtp_compact_head.loom",
+              "size_bytes": 138192,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/mtp_compact_head.loom"
+              }
+            },
+            {
+              "path": "program/kernel/mtp_matrix.loom",
+              "size_bytes": 8884,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/mtp_matrix.loom"
+              }
+            },
+            {
+              "path": "program/kernel/mtp_state.loom",
+              "size_bytes": 16143,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/mtp_state.loom"
+              }
+            },
+            {
+              "path": "program/kernel/pages.loom",
+              "size_bytes": 12067,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/pages.loom"
+              }
+            },
+            {
+              "path": "program/kernel/ple_cache.loom",
+              "size_bytes": 9937,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/ple_cache.loom"
+              }
+            },
+            {
+              "path": "program/kernel/ple_cache_lookup.loom",
+              "size_bytes": 4276,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/ple_cache_lookup.loom"
+              }
+            },
+            {
+              "path": "program/kernel/ple_consumer.loom",
+              "size_bytes": 30877,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/ple_consumer.loom"
+              }
+            },
+            {
+              "path": "program/kernel/ple_hash.loom",
+              "size_bytes": 18521,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/ple_hash.loom"
+              }
+            },
+            {
+              "path": "program/kernel/ple_lookup.loom",
+              "size_bytes": 3831,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/ple_lookup.loom"
+              }
+            },
+            {
+              "path": "program/kernel/projection.loom",
+              "size_bytes": 40530,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/projection.loom"
+              }
+            },
+            {
+              "path": "program/kernel/projection_qkv.loom",
+              "size_bytes": 33300,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/projection_qkv.loom"
+              }
+            },
+            {
+              "path": "program/kernel/q8.loom",
+              "size_bytes": 19372,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/q8.loom"
+              }
+            },
+            {
+              "path": "program/kernel/q8_decode_sk8.loom",
+              "size_bytes": 103204,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/q8_decode_sk8.loom"
+              }
+            },
+            {
+              "path": "program/kernel/q8_matrix.loom",
+              "size_bytes": 20927,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/q8_matrix.loom"
+              }
+            },
+            {
+              "path": "program/kernel/q8_matrix_pfmoe.loom",
+              "size_bytes": 26442,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/q8_matrix_pfmoe.loom"
+              }
+            },
+            {
+              "path": "program/kernel/q8_projection.loom",
+              "size_bytes": 22715,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/q8_projection.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_attention.loom",
+              "size_bytes": 11611,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_attention.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_attention_decode.loom",
+              "size_bytes": 95221,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_attention_decode.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_fused_qkv.loom",
+              "size_bytes": 38775,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_fused_qkv.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_indexer.loom",
+              "size_bytes": 79384,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_indexer.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_rotary.loom",
+              "size_bytes": 4011,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_rotary.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_score_fused.loom",
+              "size_bytes": 177956,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_score_fused.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_score_tiled.loom",
+              "size_bytes": 89282,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_score_tiled.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_select_decode.loom",
+              "size_bytes": 74934,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_select_decode.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_selection.loom",
+              "size_bytes": 114146,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_selection.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_split_attention.loom",
+              "size_bytes": 181444,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_split_attention.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qsa_wmma_packed.loom",
+              "size_bytes": 114829,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qsa_wmma_packed.loom"
+              }
+            },
+            {
+              "path": "program/kernel/quantized.loom",
+              "size_bytes": 17053,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/quantized.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_moe_decode_coal.loom",
+              "size_bytes": 9438,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_moe_decode_coal.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_moe_down_0ulp.loom",
+              "size_bytes": 48596,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_moe_down_0ulp.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_moe_gate_0ulp.loom",
+              "size_bytes": 39046,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_moe_gate_0ulp.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_moe_prefill.loom",
+              "size_bytes": 183428,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_moe_prefill.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_moe_s4_0ulp.loom",
+              "size_bytes": 174713,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_moe_s4_0ulp.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_router_sk8.loom",
+              "size_bytes": 58490,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_router_sk8.loom"
+              }
+            },
+            {
+              "path": "program/kernel/qwen4_shared_bf16_exact.loom",
+              "size_bytes": 67397,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/qwen4_shared_bf16_exact.loom"
+              }
+            },
+            {
+              "path": "program/kernel/routing.loom",
+              "size_bytes": 22205,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/routing.loom"
+              }
+            },
+            {
+              "path": "program/kernel/routing_matrix.loom",
+              "size_bytes": 10427,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/routing_matrix.loom"
+              }
+            },
+            {
+              "path": "program/kernel/speculation.loom",
+              "size_bytes": 24623,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/speculation.loom"
+              }
+            },
+            {
+              "path": "program/kernel/weights_prepare.loom",
+              "size_bytes": 5770,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/weights_prepare.loom"
+              }
+            },
+            {
+              "path": "program/kernel/work.loom",
+              "size_bytes": 7444,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/kernel/work.loom"
+              }
+            },
+            {
+              "path": "program/last_layer.loom",
+              "size_bytes": 13279,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/last_layer.loom"
+              }
+            },
+            {
+              "path": "program/layer.loom",
+              "size_bytes": 1824,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/layer.loom"
+              }
+            },
+            {
+              "path": "program/mtp.loom",
+              "size_bytes": 17526,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/mtp.loom"
+              }
+            },
+            {
+              "path": "program/mtp_compact_head_weights.loom",
+              "size_bytes": 3293,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/mtp_compact_head_weights.loom"
+              }
+            },
+            {
+              "path": "program/ple_cache_layout.loom",
+              "size_bytes": 6982,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ple_cache_layout.loom"
+              }
+            },
+            {
+              "path": "program/ple_control.loom",
+              "size_bytes": 12211,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ple_control.loom"
+              }
+            },
+            {
+              "path": "program/ple_epoch.loom",
+              "size_bytes": 4038,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ple_epoch.loom"
+              }
+            },
+            {
+              "path": "program/ple_prepare.loom",
+              "size_bytes": 6688,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ple_prepare.loom"
+              }
+            },
+            {
+              "path": "program/ple_residual.loom",
+              "size_bytes": 3780,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/ple_residual.loom"
+              }
+            },
+            {
+              "path": "program/prepare.loom",
+              "size_bytes": 61126,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/prepare.loom"
+              }
+            },
+            {
+              "path": "program/propose.loom",
+              "size_bytes": 14999,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/propose.loom"
+              }
+            },
+            {
+              "path": "program/qsa_attention.loom",
+              "size_bytes": 47639,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/qsa_attention.loom"
+              }
+            },
+            {
+              "path": "program/qsa_residual.loom",
+              "size_bytes": 2869,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/qsa_residual.loom"
+              }
+            },
+            {
+              "path": "program/shared/kernel/sequence/qwen3_8/accept.loom",
+              "size_bytes": 14340,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/kernel/sequence/qwen3_8/accept.loom"
+              }
+            },
+            {
+              "path": "program/shared/kernel/sequence/qwen3_8/mtp_proposal.loom",
+              "size_bytes": 15268,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/kernel/sequence/qwen3_8/mtp_proposal.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/cache/cohort.loom",
+              "size_bytes": 6683,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/cache/cohort.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/format/ggml/iq4_nl.loom",
+              "size_bytes": 1951,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/format/ggml/iq4_nl.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/format/ggml/q4_k.loom",
+              "size_bytes": 11801,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/format/ggml/q4_k.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/format/ggml/q5_k.loom",
+              "size_bytes": 9177,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/format/ggml/q5_k.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/format/ggml/q6_k.loom",
+              "size_bytes": 7881,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/format/ggml/q6_k.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/format/ggml/q8_0.loom",
+              "size_bytes": 3543,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/format/ggml/q8_0.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/linear/ggml/q8_0_bf16_matrix.loom",
+              "size_bytes": 65037,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/linear/ggml/q8_0_bf16_matrix.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/continuation.loom",
+              "size_bytes": 17618,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/continuation.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/draft_vocabulary.loom",
+              "size_bytes": 9390,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/draft_vocabulary.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/feedback.loom",
+              "size_bytes": 4797,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/feedback.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/input.loom",
+              "size_bytes": 4241,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/input.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/packet.loom",
+              "size_bytes": 10162,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/packet.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/span.loom",
+              "size_bytes": 11491,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/sequence/qwen3_8/span.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/gated_delta.loom",
+              "size_bytes": 7702,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/tensor/gated_delta.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/matrix_publication.loom",
+              "size_bytes": 3436,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/tensor/matrix_publication.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/random.loom",
+              "size_bytes": 3787,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/tensor/random.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/sampling.loom",
+              "size_bytes": 22274,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/tensor/sampling.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/attention.loom",
+              "size_bytes": 52113,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/attention.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/ffn.loom",
+              "size_bytes": 31904,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/ffn.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/key_value.loom",
+              "size_bytes": 34315,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/key_value.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/merger.loom",
+              "size_bytes": 26088,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/merger.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/normalization.loom",
+              "size_bytes": 13285,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/normalization.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/panels.loom",
+              "size_bytes": 4032,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/panels.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/patch.loom",
+              "size_bytes": 17723,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/patch.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/precision.loom",
+              "size_bytes": 6089,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/precision.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/resize.loom",
+              "size_bytes": 21219,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/resize.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/vision/qwen3_8/workspace.loom",
+              "size_bytes": 3979,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/motif/vision/qwen3_8/workspace.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/publication.h",
+              "size_bytes": 2329,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/publication.h"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/chat.loom",
+              "size_bytes": 100724,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/chat.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/chat_history.loom",
+              "size_bytes": 15093,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/chat_history.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/chat_media.loom",
+              "size_bytes": 15741,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/chat_media.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/encode.loom",
+              "size_bytes": 26517,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/encode.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/epoch.loom",
+              "size_bytes": 9570,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/epoch.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/epoch_target.loom",
+              "size_bytes": 1345,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/epoch_target.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/media.loom",
+              "size_bytes": 14262,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/media.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/publish.cxx",
+              "size_bytes": 7333,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/publish.cxx"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/speculation.loom",
+              "size_bytes": 8933,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/speculation.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/storage.loom",
+              "size_bytes": 9863,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/storage.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/vision_control.loom",
+              "size_bytes": 10984,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/vision_control.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/vision_geometry.loom",
+              "size_bytes": 10165,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/vision_geometry.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/vision_pixels.loom",
+              "size_bytes": 16987,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/vision_pixels.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/vision_prepare.loom",
+              "size_bytes": 3540,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/vision_prepare.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/vision_stages.loom",
+              "size_bytes": 1981,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/shared/program/text/qwen3_8/vision_stages.loom"
+              }
+            },
+            {
+              "path": "program/speculation.loom",
+              "size_bytes": 13127,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/speculation.loom"
+              }
+            },
+            {
+              "path": "program/verify.loom",
+              "size_bytes": 12760,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/verify.loom"
+              }
+            },
+            {
+              "path": "program/vision_control.loom",
+              "size_bytes": 2658,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/vision_control.loom"
+              }
+            },
+            {
+              "path": "program/vision_prepare.loom",
+              "size_bytes": 1026,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/vision_prepare.loom"
+              }
+            },
+            {
+              "path": "program/vision_projector.loom",
+              "size_bytes": 11565,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/vision_projector.loom"
+              }
+            },
+            {
+              "path": "program/weights.loom",
+              "size_bytes": 7220,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "program/weights.loom"
+              }
+            },
+            {
+              "path": "tokenizer.json",
+              "size_bytes": 12809301,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "tokenizer.json"
+              }
+            },
+            {
+              "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf",
+              "size_bytes": 902822368,
+              "source": {
+                "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
+                "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
+                "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf"
+              }
+            }
+          ]
         }
       ]
     },
