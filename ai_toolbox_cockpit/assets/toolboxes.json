@@ -835,6 +835,38 @@
         "interactive": "supported",
         "server": "supported",
         "models": "supported"
+      },
+      "backend_config": {
+        "launch_profiles": {
+          "glm53-gorgon": {
+            "name": "GLM-5.3 Flash \u00b7 Gorgon 192GB",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-cafonez-glm-5-3-flash-gorgon-gguf",
+              "model_filename_pattern": "GLM-5.3-Flash-Q5K-IQ3S-*-of-00004.gguf",
+              "model_display_name": "GLM-5.3 Flash Q5K-IQ3S 3.84bpw",
+              "message": "GLM-5.3 Flash text and image input on one 192GB Gorgon Halo.",
+              "documentation_url": "https://huggingface.co/cafonez/GLM-5.3-Flash-Gorgon-GGUF",
+              "server_defaults": {
+                "context_size": 131072,
+                "batch_size": 2048,
+                "ubatch_size": 1024,
+                "parallel_sequences": 1,
+                "gpu_layers": 999,
+                "flash_attention": true,
+                "hip_devices": "0",
+                "mtp_enabled": false,
+                "extra_args": "--jinja --temp 0.7 --top-p 0.95",
+                "environment": {
+                  "GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1",
+                  "GGML_VK_MAX_NODES_PER_SUBMIT": "2000",
+                  "GGML_VK_ALLOW_GRAPHICS_QUEUE": "1"
+                },
+                "load_mode": "mmap"
+              }
+            }
+          }
+        }
       }
     },
     {

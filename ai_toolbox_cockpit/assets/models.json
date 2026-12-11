@@ -1340,6 +1340,74 @@
               }
             }
           ]
+        },
+        {
+          "id": "llama-cafonez-glm-5-3-flash-gorgon-gguf",
+          "name": "GLM-5.3 Flash \u00b7 Gorgon 192GB (3.84bpw)",
+          "repo": "cafonez/GLM-5.3-Flash-Gorgon-GGUF",
+          "revision": "7ce8c3507c2a361a08ac8e4047db42037fc1ee64",
+          "match_filename_patterns": [
+            "GLM-5.3-Flash-Q5K-IQ3S-*-of-00004.gguf"
+          ],
+          "recommended_pattern": "Q5K-IQ3S 3.84bpw (four shards)",
+          "download_bundles": {
+            "Q5K-IQ3S 3.84bpw (four shards)": [
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00001-of-00004.gguf",
+                "size_bytes": 44387865984
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00002-of-00004.gguf",
+                "size_bytes": 44191460800
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00003-of-00004.gguf",
+                "size_bytes": 43946693824
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00004-of-00004.gguf",
+                "size_bytes": 21593910272
+              }
+            ]
+          },
+          "vision_projector": {
+            "patterns": [
+              "GLM-5.3-Flash-mmproj-bf16.gguf"
+            ],
+            "repo": "avar6/GLM-5.3-Flash-BF16-gguf",
+            "default": true,
+            "size_bytes": 1164010144
+          },
+          "auxiliary_downloads": [
+            {
+              "name": "GLM-5.3 Flash BF16 vision projector",
+              "repo": "avar6/GLM-5.3-Flash-BF16-gguf",
+              "revision": "439e084af169d1ca351a129cc84f887228cd4fd8",
+              "role": "vision_projector",
+              "recommended_filename": "GLM-5.3-Flash-mmproj-bf16.gguf",
+              "recommended_pattern": "BF16 vision projector",
+              "description": "Vision projector from the GLM implementation author\u2019s linked GGUF release.",
+              "download_bundles": {
+                "BF16 vision projector": [
+                  {
+                    "path": "GLM-5.3-Flash-mmproj-bf16.gguf",
+                    "size_bytes": 1164010144
+                  }
+                ]
+              }
+            }
+          ],
+          "default_inference_profile": "Thinking (Effort: Max)",
+          "inference_profiles": {
+            "Thinking (Effort: Max)": {
+              "description": "Maximum reasoning effort.",
+              "args": "--reasoning on --chat-template-kwargs '{\"reasoning_effort\":\"max\",\"clear_thinking\":true}'"
+            },
+            "Non-thinking (Disable Reasoning)": {
+              "description": "Disable reasoning.",
+              "args": "--reasoning off --chat-template-kwargs '{\"enable_thinking\":false,\"clear_thinking\":true}'"
+            }
+          }
         }
       ]
     },

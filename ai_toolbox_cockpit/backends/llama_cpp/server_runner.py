@@ -21,7 +21,7 @@ def get_server_rdma_args(
         return []
     return container_rdma_args(engine, rdma_path)
 
-def build_server_cmd(engine: str, image: str, model_path: str, context_size: int, use_fa: bool, use_no_mmap: bool, custom_args: str, host: str = "localhost", port: str = "8080", ngl: int | None = None, hip_devices: str = "", platform_id: str = "", engine_args: list[str] = None, kv_cache_type: str = "", supports_load_mode: bool = False, api_key: str = "", vision_projector_path: str = "", draft_model_path: str = "", mtp_draft_model_path: str = "", batch_size: int | None = None, ubatch_size: int | None = None, parallel_sequences: int | None = None, load_mode: str = "", runtime_profile: str = "", engram_model_path: str = "") -> list[str]:
+def build_server_cmd(engine: str, image: str, model_path: str, context_size: int, use_fa: bool, use_no_mmap: bool, custom_args: str, host: str = "localhost", port: str = "8080", ngl: int | None = None, hip_devices: str = "", platform_id: str = "", engine_args: list[str] = None, kv_cache_type: str = "", supports_load_mode: bool = False, api_key: str = "", vision_projector_path: str = "", draft_model_path: str = "", mtp_draft_model_path: str = "", batch_size: int | None = None, ubatch_size: int | None = None, parallel_sequences: int | None = None, load_mode: str = "", runtime_profile: str = "", engram_model_path: str = "", environment: dict[str, str] | None = None) -> list[str]:
     from .model_manager import get_models_dir
     from .config import get_model_config
     config = get_model_config(model_path) or {}
@@ -111,6 +111,17 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
         engine, "run", "--rm", "-it", "--name", "llama-cockpit-server"
     ]
     cmd.extend(engine_args)
+
+    if environment:
+        import re
+        if not isinstance(environment, dict) or any(
+            not isinstance(key, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
+            or not isinstance(value, str) or "\x00" in value
+            for key, value in environment.items()
+        ):
+            raise ValueError("Server environment must contain valid variable names and string values.")
+        for key, value in sorted(environment.items()):
+            cmd.extend(["-e", f"{key}={value}"])
     
     if hip_devices:
         if runtime_profile.startswith("vulkan") or "vulkan" in image.lower():

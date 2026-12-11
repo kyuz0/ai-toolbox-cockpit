@@ -472,7 +472,7 @@ class LlamaCppServerPanel(BackendServerPanel):
         previous = projector_select.value
         projector_zone.styles.display = "block" if projector else "none"
         if projector:
-            matches = get_local_vision_projectors(path, projector["patterns"])
+            matches = get_local_vision_projectors(path, projector["patterns"], repo=projector.get("repo", ""))
             if projector.get("size_bytes"):
                 matches = [item for item in matches if item.stat().st_size == projector["size_bytes"]]
             key = (path, projector)
@@ -670,6 +670,8 @@ class LlamaCppServerPanel(BackendServerPanel):
         self.query_one("#llama-no-mmap", Checkbox).styles.display = (
             "none" if supports_load_mode else "block"
         )
+        if not supports_load_mode and "load_mode" in defaults:
+            self.query_one("#llama-no-mmap", Checkbox).value = defaults["load_mode"] == "none"
         self.query_one("#llama-load-mode", SearchableSelect).value = str(
             defaults.get("load_mode", "none")
         )
@@ -877,6 +879,7 @@ class LlamaCppServerPanel(BackendServerPanel):
                 platform_id=self.platform_id,
                 runtime_profile=toolbox.runtime_profile,
                 engine_args=list(profile.engine_args),
+                environment=get_recommended_server_defaults(toolbox, config).get("environment"),
                 kv_cache_type=kv_type,
                 supports_load_mode=toolbox.supports_load_mode,
                 api_key=self.query_one("#llama-api-key", Input).value,
