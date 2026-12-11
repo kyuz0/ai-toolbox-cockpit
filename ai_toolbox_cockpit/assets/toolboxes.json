@@ -843,7 +843,7 @@
             "recommended_use": {
               "platform_id": "strix-halo",
               "model_id": "llama-cafonez-glm-5-3-flash-gorgon-gguf",
-              "model_filename_pattern": "GLM-5.3-Flash-Q5K-IQ3S-*-of-00004.gguf",
+              "model_filename_pattern": "GLM-5.3-Flash-Q5K-IQ3S-*.gguf",
               "model_display_name": "GLM-5.3 Flash Q5K-IQ3S 3.84bpw",
               "message": "GLM-5.3 Flash text and image input on one 192GB Gorgon Halo.",
               "documentation_url": "https://huggingface.co/cafonez/GLM-5.3-Flash-Gorgon-GGUF",

@@ -5,12 +5,11 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-from textual.app import App
-from textual.widgets import Checkbox, Input
+from textual.widgets import Checkbox, Input, TabbedContent
 
 from ai_toolbox_cockpit.app import AiToolboxCockpitApp
 from ai_toolbox_cockpit.backends.llama_cpp.config import get_model_config
-from ai_toolbox_cockpit.backends.llama_cpp.model_manager import get_download_cmd, get_local_vision_projectors
+from ai_toolbox_cockpit.backends.llama_cpp.model_manager import get_download_cmd, get_local_vision_projectors, scan_local_models
 from ai_toolbox_cockpit.backends.llama_cpp.models import get_download_sources
 from ai_toolbox_cockpit.backends.llama_cpp.server import LlamaCppServerPanel
 from ai_toolbox_cockpit.backends.llama_cpp.server_runner import build_server_cmd
@@ -78,24 +77,31 @@ def test_glm_profile_ui_command_and_saved_context_override(tmp_path):
     projector.parent.mkdir()
     with projector.open('wb') as stream:
         stream.truncate(1164010144)
-    config = get_model_config(str(target))
-    assert config['id'] == MODEL
-
-    class TestApp(App):
-        CSS = AiToolboxCockpitApp.CSS
-        active_platform_id = 'strix-halo'
-        toolbox_catalog = load_toolbox_catalog()
-        def compose(self):
-            yield LlamaCppServerPanel(id='server')
+    with patch('ai_toolbox_cockpit.backends.llama_cpp.model_manager.get_models_dir', return_value=root):
+        inventory = scan_local_models()
+    assert len(inventory) == 1, 'The projector must not appear as a main model.'
+    model_path = inventory[0]['path']
+    assert '*-of-*' in model_path
+    assert get_model_config(model_path)['id'] == MODEL
 
     async def check():
-        with patch('ai_toolbox_cockpit.backends.llama_cpp.server.scan_local_models', return_value=[{'name': target.name, 'path': str(target)}]), patch('ai_toolbox_cockpit.backends.llama_cpp.server.get_model_config', return_value=config), patch('ai_toolbox_cockpit.backends.llama_cpp.config.get_model_config', return_value=config), patch('ai_toolbox_cockpit.backends.llama_cpp.model_manager.get_models_dir', return_value=root), patch('ai_toolbox_cockpit.backends.llama_cpp.server.detect_container_engines', return_value=[SimpleNamespace(value='podman')]):
-            app = TestApp()
+        with (
+            patch('ai_toolbox_cockpit.backends.llama_cpp.model_manager.get_models_dir', return_value=root),
+            patch('ai_toolbox_cockpit.backends.llama_cpp.server.detect_container_engines', return_value=[SimpleNamespace(value='podman')]),
+            patch('ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed'),
+            patch('ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update'),
+            patch('ai_toolbox_cockpit.app.load_active_platform', return_value='strix-halo'),
+            patch('ai_toolbox_cockpit.app.save_active_platform'),
+        ):
+            app = AiToolboxCockpitApp()
             async with app.run_test(size=(150, 70)) as pilot:
+                app.query_one(TabbedContent).active = 'tab-servers'
+                app.query_one('#server-backend-select', SearchableSelect).value = 'llama_cpp'
                 await pilot.pause()
                 app.query_one('#llama-image', SearchableSelect).value = TOOLBOX
                 await pilot.pause()
-                panel = app.query_one('#server', LlamaCppServerPanel)
+                panel = app.query_one(LlamaCppServerPanel)
+                assert app.query_one('#llama-model', SearchableSelect).value == model_path
                 assert app.query_one('#llama-launch-profile', SearchableSelect).value == 'glm53-gorgon'
                 assert app.query_one('#llama-projector', SearchableSelect).value == str(projector)
                 assert not app.query_one('#llama-no-mmap', Checkbox).value
@@ -105,6 +111,7 @@ def test_glm_profile_ui_command_and_saved_context_override(tmp_path):
                 await pilot.pause()
                 panel.refresh_model_inventory(); panel._apply_selected_launch_profile()
                 await pilot.pause()
+                assert app.query_one('#llama-model', SearchableSelect).value == model_path
                 assert app.query_one('#llama-context', Input).value == '2097152'
                 with patch.object(app, 'push_screen'):
                     panel.start_pressed()
@@ -117,8 +124,10 @@ def test_glm_profile_ui_command_and_saved_context_override(tmp_path):
                 with patch.object(app, 'suspend', return_value=nullcontext()), patch('ai_toolbox_cockpit.backends.llama_cpp.server.run_foreground_server'):
                     panel._start_confirmed(True)
                 assert get_backend_settings('llama_cpp')['context'] == '2097152'
-            restored = TestApp()
+            restored = AiToolboxCockpitApp()
             async with restored.run_test(size=(150, 70)) as pilot:
+                restored.query_one(TabbedContent).active = 'tab-servers'
+                restored.query_one('#server-backend-select', SearchableSelect).value = 'llama_cpp'
                 await pilot.pause()
                 assert restored.query_one('#llama-context', Input).value == '2097152'
     asyncio.run(check())

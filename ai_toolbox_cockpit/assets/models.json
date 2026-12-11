@@ -1347,7 +1347,7 @@
           "repo": "cafonez/GLM-5.3-Flash-Gorgon-GGUF",
           "revision": "7ce8c3507c2a361a08ac8e4047db42037fc1ee64",
           "match_filename_patterns": [
-            "GLM-5.3-Flash-Q5K-IQ3S-*-of-00004.gguf"
+          "GLM-5.3-Flash-Q5K-IQ3S-*.gguf"
           ],
           "recommended_pattern": "Q5K-IQ3S 3.84bpw (four shards)",
           "download_bundles": {
