@@ -2376,7 +2376,7 @@
       "name": "Strix Halo Engine Lab \u00b7 ROCm 10.1",
       "container_name": "strix-halo-engine-lab-rocm-10.1",
       "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c1940034b13982827e4b19dfe5baf9b4478155d3270bcf2e8fc64852ea45ae9d",
+      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:9461258083b77192ab2262e2769530e749fe342ecc5f61a14dd7191b0b72bb6a",
       "channel": "experimental",
       "maturity": "experimental",
       "description": "Native gfx1151 serving for DeepSeek V4.1 Flash 1017 over USB4 and Qwen3.8 Flash Next.",

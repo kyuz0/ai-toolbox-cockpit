@@ -65,7 +65,7 @@ def test_pair_preserves_runtime_groups_and_recommended_automatic_defaults(tmp_pa
     model = fixture_model(tmp_path)
     command = build(tmp_path, model, engine_args=['--group-add', 'video', '--group-add', 'render'])
     assert 'keep-groups' in command
-    assert command[command.index('strix-serve'):] [:7] == ['strix-serve', '--model', 'deepseek-v4.1-flash', '--profile', 'fast', '--asset', '/models/deepseek/main.gguf']
+    assert command[command.index('strix'):] [:8] == ['strix', 'serve', '--model', 'deepseek-v4.1-flash', '--profile', 'fast', '--asset', '/models/deepseek/main.gguf']
     assert command[command.index('--') + 1] == '--rank'
     for flag in ('--default-thinking', '--cache-profile', '--peer-timeout', '--connect-timeout', '--slots', '--dspark', '--dspark-vocab'):
         assert flag not in command
