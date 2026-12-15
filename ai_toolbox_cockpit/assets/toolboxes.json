@@ -2335,6 +2335,25 @@
       }
     },
     {
+      "id": "r9700-maya-rocm-10-0",
+      "backend": "maya",
+      "name": "Maya",
+      "container_name": "r9700-maya-rocm-10.0",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/amd-r9700-toolboxes:maya-rocm-10.0",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "DeepSeek-V4.1-Flash-1214 Maya-XS on four R9700 GPUs with DSpark and vision.",
+      "runtime_profile": "amd-rocm-keep-groups",
+      "toolbox_compatible": true,
+      "supports_load_mode": false,
+      "features": {
+        "interactive": "experimental",
+        "models": "experimental",
+        "server": "experimental"
+      }
+    },
+    {
       "id": "strix-halo-maya-rocm-10-0",
       "backend": "maya",
       "name": "maya-rocm-10.0",
@@ -2509,7 +2528,8 @@
         "r9700-radiance-rocm-10-1",
         "r9700-affinity-rocm-10-1",
         "r9700-hipfire-rocm-10-1",
-        "r9700-strata-rocm-10-1"
+        "r9700-strata-rocm-10-1",
+        "r9700-maya-rocm-10-0"
       ],
       "defaults": {
         "llama_cpp": "r9700-llama-rocm-10-0",
@@ -2518,7 +2538,8 @@
         "radiance": "r9700-radiance-rocm-10-1",
         "affinity": "r9700-affinity-rocm-10-1",
         "hipfire": "r9700-hipfire-rocm-10-1",
-        "strata": "r9700-strata-rocm-10-1"
+        "strata": "r9700-strata-rocm-10-1",
+        "maya": "r9700-maya-rocm-10-0"
       }
     },
     {

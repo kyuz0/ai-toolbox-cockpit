@@ -6716,6 +6716,56 @@
           "model_path": "Maya-S",
           "pack_directory": "Maya-S/cockpit-pack",
           "drafter": "dspark/dspark.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "name": "DeepSeek-V4.1-Flash-1214 \u00b7 Maya-XS \u00b7 IQ1_S + Q6_K Engram",
+          "family": "deepseek",
+          "platform_id": "r9700",
+          "repo": "peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF",
+          "revision": "af3e71e8120a88709a64417421ca52f06da39882",
+          "directory": "maya/deepseek1214-xs-af3e71e",
+          "files": [
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00001-of-00005.gguf",
+              "size_bytes": 47592530496
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00002-of-00005.gguf",
+              "size_bytes": 47886741408
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00003-of-00005.gguf",
+              "size_bytes": 21359426432
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00004-of-00005.gguf",
+              "size_bytes": 80641295472
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00005-of-00005.gguf",
+              "size_bytes": 80643503412
+            },
+            {
+              "path": "dspark/dspark-xs2.bin",
+              "size_bytes": 4251725568
+            },
+            {
+              "path": "dspark/dspark-xs2.json",
+              "size_bytes": 99146
+            },
+            {
+              "path": "vision/vision.bin",
+              "size_bytes": 970536960
+            },
+            {
+              "path": "vision/vision.json",
+              "size_bytes": 19786
+            }
+          ],
+          "model_path": "Maya-XS",
+          "pack_directory": "pack",
+          "drafter": "dspark/dspark-xs2.json"
         }
       ]
     },

@@ -27,6 +27,7 @@ class MayaModel:
     model_path: str
     pack_directory: str
     drafter: str | None = None
+    platform_id: str = "strix-halo"
 
     @classmethod
     def from_entry(cls, entry):
@@ -52,7 +53,13 @@ class MayaModel:
                 raise ValueError('DeepSeek requires the matched DSpark JSON and binary')
         elif drafter:
             raise ValueError('GLM uses its included MTP layer')
-        return cls(*(entry[k] for k in ('id', 'name', 'family', 'repo', 'revision', 'directory')), files, entry['model_path'], entry['pack_directory'], drafter)
+        platform = entry.get('platform_id', 'strix-halo')
+        if platform not in ('strix-halo', 'r9700'):
+            raise ValueError('Unknown Maya platform')
+        if platform == 'r9700' and (entry['family'] != 'deepseek' or
+                                    not {'vision/vision.json', 'vision/vision.bin'} <= paths):
+            raise ValueError('R9700 Maya needs DeepSeek and both vision files')
+        return cls(*(entry[k] for k in ('id', 'name', 'family', 'repo', 'revision', 'directory')), files, entry['model_path'], entry['pack_directory'], drafter, platform)
 
     @property
     def size_bytes(self):
