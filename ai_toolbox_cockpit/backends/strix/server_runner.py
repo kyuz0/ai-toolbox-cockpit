@@ -153,7 +153,7 @@ def build_server_cmd(*, engine: str, image: str, engine_args: list[str], platfor
                     '-v', f'{assets["dense"] / "aux/vocab"}:/models/deepseek/packs/vocab:ro']
         if 'draft' in assets:
             command += ['-v', f'{assets["draft"]}:/models/deepseek/{Path(model.assets["draft"].path).name}:ro']
-        command += [image, 'strix-serve', '--model', 'deepseek-v4.1-flash',
+        command += [image, 'strix', 'serve', '--model', 'deepseek-v4.1-flash',
                     '--profile', 'fast', '--asset', target]
         if options.rank == 0:
             command += ['--bind', '0.0.0.0', '--port', str(options.port)]

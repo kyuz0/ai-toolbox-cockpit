@@ -35,7 +35,7 @@ def scan_local_models() -> list[dict]:
                 # cannot be used as the main llama-server model.
                 # Speculative drafters are auxiliary models and are not
                 # standalone chat models.
-                if f.lower().startswith(("mmproj", "dspark-", "mtp-")) or "-mtp-" in f.lower():
+                if f.lower().startswith(("mmproj", "dspark-", "mtp-")) or "-mmproj" in f.lower() or "-mtp-" in f.lower():
                     continue
                 path = Path(root) / f
                 rel_path = path.relative_to(models_dir)
@@ -73,7 +73,7 @@ def get_local_dspark_models(patterns: list[str], default_pattern: str = "") -> l
 
 
 def get_local_vision_projectors(
-    model_path: str, patterns: list[str]
+    model_path: str, patterns: list[str], *, repo: str = ""
 ) -> list[Path]:
     """Find projector GGUFs downloaded alongside the selected model."""
     if not model_path or not patterns:
@@ -91,6 +91,10 @@ def get_local_vision_projectors(
         shard = re.fullmatch(r"(.+)-[0-9]{5}-of-[0-9]{5}\.gguf", file.name, re.IGNORECASE)
         if shard and shard.group(1).lower().endswith("-" + file.parent.name.lower()):
             roots.append(file.parent.parent)
+    if repo:
+        # Include only the explicitly declared auxiliary publisher's download roots.
+        root = get_models_dir()
+        roots.extend((root / repo.rsplit("/", 1)[-1], root / repo))
     projectors = {
         candidate
         for root in roots

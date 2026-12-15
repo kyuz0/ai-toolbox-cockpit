@@ -407,3 +407,41 @@ class AmdSelectedProfileTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertFalse(controls.query_one('#vllm-amd-draft_directory-row').display)
                 self.assertFalse(controls.query_one('#vllm-amd-draft_tokens-row').display)
+
+
+class DeepSeek1214ServerTests(IsolatedAsyncioTestCase):
+    async def test_installed_worker_uses_real_catalogue_and_preserves_context(self):
+        import tempfile
+        from pathlib import Path
+        from ai_toolbox_cockpit.catalog.loader import load_model_catalog, load_toolbox_catalog
+        from ai_toolbox_cockpit.backends.vllm.amd_1214 import MODEL
+
+        with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config, "HOME": config}), patch.object(VllmServerPanel, "on_mount"):
+            app = ServerApp()
+            app.toolbox_catalog = load_toolbox_catalog()
+            box = "strix-vllm-amd-usb4-1214"
+            entry, = (e for e in load_model_catalog().backends["vllm"].entries if e["id"] == MODEL)
+            path = Path(entry["download"]["directory"]).expanduser() / "rank1"
+            path.mkdir(parents=True)
+            (path / "strix_shard.json").write_text('{"rank": 1}')
+            async with app.run_test(size=(105, 44)) as pilot:
+                panel = app.query_one(VllmServerPanel)
+                panel._policy_by_id = {MODEL: entry}
+                for selector, values in (("#vllm-engine", [("Podman", "podman")]), ("#vllm-image", [("DeepSeek 1214", box)])):
+                    widget = panel.query_one(selector, SearchableSelect)
+                    widget.set_options(values)
+                    widget.value = values[0][1]
+                await pilot.pause()
+                panel._apply_model_policy(MODEL)
+                controls = panel.query_one(AmdPairControls)
+                self.assertTrue(controls.display)
+                self.assertEqual(panel.query_one("#vllm-local-model", Input).value, str(path))
+                for key, value in (("role", "worker"), ("speculation", "dspark"), ("prompt_token_details", "on")):
+                    self.assertEqual(controls.query_one("#vllm-amd-" + key, SearchableSelect).value, value)
+                context = controls.query_one("#vllm-amd-context", Input)
+                self.assertEqual(context.value, entry["ctx"])
+                self.assertEqual(context.value, "1048576")
+                self.assertEqual(float(controls.query_one("#vllm-amd-kv_cache_gib", Input).value), 3)
+                context.value = "2097152"
+                panel._apply_model_policy(MODEL)
+                self.assertEqual(context.value, "2097152")

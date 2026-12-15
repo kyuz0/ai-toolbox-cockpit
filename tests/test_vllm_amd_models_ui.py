@@ -204,3 +204,34 @@ class NativeModelsFlowTests(IsolatedAsyncioTestCase):
                     command = run.call_args.args[0]
                     assert command[command.index('--rank')+1] == '1'
                     assert run.call_args.kwargs['env']['HF_HUB_DISABLE_IMPLICIT_TOKEN'] == '1'
+
+
+class DeepSeek1214FlowTests(IsolatedAsyncioTestCase):
+    async def test_worker_download_uses_pinned_rank_and_automatic_draft(self):
+        from ai_toolbox_cockpit.backends.vllm import amd_1214
+        with tempfile.TemporaryDirectory() as temp, patch.dict('os.environ', {'XDG_CONFIG_HOME': temp}):
+            app = ModelsApp()
+            async with app.run_test(size=(105, 44)) as pilot:
+                panel = app.query_one(VllmModelPanel)
+                panel.select_engine('strix-vllm-amd-usb4-1214', 'vLLM-AMD USB4 · DeepSeek 1214')
+                await pilot.pause()
+                self.assertEqual(panel.selected_artifact()['id'], amd_1214.MODEL)
+                panel.query_one('#vllm-download-amd-role', SearchableSelect).value = '1'
+                await pilot.pause()
+                selected, rank, placement = panel._amd_acquisition(panel.selected_artifact())
+                self.assertEqual((rank, placement), (1, None))
+                self.assertEqual(sum(item['path'].startswith('strix-') for item in selected['download']['files']), 40)
+                self.assertFalse(panel.query_one('#vllm-prepare', Button).display)
+                self.assertFalse(panel.query_one('#vllm-engram', Button).display)
+                box = app.toolbox_catalog.toolboxes['strix-vllm-amd-usb4-1214']
+                with patch.object(amd_1214.subprocess, 'run') as run:
+                    path = amd_1214.prepare(Path(temp)/'model', 1, box.image)
+                    self.assertEqual(path.name, 'rank1')
+                    commands = [c.args[0] for c in run.call_args_list]
+                    self.assertEqual(len(commands), 4)
+                    self.assertTrue(all(box.image in c and '--device' not in c for c in commands))
+                    self.assertTrue(all(selected['revision'] in c for c in commands[:3]))
+                    self.assertIn('12-23', commands[1])
+                    self.assertIn('/models/dspark', commands[3])
+                    with self.assertRaises(ValueError):
+                        amd_1214.prepare(path.parent, 0, box.image)

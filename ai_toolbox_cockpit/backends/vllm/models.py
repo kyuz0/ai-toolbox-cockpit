@@ -1,6 +1,7 @@
 """vLLM Hugging Face catalogue, cache inventory, and artifact downloader and explorer."""
 
 from functools import partial
+from . import amd_1214
 import hashlib
 from pathlib import Path
 import json
@@ -118,12 +119,13 @@ class VllmModelPanel(BackendModelPanel):
             local_directory = entry.get("local_directory")
             if "download" in entry:
                 paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
+                paths = amd_1214.local_paths(entry, paths)
                 original = Path(paths.get("source", entry["download"]["directory"])).expanduser()
                 local_directory = paths.get("prepared", local_directory) if requires_preparation(entry) else paths.get("source", local_directory)
                 if entry.get("preparation") == AMD_PREPARATION:
                     try:
                         selected, rank, placement = self._amd_acquisition(entry)
-                        complete = not incomplete_files(selected, original)
+                        complete = not incomplete_files(selected, original / f"rank{rank}" if entry["id"] == amd_1214.MODEL else original)
                         cached = complete and bool(local_directory and self._amd_ready(Path(local_directory).expanduser(), rank, placement, model_id=entry["id"]))
                     except (OSError, ValueError):
                         cached = False
@@ -276,6 +278,8 @@ class VllmModelPanel(BackendModelPanel):
         rank = int(rank_text)
         value = self.query_one("#vllm-download-amd-placement", Input).value.strip() if selected else saved.get("placement", "")
         placement = Path(value).expanduser().resolve() if value else None
+        if entry["id"] == amd_1214.MODEL:
+            return amd_1214.rank_entry(entry, rank), rank, None
         return download_entry(entry, rank, placement), rank, placement
 
     @staticmethod
@@ -288,6 +292,10 @@ class VllmModelPanel(BackendModelPanel):
                                  local_address="192.0.2.1" if rank == 0 else "192.0.2.2", control_interface="eth0",
                                  profile_id=profile["profile_id"], speculation="baseline")
         try:
+            if model_id == amd_1214.MODEL:
+                from dataclasses import replace
+                validate_amd_checkpoint(directory, replace(options, speculation="dspark", draft_tokens=4))
+                return True
             validate_amd_checkpoint(directory, options)
             from .amd_acquisition import shard_placement
             selected = set(shard_placement(placement, profile=checkpoint_profile(profile["profile_id"]))[f"rank{rank}"])
@@ -325,6 +333,8 @@ class VllmModelPanel(BackendModelPanel):
             self.query_one("#vllm-prepare", Button).disabled = True
             self.query_one("#vllm-engram", Button).display = False
             return
+        paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
+        paths = amd_1214.local_paths(entry, paths)
         native = entry.get("preparation") == AMD_PREPARATION
         self.query_one("#vllm-amd-acquisition").display = native
         if native:
@@ -336,12 +346,17 @@ class VllmModelPanel(BackendModelPanel):
             role = self.query_one("#vllm-download-amd-role", SearchableSelect)
             placement = self.query_one("#vllm-download-amd-placement", Input)
             with role.prevent(SearchableSelect.Changed), placement.prevent(Input.Changed):
-                role.value = str(saved.get("rank", 0))
+                detected = amd_1214.prepared_rank(paths) if entry["id"] == amd_1214.MODEL else None
+                role.value = str(saved.get("rank", detected or 0))
                 placement.value = saved.get("placement", "")
-        paths = get_backend_settings("vllm").get("artifact_paths", {}).get(entry["id"], {})
         self.query_one("#vllm-download-directory", Input).value = paths.get("source", entry["download"]["directory"])
         self.query_one("#vllm-download-prepared", Input).value = paths.get("prepared", entry.get("local_directory", "")) if requires_preparation(entry) else ""
-        needs_preparation = requires_preparation(entry)
+        per_rank = entry["id"] == amd_1214.MODEL
+        self.query_one("#vllm-download-amd-placement", Input).parent.display = not per_rank
+        self.query_one("#vllm-download-directory-label", Label).update(
+            "1214 installation directory" if per_rank else "Original snapshot directory")
+        self.query_one("#vllm-download", Button).label = "Download and prepare" if per_rank else "Download / Repair"
+        needs_preparation = requires_preparation(entry) and not per_rank
         native_supported = native and entry["id"] in {'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4', 'vllm-amd-qwen38-flash-next-fp8', 'vllm-amd-glm53-flash-nvfp4'}
         self.query_one("#vllm-prepare", Button).disabled = (native and not native_supported) or not needs_preparation
         self.query_one("#vllm-prepare", Button).display = needs_preparation and (not native or native_supported)
@@ -367,7 +382,8 @@ class VllmModelPanel(BackendModelPanel):
             save_backend_settings("vllm", {"amd_acquisition": settings})
             try:
                 entry, rank, _ = self._amd_acquisition(entry)
-                extra = "Select the prepared checkpoint for this node."
+                extra = ("Includes this node’s shards, vision, Engram tables and DSpark. Requires Podman."
+                         if entry["id"] == amd_1214.MODEL else "Select the prepared checkpoint for this node.")
                 if entry["id"] == "vllm-amd-deepseek41-flash1017-native":
                     from .amd_engram import load_bundle
                     try:
@@ -384,16 +400,38 @@ class VllmModelPanel(BackendModelPanel):
             f"{entry['repo']} @ {entry['revision']} — {size / 1024**3:.2f} GiB. "
             + extra)
 
+    def _install_1214(self, directory, rank, image):
+        try:
+            with self.app.suspend():
+                prepared = amd_1214.prepare(directory, rank, image)
+                if not self._amd_ready(prepared, rank, model_id=amd_1214.MODEL):
+                    raise ValueError("The prepared 1214 rank or DSpark files did not pass validation.")
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            self.notify(str(error), severity="error")
+            return
+        paths = dict(get_backend_settings("vllm").get("artifact_paths", {}))
+        paths[amd_1214.MODEL] = {"source": str(directory), "prepared": str(prepared)}
+        save_backend_settings("vllm", {"artifact_paths": paths})
+        self.refresh_curated()
+        self.notify("DeepSeek 1214 and DSpark are ready.")
+
     @on(Button.Pressed, "#vllm-download")
     def download_pressed(self) -> None:
         entry = self.selected_artifact()
         if entry.get("preparation") == AMD_PREPARATION:
             try:
-                entry, _, _ = self._amd_acquisition(entry)
+                entry, rank, _ = self._amd_acquisition(entry)
             except (OSError, ValueError) as error:
                 self.notify(str(error), severity="error")
                 return
         directory = Path(self.query_one("#vllm-download-directory", Input).value).expanduser().resolve()
+        if entry["id"] == amd_1214.MODEL:
+            image = self.app.toolbox_catalog.toolboxes[entry["toolbox_ids"][0]].image
+            size = sum(f["size_bytes"] for f in entry["download"]["files"])
+            self.app.push_screen(ConfirmModal(
+                f"Download and prepare rank {rank} in {directory}? Allow {size / 1024**3:.1f} GiB plus toolbox and temporary space."),
+                lambda confirmed: self._install_1214(directory, rank, image) if confirmed else None)
+            return
         missing = incomplete_files(entry, directory)
         size = sum(item["size_bytes"] for item in entry["download"]["files"] if item["path"] in missing)
         space = disk_space_for_path(directory)

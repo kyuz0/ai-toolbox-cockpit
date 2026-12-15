@@ -19,6 +19,8 @@ The cockpit does not pretend these backends are interchangeable. Each backend ow
 
 Ciru's Qwen4-35B-A3B MASTERCLASS package is available under **Models → Loom**. Its Strix Halo profile selects the custom G4 weights, Q8 PLE, BF16 vision projector and MTP3, with eight serving rows, elastic backing and a 110 GB memory budget. The profile configures 1,048,576 tokens. The native test processed 1,046,574 uncached input tokens and generated 256. Chat clients can request high thinking with `reasoning_effort: "high"`.
 
+GLM-5.3 Flash has a **Gorgon 192GB** profile under **Server → llama.cpp → ROCmFPX Vulkan**. Models offers the pinned cafonez Q5K-IQ3S four-shard bundle and the author-linked BF16 vision projector. The profile uses one GPU, one concurrent request, sampled maximum reasoning and plain decoding. Its 131,072-token default was exercised with 130,816 uncached input tokens and 256 generated tokens, with the vision projector loaded.
+
 ## Install
 
 Install the current GitHub version in an isolated environment:

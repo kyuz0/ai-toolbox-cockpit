@@ -1340,6 +1340,74 @@
               }
             }
           ]
+        },
+        {
+          "id": "llama-cafonez-glm-5-3-flash-gorgon-gguf",
+          "name": "GLM-5.3 Flash \u00b7 Gorgon 192GB (3.84bpw)",
+          "repo": "cafonez/GLM-5.3-Flash-Gorgon-GGUF",
+          "revision": "7ce8c3507c2a361a08ac8e4047db42037fc1ee64",
+          "match_filename_patterns": [
+          "GLM-5.3-Flash-Q5K-IQ3S-*.gguf"
+          ],
+          "recommended_pattern": "Q5K-IQ3S 3.84bpw (four shards)",
+          "download_bundles": {
+            "Q5K-IQ3S 3.84bpw (four shards)": [
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00001-of-00004.gguf",
+                "size_bytes": 44387865984
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00002-of-00004.gguf",
+                "size_bytes": 44191460800
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00003-of-00004.gguf",
+                "size_bytes": 43946693824
+              },
+              {
+                "path": "GLM-5.3-Flash-Q5K-IQ3S-00004-of-00004.gguf",
+                "size_bytes": 21593910272
+              }
+            ]
+          },
+          "vision_projector": {
+            "patterns": [
+              "GLM-5.3-Flash-mmproj-bf16.gguf"
+            ],
+            "repo": "avar6/GLM-5.3-Flash-BF16-gguf",
+            "default": true,
+            "size_bytes": 1164010144
+          },
+          "auxiliary_downloads": [
+            {
+              "name": "GLM-5.3 Flash BF16 vision projector",
+              "repo": "avar6/GLM-5.3-Flash-BF16-gguf",
+              "revision": "439e084af169d1ca351a129cc84f887228cd4fd8",
+              "role": "vision_projector",
+              "recommended_filename": "GLM-5.3-Flash-mmproj-bf16.gguf",
+              "recommended_pattern": "BF16 vision projector",
+              "description": "Vision projector from the GLM implementation author\u2019s linked GGUF release.",
+              "download_bundles": {
+                "BF16 vision projector": [
+                  {
+                    "path": "GLM-5.3-Flash-mmproj-bf16.gguf",
+                    "size_bytes": 1164010144
+                  }
+                ]
+              }
+            }
+          ],
+          "default_inference_profile": "Thinking (Effort: Max)",
+          "inference_profiles": {
+            "Thinking (Effort: Max)": {
+              "description": "Maximum reasoning effort.",
+              "args": "--reasoning on --chat-template-kwargs '{\"reasoning_effort\":\"max\",\"clear_thinking\":true}'"
+            },
+            "Non-thinking (Disable Reasoning)": {
+              "description": "Disable reasoning.",
+              "args": "--reasoning off --chat-template-kwargs '{\"enable_thinking\":false,\"clear_thinking\":true}'"
+            }
+          }
         }
       ]
     },
@@ -3055,6 +3123,57 @@
               {
                 "path": "vocab.json",
                 "size_bytes": 6722759
+              }
+            ]
+          }
+        },
+        {
+          "id": "vllm-amd-deepseek41-flash1214-native",
+          "name": "DeepSeek V4.1 Flash 1214 MXFP4/MXFP8",
+          "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+          "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
+          "requires_local_model": true,
+          "requires_preparation": true,
+          "preparation": "vllm-amd-deepseek-native",
+          "local_directory": "~/models/vllm-amd/deepseek1214-1589ebaa/rank0",
+          "toolbox_ids": [
+            "strix-vllm-amd-usb4-1214"
+          ],
+          "trust_remote": true,
+          "valid_tp": [
+            2
+          ],
+          "attention_backend": null,
+          "attention_backend_label": "Native DeepSeek MLA",
+          "ctx": "1048576",
+          "default_max_num_seqs": 2,
+          "extra_flags": [],
+          "download": {
+            "directory": "~/models/vllm-amd/deepseek1214-1589ebaa",
+            "files": [
+              {
+                "path": "chat_template.jinja",
+                "size_bytes": 17077
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 3311
+              },
+              {
+                "path": "tokenizer.json",
+                "size_bytes": 6367257
+              },
+              {
+                "path": "tokenizer_config.json",
+                "size_bytes": 801
+              },
+              {
+                "path": "encoding/encoding.py",
+                "size_bytes": 43858
+              },
+              {
+                "path": "vision.safetensors",
+                "size_bytes": 970564736
               }
             ]
           }

@@ -125,7 +125,7 @@ class AmdPairControls(Vertical):
         self.query_one("#vllm-amd-image_limit", Input).tooltip = "Set 0 for text-only requests."
         self._update_enabled()
 
-    def select_model(self, model_id: str):
+    def select_model(self, model_id: str, directory: str = ""):
         if self.model_id == model_id:
             self._fill_acquired_draft()
             self._refresh_automatic_role()
@@ -140,11 +140,14 @@ class AmdPairControls(Vertical):
         saved = settings.get('amd_nodes', {}).get(model_id, {})
         self._detected_values = dict(settings.get('amd_detected_values', {}).get(model_id, {}))
         rank = prepared_rank(settings.get('artifact_paths', {}).get(model_id, {}))
+        if rank is None and self.profile_id == "ds411214":
+            rank = prepared_rank({"prepared": directory})
         if rank is None:
             rank = acquisition.get('rank')
         draft_id = profile.get('draft_model_id')
         draft_path = settings.get('artifact_paths', {}).get(draft_id, {}).get('source', '') if draft_id else ''
         values = {**DEFAULTS, **profile_defaults(self.profile_id), "context": profile.get("qualified_context", profile_defaults(self.profile_id)["context"]), "role": "worker" if rank == 1 else "head",
+                  'prompt_token_details': 'on' if self.profile_id == 'ds411214' else DEFAULTS['prompt_token_details'],
                   'draft_directory': draft_path,
                   **saved}
         if 'role' not in saved or saved.get('role') == self._detected_values.get('role'):

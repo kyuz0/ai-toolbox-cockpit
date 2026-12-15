@@ -198,3 +198,27 @@ def test_deepseek_image_control_uses_requested_default_and_preserves_overrides(l
     for limit in (128,0,32,256):
         argv=command(layout,replace(opts,image_limit=limit))
         assert json.loads(argv[argv.index("--limit-mm-per-prompt")+1])=={"image":limit}
+
+
+@pytest.mark.parametrize("role,rank", [("head", 0), ("worker", 1)])
+def test_official_1214_separate_rank_draft(layout, role, rank):
+    from ai_toolbox_cockpit.backends.vllm.amd_profiles import profile_for_model
+    from ai_toolbox_cockpit.backends.vllm.amd_1214 import MODEL
+    from ai_toolbox_cockpit.catalog.loader import load_toolbox_catalog
+
+    profile = profile_for_model(MODEL)
+    boxes = load_toolbox_catalog().toolboxes
+    box = boxes["strix-vllm-amd-usb4-1214"]
+    assert box.backend_config["supported_model_ids"] == [MODEL]
+    assert box.image != boxes["strix-vllm-amd-usb4"].image
+    opts = AmdNodeOptions(role=role, coordinator="192.0.2.10", local_address=f"192.0.2.{10+rank}",
+                          profile_id=profile["profile_id"], control_interface="eth0", context=2097152)
+    args = command(layout, opts)
+    assert args[args.index("--max-model-len")+1] == "2097152"
+    assert "VLLM_STRIX_DS41_REPLAY=2" in args
+    assert "/data/dspark:/models/dspark:ro" in args
+    assert json.loads(args[args.index("--override-generation-config")+1]) == {"temperature": .6, "top_p": .95}
+    assert json.loads(args[args.index("--speculative-config")+1]) == {
+        "method": "dspark", "model": "/models/dspark", "num_speculative_tokens": 4,
+        "enable_adaptive_verification": True}
+    assert args[args.index("--node-rank")+1] == str(rank)

@@ -145,6 +145,13 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             if download["role"] not in {"mtp", "vision_projector", "dspark", "engram"}:
                 raise CatalogError(f"{download_context}.role is unsupported")
             _validate_llama_download_bundles(download, download_context)
+        projector = entry.get("vision_projector") or {}
+        if "repo" in projector:
+            repo = projector["repo"]
+            if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*", repo):
+                raise CatalogError(f"{context}.vision_projector.repo must identify a Hugging Face repository")
+            if not any(item.get("repo") == repo and item.get("role") == "vision_projector" for item in auxiliary_downloads):
+                raise CatalogError(f"{context}.vision_projector.repo needs a matching auxiliary download")
         engram = entry.get("engram")
         if engram is not None:
             if not isinstance(engram, dict):
@@ -680,13 +687,20 @@ def _validate_llama_toolbox_backend_config(
     unknown = set(defaults).difference({
         "context_size", "batch_size", "ubatch_size", "gpu_layers",
         "parallel_sequences", "kv_cache_type", "load_mode",
-        "flash_attention", "extra_args", "hip_devices", "mtp_enabled", "mtp",
+        "flash_attention", "extra_args", "hip_devices", "mtp_enabled", "mtp", "environment",
     })
     if unknown:
         raise CatalogError(
             f"{context}.recommended_use.server_defaults has unsupported settings: "
             f"{', '.join(sorted(unknown))}"
         )
+    environment = defaults.get("environment", {})
+    if not isinstance(environment, dict) or any(
+        not isinstance(key, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", key)
+        or not isinstance(value, str) or "\x00" in value
+        for key, value in environment.items()
+    ):
+        raise CatalogError(f"{context}.recommended_use.server_defaults.environment must map valid variable names to strings")
     for key in ("context_size", "batch_size", "ubatch_size", "parallel_sequences"):
         value = defaults.get(key)
         if value is not None and (not isinstance(value, int) or value <= 0):

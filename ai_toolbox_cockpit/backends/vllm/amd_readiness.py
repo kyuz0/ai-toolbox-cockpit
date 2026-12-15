@@ -82,6 +82,13 @@ def validate_amd_checkpoint(directory: Path, options: AmdNodeOptions, *,
     root = directory.expanduser().resolve()
     spec = profile if profile is not None else checkpoint_profile(options.profile_id)
     try:
+        if options.profile_id == "ds411214":
+            rank_info = _read_json(_contained(root, "strix_shard.json"))
+            if (rank_info["repo"], rank_info["revision"], rank_info["rank"], rank_info["rows0"]) != (
+                spec["repository"], spec["revision"], options.rank, 1056
+            ):
+                raise ValueError("Select the matching 1214 checkpoint for this node.")
+            spec = spec["ranks"][options.rank]
         for name, digest in spec["expected_metadata"].items():
             path = _contained(root, name)
             _regular(path)
@@ -125,6 +132,28 @@ def validate_amd_checkpoint(directory: Path, options: AmdNodeOptions, *,
                 peer += 1
         if peer != len(remote):
             raise ValueError("The peer shard map contains an unused entry.")
+        if options.profile_id == "ds411214":
+            if peer:
+                raise ValueError("Each 1214 node needs all of its local rank shards.")
+            manifest = _contained(root, "engram/engram_manifest.json")
+            if hashlib.sha256(manifest.read_bytes()).hexdigest() != spec["engram_manifest_sha256"]:
+                raise ValueError("Prepare the 1214 Engram tables for this node.")
+            for name, size in spec["engram_sizes"].items():
+                if _regular(_contained(root, "engram/" + name)) != size:
+                    raise ValueError(f"Incomplete 1214 Engram table: {name}")
+            if options.speculation == "dspark":
+                draft = _contained(root.parent, "dspark")
+                data = _contained(draft, "model.safetensors.index.json").read_bytes()
+                if hashlib.sha256(data).hexdigest() != spec["draft_index_sha256"]:
+                    raise ValueError("Prepare the 1214 DSpark index for this node.")
+                links = set(json.loads(data)["weight_map"].values())
+                links.update({"config.json", "tokenizer.json", "tokenizer_config.json",
+                              "chat_template.jinja", "encoding", "strix_shard.json"})
+                for name in links:
+                    link = draft / name
+                    if not link.is_symlink() or link.readlink() != Path("/models/deepseek") / name:
+                        raise ValueError(f"Incorrect 1214 DSpark link: {name}")
+            return AmdCheckpointReady(local, 0, False, 0)
         if options.profile_id != "ds41":
             if options.speculation == "dspark":
                 if draft_directory is None:

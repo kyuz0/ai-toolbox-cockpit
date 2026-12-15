@@ -835,6 +835,38 @@
         "interactive": "supported",
         "server": "supported",
         "models": "supported"
+      },
+      "backend_config": {
+        "launch_profiles": {
+          "glm53-gorgon": {
+            "name": "GLM-5.3 Flash \u00b7 Gorgon 192GB",
+            "recommended_use": {
+              "platform_id": "strix-halo",
+              "model_id": "llama-cafonez-glm-5-3-flash-gorgon-gguf",
+              "model_filename_pattern": "GLM-5.3-Flash-Q5K-IQ3S-*.gguf",
+              "model_display_name": "GLM-5.3 Flash Q5K-IQ3S 3.84bpw",
+              "message": "GLM-5.3 Flash text and image input on one 192GB Gorgon Halo.",
+              "documentation_url": "https://huggingface.co/cafonez/GLM-5.3-Flash-Gorgon-GGUF",
+              "server_defaults": {
+                "context_size": 131072,
+                "batch_size": 2048,
+                "ubatch_size": 1024,
+                "parallel_sequences": 1,
+                "gpu_layers": 999,
+                "flash_attention": true,
+                "hip_devices": "0",
+                "mtp_enabled": false,
+                "extra_args": "--jinja --temp 0.7 --top-p 0.95",
+                "environment": {
+                  "GGML_VK_DISABLE_GRAPH_OPTIMIZE": "1",
+                  "GGML_VK_MAX_NODES_PER_SUBMIT": "2000",
+                  "GGML_VK_ALLOW_GRAPHICS_QUEUE": "1"
+                },
+                "load_mode": "mmap"
+              }
+            }
+          }
+        }
       }
     },
     {
@@ -2340,6 +2372,34 @@
       }
     },
     {
+      "id": "strix-vllm-amd-usb4-1214",
+      "backend": "vllm",
+      "name": "vLLM-AMD USB4 \u00b7 DeepSeek 1214",
+      "container_name": "vllm-amd-usb4-1214",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:ea7bc6a4b4310eecc66c9f14667f6ce7a66d1e386d579de48a3efabd8318d1fb",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "DeepSeek V4.1 Flash 1214 on two 192 GB Gorgon Halo nodes with two USB4 cables.",
+      "runtime_profile": "amd-rocm-keep-groups",
+      "features": {
+        "interactive": "unavailable",
+        "server": "experimental",
+        "models": "experimental"
+      },
+      "backend_config": {
+        "checkpoint_preparation": "vllm-amd-deepseek-native",
+        "engine_selector": {
+          "id": "vllm-amd-1214",
+          "label": "vLLM-AMD USB4 \u00b7 DeepSeek 1214"
+        },
+        "supported_model_ids": [
+          "vllm-amd-deepseek41-flash1214-native"
+        ]
+      },
+      "toolbox_compatible": false
+    },
+    {
       "id": "strix-vllm-amd-usb4",
       "backend": "vllm",
       "name": "vLLM-AMD USB4",
@@ -2376,7 +2436,7 @@
       "name": "Strix Halo Engine Lab \u00b7 ROCm 10.1",
       "container_name": "strix-halo-engine-lab-rocm-10.1",
       "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c1940034b13982827e4b19dfe5baf9b4478155d3270bcf2e8fc64852ea45ae9d",
+      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:9461258083b77192ab2262e2769530e749fe342ecc5f61a14dd7191b0b72bb6a",
       "channel": "experimental",
       "maturity": "experimental",
       "description": "Native gfx1151 serving for DeepSeek V4.1 Flash 1017 over USB4 and Qwen3.8 Flash Next.",
@@ -2418,6 +2478,7 @@
         "strix-halo-loom-rocm-10-0",
         "strix-halo-radiance-rocm-10-1",
         "strix-vllm-amd-usb4",
+        "strix-vllm-amd-usb4-1214",
         "strix-halo-engine-lab-rocm-10-1"
       ],
       "defaults": {
