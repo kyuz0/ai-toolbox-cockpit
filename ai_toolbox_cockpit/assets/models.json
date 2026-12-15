@@ -1575,6 +1575,34 @@
           "id": "ds4-glm-5-3-flash-vision-encoder-gguf"
         },
         {
+          "id": "ds4-deepseek-v4-1-flash-1214-iq2-xxs-q2-k-imatrix-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 IQ2_XXS/Q2_K (192 GB, resident)",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "antirez/deepseek-v4.1-flash-gguf",
+          "revision": "d87feb39c0e0011be15f59f6c0b528b6f796f313",
+          "filename": "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf",
+          "artifact_role": "main",
+          "size_gb": 365.713686528,
+          "recommended": false,
+          "sha256": "72090daaef7e4337a7a2800cb9cc5a4293feadac97215a7bae8746ee4bc474c9",
+          "server_defaults": {
+            "standalone_ctx": 262144,
+            "ssd_streaming": false
+          }
+        },
+        {
+          "id": "ds4-deepseek-v4-1-flash-1214-dspark-mxfp4-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 DSpark MXFP4 drafter",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "kyuz0/deepseek-v4.1-flash-gguf",
+          "revision": "7f02dc007e11207c79cffd3d1be61b2277cacbe3",
+          "filename": "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf",
+          "artifact_role": "dspark_support",
+          "size_gb": 7.966294016,
+          "recommended": false,
+          "sha256": "26067794a2502739e0195c5c6d3b1c8fd8af4ba493d84427df9a1518f13b05ad"
+        },
+        {
           "name": "DeepSeek V4.1 Flash 1017 \u2014 Q2",
           "family": "deepseek-v4.1-flash-1017",
           "repo": "kyuz0/deepseek-v4.1-flash-gguf",
@@ -1741,6 +1769,13 @@
           },
           "glm-5.3-flash": {
             "standalone_ctx": 262144
+          },
+          "deepseek-v4.1-flash-1214": {
+            "dspark_enabled": true,
+            "dspark_support_filename": "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf",
+            "dspark_confidence_auto": true,
+            "v41_decoder_swa_bounded_replay": true,
+            "rocm_mxfp4": true
           },
           "deepseek-v4.1-flash-1017": {
             "dspark_enabled": true,

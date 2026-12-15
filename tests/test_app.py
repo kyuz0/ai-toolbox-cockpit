@@ -1210,6 +1210,78 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 self.assertEqual(confidence_label.region.x, confidence_control.region.x)
                 self.assertLess(confidence_label.region.y, confidence_control.region.y)
 
+    async def test_ds4_1214_downloads_and_resident_native_dspark(self) -> None:
+        from ai_toolbox_cockpit.backends.ds4.server import Ds4ServerPanel
+
+        main = "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf"
+        draft = "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf"
+        old = "DeepSeek-V4.1-Flash-1017-DSpark-MXFP4.gguf"
+        inventory = [{"name": name, "path": "/models/" + name} for name in ("DeepSeek-V4.1-Flash-1017-Q2.gguf", main, old)]
+        with (
+            patch("ai_toolbox_cockpit.app.load_active_platform", return_value="strix-halo"),
+            patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed", return_value=None),
+            patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update", return_value=None),
+            patch("ai_toolbox_cockpit.app.available_update", return_value=None),
+            patch("ai_toolbox_cockpit.backends.llama_cpp.server.scan_local_models", return_value=[]),
+            patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=inventory),
+            patch("ai_toolbox_cockpit.backends.ds4.server_runner.get_models_dir", return_value="/models"),
+            patch("ai_toolbox_cockpit.backends.ds4.server.detect_container_engines", return_value=[ContainerEngine.PODMAN]),
+        ):
+            app = AiToolboxCockpitApp()
+            async with app.run_test(size=(200, 70)) as pilot:
+                downloads = app.query_one("#ds4-download-model", SearchableSelect)
+                manager = app.query_one("#model-panel-ds4")
+                for repo, filename, revision in (
+                    ("antirez/deepseek-v4.1-flash-gguf", main, "d87feb39c0e0011be15f59f6c0b528b6f796f313"),
+                    ("kyuz0/deepseek-v4.1-flash-gguf", draft, "7f02dc007e11207c79cffd3d1be61b2277cacbe3"),
+                ):
+                    key = repo + "::" + filename
+                    self.assertIn(key, [value for _, value in downloads._get_filtered()])
+                    downloads.value = key
+                    with patch.object(app, "push_screen"):
+                        manager.download_pressed()
+                    self.assertEqual(manager._pending_revision, revision)
+
+                app.query_one(TabbedContent).active = "tab-servers"
+                app.query_one("#server-backend-select", SearchableSelect).value = "ds4"
+                await pilot.pause()
+                panel = app.query_one(Ds4ServerPanel)
+                panel.query_one("#ds4-model", SearchableSelect).value = "/models/" + main
+                await pilot.pause()
+                enabled = panel.query_one("#ds4-dspark-enabled", Checkbox)
+                self.assertTrue(enabled.disabled)
+                self.assertIn(draft, panel.query_one("#ds4-dspark-note", Static).render().plain)
+                inventory.append({"name": draft, "path": "/models/" + draft})
+                panel.refresh_model_inventory()
+                await pilot.pause()
+                self.assertTrue(enabled.value)
+                self.assertEqual(panel.query_one("#ds4-dspark-model", SearchableSelect).value, "/models/" + draft)
+                with patch.object(app, "push_screen"):
+                    panel.start_pressed()
+                cmd = panel._pending_command
+                self.assertEqual(cmd[cmd.index("-m") + 1], "/models/" + main)
+                self.assertEqual(cmd[cmd.index("--mtp-model") + 1], "/models/" + draft)
+                self.assertEqual(cmd[cmd.index("--ctx") + 1], "262144")
+                for flag in ("--dspark", "DS4_ENABLE_V41_DECODER_SWA_BOUNDED_REPLAY=1",
+                             "DS4_ROCM_ENABLE_MXFP4_TILE4=1", "DS4_ROCM_MXFP4_DOWN_RGROUP=4"):
+                    self.assertIn(flag, cmd)
+                self.assertNotIn("--dspark-confidence", cmd)
+                self.assertFalse(any(arg.startswith("--ssd") for arg in cmd))
+                panel.query_one("#ds4-context", Input).value = "2097152"
+                panel.query_one("#ds4-dspark-confidence", Input).value = "0.7"
+                panel.refresh_model_inventory()
+                await pilot.pause()
+                with patch.object(app, "push_screen"):
+                    panel.start_pressed()
+                cmd = panel._pending_command
+                self.assertEqual(cmd[cmd.index("--ctx") + 1], "2097152")
+                self.assertEqual(cmd[cmd.index("--dspark-confidence") + 1], "0.7")
+                panel.query_one("#ds4-dspark-model", SearchableSelect).value = "/models/" + old
+                with patch.object(panel, "notify") as notify, patch.object(app, "push_screen") as push:
+                    panel.start_pressed()
+                self.assertIn(draft, notify.call_args.args[0])
+                push.assert_not_called()
+
     async def test_ds4_1017_selects_its_own_draft_and_bounded_replay(self) -> None:
         from ai_toolbox_cockpit.backends.ds4.server import Ds4ServerPanel
 

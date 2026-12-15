@@ -187,7 +187,7 @@ Server actions are enabled. Starting a server shows its generated command, suspe
 - `vllm.models`: Hugging Face repository IDs plus the launcher defaults imported from the vLLM toolbox;
 - `comfyui.bundles`: workflow/model families, variant choices, and the toolbox downloader script used by `model_manager`.
 
-The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, three Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
+The shipped catalog currently contains 35 llama.cpp repositories, 27 DS4 artifacts, five Gufo bundles, three Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
 
 llama.cpp, DS4, and Gufo downloads are explicit, confirmed Hugging Face CLI operations. A llama.cpp model can also declare auxiliary downloads, such as a fork-specific MTP sidecar repository, without presenting the sidecar as a standalone main model. The curated R9700 vLLM artifacts have explicit download/repair actions in Models; other vLLM repositories can download from Hub when `vllm serve` resolves them. ComfyUI downloads are delegated to the image's workflow-aware manager because one workflow may require several checkpoints, encoders, VAEs, and LoRAs.
 
@@ -226,6 +226,23 @@ is the tested runtime; Docker command generation is supported but GPU validation
 is pending. More sequences or changed memory settings are outside the tested
 64 GB profile. Temperature, output length and thinking are per-request settings.
 Vision recognized test shapes but did not always return strict unfenced JSON.
+
+### DeepSeek V4.1 Flash 1214 on a single 192 GB Strix Halo
+
+In **Models → DwarfStar (ds4)**, search for **1214** and download both files
+into the same models directory (about 374 GB total).
+
+- [IQ2_XXS/Q2_K main model](https://huggingface.co/antirez/deepseek-v4.1-flash-gguf/blob/d87feb39c0e0011be15f59f6c0b528b6f796f313/DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf)
+- [1214 MXFP4 DSpark drafter](https://huggingface.co/kyuz0/deepseek-v4.1-flash-gguf/blob/7f02dc007e11207c79cffd3d1be61b2277cacbe3/DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf)
+
+In **Server Mode → DwarfStar (ds4)**, select the 1214 main model and
+**Standalone**. The 262,144-token profile keeps experts in memory, enables
+bounded replay and selects the matching drafter. Leave confidence on **Auto**
+to let DwarfStar schedule drafts. If the drafter is missing, download it and
+rescan the directory. SSD expert streaming is off.
+
+This profile serves text. The ROCm 10.0 toolbox accepts the original V4.1
+vision encoder revision, which has different weights from the 1214 encoder.
 
 ### DeepSeek V4.1 Flash Q2 on Strix Halo
 
