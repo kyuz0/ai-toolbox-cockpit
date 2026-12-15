@@ -5896,6 +5896,87 @@
           "default_vision": true
         },
         {
+          "id": "gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 UD-IQ2_XXS \u00b7 DSpark",
+          "family": "DeepSeek V4.1 Flash",
+          "quant": "UD-IQ2_XXS + Q5_K Engram",
+          "repo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+          "revision": "d84dcdef7b153330554f89c54070152486b12b8f",
+          "directory": "gufo-deepseek41-1214-d84dcdef",
+          "model_path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf",
+          "served_model_name": "deepseek-v4.1-flash-gufo",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "server_defaults": {
+            "max_tokens": -1
+          },
+          "files": [
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf",
+              "size_bytes": 5782365,
+              "sha256": "a8c9b1b8f47f2fbc3075988a8018fc18a65bb927c86aad9315143db7c36544d0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00002-of-00006.gguf",
+              "size_bytes": 49955898528,
+              "sha256": "65de4f0f898ee8068f0817e8114f999dea63f4e06d51438632f0251a0f5627b0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00003-of-00006.gguf",
+              "size_bytes": 49950677152,
+              "sha256": "bc677326ac1815424a424648bba16b00c9af13b1282c3ba9f45067f1265dd993"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00004-of-00006.gguf",
+              "size_bytes": 48971472032,
+              "sha256": "0ecbbb359fd4a513054055601ecd1b10b45d4fd8919960495f9aadeb7aafedb0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00005-of-00006.gguf",
+              "size_bytes": 16419623840,
+              "sha256": "0ad37bcc349a6b025b689431a88cf6c90e60b2e7aa1649ba186225444c588773"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00006-of-00006.gguf",
+              "size_bytes": 135172021792,
+              "sha256": "f3bc6fdadc2a644899973fe3360753b521cf709faf2cf3b3d6ab8aea2efdc78e"
+            }
+          ],
+          "speculation": {
+            "mode": "dspark",
+            "repo": "Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF",
+            "revision": "8b218357ba980f6f20a235683ab4084b402a58a3",
+            "directory": "gufo-deepseek41-1214-d84dcdef",
+            "path": "DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf",
+            "size_bytes": 4923041440,
+            "sha256": "8c7f297ec5675c5c722c898ee9ce8370922012cc3c12aef7f829914a16ed034c"
+          },
+          "image_pin": {
+            "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
+            "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c46e787493303fd15622daae55e8359128ab065ee23b90ebb0848c50e25d318a"
+          },
+          "sampling_defaults": {
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "top_k": 0,
+            "min_p": 0.0,
+            "repeat_penalty": 1.0,
+            "presence_penalty": 0.0,
+            "frequency_penalty": 0.0,
+            "preserve_thinking": "on"
+          },
+          "vision": {
+            "repo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+            "revision": "d84dcdef7b153330554f89c54070152486b12b8f",
+            "directory": "gufo-deepseek41-1214-d84dcdef",
+            "path": "mmproj-BF16.gguf",
+            "size_bytes": 972208288,
+            "sha256": "22fac260c90f56b49f7395c53a039670e18c8add620fbc295419919d8aacf346"
+          },
+          "default_vision": true,
+          "tested_input_tokens": 1048320
+        },
+        {
           "id": "gufo-deepseek-v41-flash-1017-ud-iq2xxs-dspark",
           "name": "DeepSeek V4.1 Flash 1017 \u2014 UD-IQ2_XXS \u00b7 DSpark",
           "family": "DeepSeek V4.1 Flash",
