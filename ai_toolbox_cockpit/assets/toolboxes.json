@@ -2377,7 +2377,7 @@
       "name": "vLLM-AMD USB4 \u00b7 DeepSeek 1214",
       "container_name": "vllm-amd-usb4-1214",
       "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:ea7bc6a4b4310eecc66c9f14667f6ce7a66d1e386d579de48a3efabd8318d1fb",
+      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:bdcaff8709a8f83f18cc26f639aa82d1970389f692e2401a5e3a8569f61a1278",
       "channel": "experimental",
       "maturity": "experimental",
       "description": "DeepSeek V4.1 Flash 1214 on two 192 GB Gorgon Halo nodes with two USB4 cables.",

@@ -2,7 +2,7 @@
   "ds411214": {
     "model_id": "vllm-amd-deepseek41-flash1214-native",
     "profile_id": "ds411214",
-    "plugin_revision": "0374aa7ce7fb6b0b871119da03d72848928713ef",
+    "plugin_revision": "0d4018f0e64c4de53d3f507740dc098af8cacccb",
     "name": "deepseek-v4.1-flash-strix",
     "served_name": "deepseek-v4.1-flash-strix",
     "model_mount": "/models/deepseek",
@@ -56,7 +56,7 @@
     },
     "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "revision": "1589ebaad349c28fa53ee02584ff0b48c1728522",
-    "source_url": "https://github.com/charlie12345/vLLM-AMD/blob/0374aa7ce7fb6b0b871119da03d72848928713ef/README.md#deepseek-v41-flash-1214-setup",
+    "source_url": "https://github.com/charlie12345/vLLM-AMD/blob/0d4018f0e64c4de53d3f507740dc098af8cacccb/README.md#deepseek-v41-flash-1214-setup",
     "image_input": true,
     "default_image_limit": 32
   },
