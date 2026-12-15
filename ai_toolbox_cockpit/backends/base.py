@@ -5,9 +5,11 @@ from textual.containers import Vertical
 from textual.widgets import Label, Static
 
 from ai_toolbox_cockpit.catalog import ModelBackendCatalog
+from ai_toolbox_cockpit.runtime.container_args import apply_container_args
 
 
 class BackendServerPanel(Vertical):
+    apply_container_args = staticmethod(apply_container_args)
     backend_label = "Backend"
     support_state = "Backend-owned"
     summary = ""

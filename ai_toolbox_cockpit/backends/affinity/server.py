@@ -116,6 +116,7 @@ class AffinityServerPanel(BackendServerPanel):
                 host=values['host'], port=int(values['port']), context_size=int(values['context']),
                 speculation=selections['speculation'])
             self._pending_settings = {**values, **selections, 'models_dir': str(root)}
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity='error')
             return

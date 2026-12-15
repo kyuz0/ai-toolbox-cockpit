@@ -202,6 +202,7 @@ class R9vServerPanel(BackendServerPanel):
                 **{key: Path(value) for key, value in paths.items()}, package_id=package_id, values=values,
                 api_key=self.query_one("#r9v-api-key", Input).value, extra_args=extra)
             self._pending_settings = {**values, **paths, "engine": engine, "package_id": package_id, "extra_args": extra}
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error", timeout=10)
             return

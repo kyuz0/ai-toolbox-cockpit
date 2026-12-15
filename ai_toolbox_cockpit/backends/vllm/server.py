@@ -477,6 +477,7 @@ class VllmServerPanel(BackendServerPanel):
             return
         try:
             plan = prepare_amd_launch(engine, toolbox.image, Path(value), self.query_one(AmdPairControls))
+            self.apply_container_args(plan.command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error")
             return
@@ -623,6 +624,7 @@ class VllmServerPanel(BackendServerPanel):
                 extra_args=self.query_one("#vllm-extra-args", TextArea).text,
                 cache_paths=caches,
             )
+            self.apply_container_args(self._pending_command)
         except ValueError as error:
             self.notify(str(error), severity="error")
             return

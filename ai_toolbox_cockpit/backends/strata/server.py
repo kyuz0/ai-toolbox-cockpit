@@ -89,6 +89,7 @@ class StrataServerPanel(BackendServerPanel):
                 platform_id=self.platform_id,model=get_model(choices['model']),directory=Path(values['directory']).expanduser(),
                 host=values['host'],port=int(values['port']),context_size=int(values['context']),speculation=choices['speculation'])
             self._settings={**choices,**values,'platform_id':self.platform_id,'models_dir':str(Path(values['directory']).expanduser().resolve())}
+            self.apply_container_args(self._command)
         except (ValueError,OSError) as e:self.notify(str(e),severity='error');return
         self.app.push_screen(ConfirmModal('Start Strata?\n\n'+shlex.join(self._command),yes_text='Start',copy_text=shlex.join(self._command)),self._confirmed)
 

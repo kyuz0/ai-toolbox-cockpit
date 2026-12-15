@@ -1,10 +1,11 @@
 from textual import on
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
-from textual.widgets import ContentSwitcher, Label, Static
+from textual.widgets import Button, ContentSwitcher, Label, Static
 
 from ai_toolbox_cockpit.backends import BACKENDS
 from .engine_choices import engine_choices
+from .container_args import ContainerArgsModal
 from ai_toolbox_cockpit.backends.base import BackendServerPanel
 from ai_toolbox_cockpit.widgets import SearchableSelect
 
@@ -18,6 +19,7 @@ class ServersView(Vertical):
         with Horizontal(id="server-backend-row", classes="inline-row"):
             yield Label("Inference engine", id="server-backend-select-label", classes="inline-label")
             yield SearchableSelect("Select inference engine", id="server-backend-select")
+            yield Button("Extra container arguments", id="edit-container-args")
         panels = [
             definition.server_panel(id=f"server-panel-{backend_id}")
             for backend_id, definition in BACKENDS.items()
@@ -27,6 +29,10 @@ class ServersView(Vertical):
             initial="server-panel-llama_cpp",
             id="server-content-switcher",
         )
+
+    @on(Button.Pressed, '#edit-container-args')
+    def edit_container_args(self) -> None:
+        self.app.push_screen(ContainerArgsModal())
 
     def on_mount(self) -> None:
         self.set_platform(self.app.active_platform_id)
