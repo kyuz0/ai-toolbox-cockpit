@@ -177,6 +177,7 @@ class ComfyUiServerPanel(BackendServerPanel):
                 bf16_vae=self.query_one("#comfy-bf16-vae", CockpitCheckbox).value,
                 extra_args=self.query_one("#comfy-extra-args", TextArea).text,
             )
+            self.apply_container_args(self._pending_command)
         except ValueError as error:
             self.notify(str(error), severity="error")
             return

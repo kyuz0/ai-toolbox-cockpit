@@ -638,6 +638,7 @@ class Ds4ServerPanel(BackendServerPanel):
                 rdma_gid_index=rdma_gid_index,
                 peer_default_port=str(self._model_defaults.get("distributed_port", 8081)),
             )
+            self.apply_container_args(self._pending_command)
         except ValueError as error:
             self.notify(str(error), severity="error")
             return

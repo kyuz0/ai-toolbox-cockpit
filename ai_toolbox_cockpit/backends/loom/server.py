@@ -159,6 +159,7 @@ class LoomServerPanel(BackendServerPanel):
                 pool_backing=pool)
             self._pending_settings = {**values, "engine": engine, "model_id": model, "speculation": speculation,
                                       "pool-backing": pool, "models_dir": directory}
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error"); return
         self.app.push_screen(ConfirmModal("Start Loom?\n\n" + shlex.join(self._pending_command), yes_text="Start",

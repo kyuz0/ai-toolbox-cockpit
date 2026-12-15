@@ -138,6 +138,27 @@ The catalog covers AMD Strix Halo, Radeon AI PRO R9700, NVIDIA GB10, and Intel A
 
 ### Server Mode
 
+**Extra container arguments** saves one set of Docker/Podman `run` options for
+all Server Mode engines except the isolated Halogen server. Options appear before
+the image in the launch preview. They do not apply to toolbox creation, downloads
+on the host or GPU discovery. Clear the field and save to reset.
+
+For example, if your host CA bundle includes a corporate root, paste these lines:
+
+```text
+-v /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/host.pem:ro
+-e SSL_CERT_FILE=/etc/ssl/certs/host.pem
+-e REQUESTS_CA_BUNDLE=/etc/ssl/certs/host.pem
+-e CURL_CA_BUNDLE=/etc/ssl/certs/host.pem
+```
+
+Supported options: `-v`, `--volume`, `--mount`, `-e`, `--env`, `--env-file`,
+`--add-host`, `--dns`, `--shm-size` and `--ulimit`. Quote paths with spaces;
+use absolute paths because shell expansions such as `$HOME` are not evaluated.
+Values are stored in Cockpit settings and visible in previews. Use `--env-file`
+with a local file path for sensitive values. Backend **Extra args** fields still
+apply to the server application inside the container.
+
 Every server endpoint has its own source file and pure command builder under `ai_toolbox_cockpit/backends/<backend>/`.
 
 | Backend | Controls and defaults |

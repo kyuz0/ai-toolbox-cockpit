@@ -111,6 +111,7 @@ class HipfireServerPanel(BackendServerPanel):
                 model=get_model(selections['model']), models_dir=root, state_dir=self._pending_cache,
                 host=values['host'], port=int(values['port']), context_size=int(values['context']))
             self._pending_settings = {**values, **selections, 'models_dir': str(root)}
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity='error')
             return

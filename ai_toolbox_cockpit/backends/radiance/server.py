@@ -297,6 +297,7 @@ class RadianceServerPanel(BackendServerPanel):
                 draft_tokens=draft_tokens,
                 vision_enabled=selections['vision'] == 'enabled', thinking_effort=selections['thinking'])
             self._pending_settings = {**values, **selections, 'vision_model_id': model.id, 'draft_tokens': self.query_one('#radiance-draft-tokens', Input).value, 'models_dir': str(Path(values['directory']).expanduser().resolve())}
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity='error')
             return

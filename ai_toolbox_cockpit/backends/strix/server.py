@@ -248,6 +248,7 @@ class StrixServerPanel(BackendServerPanel):
                 options=options, layout=Path(value('layout')) if value('layout') else None,
                 asset_overrides=asset_overrides(model.id), qwen_mtp=mtp)
             self._pending_state = state
+            self.apply_container_args(self._pending_command)
             self._stash()
         except (OSError, ValueError, KeyError) as error:
             self.notify(str(error), severity='error')

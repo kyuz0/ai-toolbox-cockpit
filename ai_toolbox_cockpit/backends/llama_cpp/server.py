@@ -896,6 +896,7 @@ class LlamaCppServerPanel(BackendServerPanel):
                     else ""
                 ),
             )
+            self.apply_container_args(command)
         except ValueError as error:
             self.notify(str(error), severity="error")
             return

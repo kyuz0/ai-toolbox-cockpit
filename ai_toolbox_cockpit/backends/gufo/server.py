@@ -370,6 +370,7 @@ class GufoServerPanel(BackendServerPanel):
                 "extra_args": extra_args,
                 "speech_device": speech_device,
             }
+            self.apply_container_args(self._pending_command)
         except (ValueError, OSError) as error:
             self.notify(str(error), severity="error", timeout=10)
             return
