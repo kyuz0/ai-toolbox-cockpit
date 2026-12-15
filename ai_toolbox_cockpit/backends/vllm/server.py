@@ -24,6 +24,7 @@ from ai_toolbox_cockpit.widgets import (
 )
 
 from .model_manager import checkpoint_ready, requires_preparation
+from . import amd_1214
 from .amd_server import AmdPairControls, AmdLaunchConfirmModal, prepare_amd_launch
 from .amd_lifecycle import run_amd_server
 from ai_toolbox_cockpit.settings import config_path
@@ -414,6 +415,7 @@ class VllmServerPanel(BackendServerPanel):
         self.query_one("#vllm-seqs", Input).value = str(policy.get("default_max_num_seqs", 1))
         self.query_one("#vllm-allocation-note", Static).update(policy.get("profile_note", "One request at a time for everyday serving."))
         paths = get_backend_settings("vllm").get("artifact_paths", {}).get(model_id, {})
+        paths = amd_1214.local_paths(policy, paths)
         local_directory = str(paths.get("prepared" if requires_preparation(policy) else "source", policy.get("local_directory", "")))
         if local_directory and not policy.get("requires_local_model") and not checkpoint_ready(Path(local_directory).expanduser()):
             local_directory = ""
@@ -442,7 +444,7 @@ class VllmServerPanel(BackendServerPanel):
 
     def _is_amd(self) -> bool:
         toolbox = self.app.toolbox_catalog.toolboxes.get(str(self.query_one("#vllm-image", SearchableSelect).value))
-        return bool(toolbox and toolbox.backend_config.get("engine_selector", {}).get("id") == "vllm-amd")
+        return bool(toolbox and toolbox.backend_config.get("engine_selector", {}).get("id") in {"vllm-amd", "vllm-amd-1214"})
 
     def _set_amd_visibility(self, model_id: str) -> None:
         native = self._is_amd()
@@ -452,7 +454,7 @@ class VllmServerPanel(BackendServerPanel):
         self.query_one("#vllm-local-model", Input).placeholder = (
             "Required checkpoint directory for this node" if native else "Optional prepared snapshot; mounted read-only")
         if native:
-            controls.select_model(model_id)
+            controls.select_model(model_id, self.query_one("#vllm-local-model", Input).value)
         for key in ("speculation", "draft", "allocation", "devices", "limits", "network", "caches", "key", "extra"):
             self.query_one("#vllm-standard-" + key).display = not native
         for selector in ("#vllm-allocation-note", "#vllm-device-inventory"):

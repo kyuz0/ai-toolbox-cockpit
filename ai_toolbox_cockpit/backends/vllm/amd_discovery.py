@@ -137,7 +137,7 @@ def prepared_rank(paths: dict) -> int | None:
     if not directory:
         return None
     root = Path(directory).expanduser()
-    for name in ('vllm-amd-storage.json', 'vllm-amd-pair-preparation.json', 'vllm-amd-reap-preparation.json'):
+    for name in ('vllm-amd-storage.json', 'vllm-amd-pair-preparation.json', 'vllm-amd-reap-preparation.json', 'strix_shard.json'):
         try:
             value = json.loads((root/name).read_text()).get('rank')
         except (OSError, ValueError, AttributeError):

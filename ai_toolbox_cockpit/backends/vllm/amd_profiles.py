@@ -1,4 +1,4 @@
-"""Finite source-backed serving profiles for the four selected vLLM-AMD models."""
+"""Finite source-backed serving profiles for the selected vLLM-AMD models."""
 from importlib import resources
 import json
 
@@ -11,7 +11,7 @@ def runtime_profile(profile_id: str) -> dict:
 
 
 def profile_for_model(model_id: str) -> dict:
-    for profile_id in ('ds41','glm53reap','qwen38','glm53'):
+    for profile_id in ('ds41','ds411214','glm53reap','qwen38','glm53'):
         profile=runtime_profile(profile_id)
         if profile['model_id']==model_id:return profile
     raise ValueError('Select a curated vLLM-AMD model.')

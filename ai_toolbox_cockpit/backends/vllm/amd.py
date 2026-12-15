@@ -167,10 +167,16 @@ def build_amd_server_cmd(*, engine: str, image: str, model_directory: Path, cach
         "VLLM_HOST_IP": options.local_address,
         "GLOO_SOCKET_IFNAME": options.control_interface,
     }
-    if options.profile_id == "ds41":
+    if options.profile_id in {"ds41", "ds411214"}:
         env.update({"VLLM_STRIX_DS41_ROWS0":"1056", "VLLM_STRIX_DS41_ENGRAM":mount+"/engram/engram_manifest.json",
                     "VLLM_STRIX_DS41_ENGRAM_STUB":"0", "VLLM_STRIX_DS41_ENGRAM_K7":"1"})
-    draft=None
+    draft = None
+    draft_mount = "/models/draft"
+    if options.profile_id == "ds411214" and options.speculation == "dspark":
+        draft = _path(model.parent / "dspark")
+        draft_mount = "/models/dspark"
+        if draft == cache or draft in cache.parents or cache in draft.parents:
+            raise ValueError("Keep DSpark and runtime cache directories separate.")
     if options.speculation != "baseline" and profile["draft_kind"] == "external":
         if draft_directory is None:raise ValueError("Select the matching DSpark drafter directory.")
         draft=_path(draft_directory)
@@ -194,7 +200,7 @@ def build_amd_server_cmd(*, engine: str, image: str, model_directory: Path, cach
     if options.profile_id == "ds41" and engram_source is not None:
         command += ["-v", f"{_path(engram_source)}:/models/engram-source.gguf:ro"]
     if draft is not None:
-        command += ["-v", f"{draft}:/models/draft:ro"]
+        command += ["-v", f"{draft}:{draft_mount}:ro"]
     command += [
         "--entrypoint", "/opt/venv/bin/python", image, "-m", "vllm.entrypoints.cli.main", "serve", mount,
         "--served-model-name", profile["served_name"], *args,
@@ -206,9 +212,11 @@ def build_amd_server_cmd(*, engine: str, image: str, model_directory: Path, cach
     ]
     if options.prompt_token_details:
         command += ["--enable-prompt-tokens-details"]
+    if options.profile_id == "ds411214":
+        command += ["--override-generation-config", '{"temperature":0.6,"top_p":0.95}']
     if options.speculation != "baseline":
         config = {**profile["speculation"], "num_speculative_tokens": options.draft_tokens}
-        if "model" in config:config["model"] = "/models/draft" if draft is not None else mount
+        if "model" in config:config["model"] = draft_mount if draft is not None else mount
         command += ["--speculative-config", json.dumps(config, separators=(",", ":"))]
     if options.role == "head":
         command += ["--host", options.api_host, "--port", str(options.api_port)]

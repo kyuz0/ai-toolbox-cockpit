@@ -2372,6 +2372,34 @@
       }
     },
     {
+      "id": "strix-vllm-amd-usb4-1214",
+      "backend": "vllm",
+      "name": "vLLM-AMD USB4 \u00b7 DeepSeek 1214",
+      "container_name": "vllm-amd-usb4-1214",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:ea7bc6a4b4310eecc66c9f14667f6ce7a66d1e386d579de48a3efabd8318d1fb",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "DeepSeek V4.1 Flash 1214 on two 192 GB Gorgon Halo nodes with two USB4 cables.",
+      "runtime_profile": "amd-rocm-keep-groups",
+      "features": {
+        "interactive": "unavailable",
+        "server": "experimental",
+        "models": "experimental"
+      },
+      "backend_config": {
+        "checkpoint_preparation": "vllm-amd-deepseek-native",
+        "engine_selector": {
+          "id": "vllm-amd-1214",
+          "label": "vLLM-AMD USB4 \u00b7 DeepSeek 1214"
+        },
+        "supported_model_ids": [
+          "vllm-amd-deepseek41-flash1214-native"
+        ]
+      },
+      "toolbox_compatible": false
+    },
+    {
       "id": "strix-vllm-amd-usb4",
       "backend": "vllm",
       "name": "vLLM-AMD USB4",
@@ -2450,6 +2478,7 @@
         "strix-halo-loom-rocm-10-0",
         "strix-halo-radiance-rocm-10-1",
         "strix-vllm-amd-usb4",
+        "strix-vllm-amd-usb4-1214",
         "strix-halo-engine-lab-rocm-10-1"
       ],
       "defaults": {
