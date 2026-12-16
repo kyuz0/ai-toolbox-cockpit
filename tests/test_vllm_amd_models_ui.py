@@ -112,6 +112,8 @@ class NativeModelsFlowTests(IsolatedAsyncioTestCase):
                 panel = app.query_one(VllmModelPanel)
                 panel.select_engine('strix-vllm-amd-usb4', 'vLLM-AMD')
                 await pilot.pause()
+                panel.query_one('#vllm-download-artifact', SearchableSelect).value = 'vllm-amd-deepseek41-flash1017-native'
+                await pilot.pause()
                 entry = panel.selected_artifact()
                 assert entry['id'] == 'vllm-amd-deepseek41-flash1017-native'
                 for item in download_entry(entry, 1)['download']['files']:
@@ -148,6 +150,8 @@ class NativeModelsFlowTests(IsolatedAsyncioTestCase):
             async with app.run_test(size=(100, 40)) as pilot:
                 panel = app.query_one(VllmModelPanel)
                 panel.select_engine('strix-vllm-amd-usb4', 'vLLM-AMD')
+                await pilot.pause()
+                panel.query_one('#vllm-download-artifact', SearchableSelect).value = 'vllm-amd-deepseek41-flash1017-native'
                 await pilot.pause()
                 panel.query_one('#vllm-download-amd-role', SearchableSelect).value = '1'
                 panel.query_one('#vllm-download-directory', Input).value = temporary + '/worker'
@@ -186,6 +190,8 @@ class NativeModelsFlowTests(IsolatedAsyncioTestCase):
                 panel = app.query_one(VllmModelPanel)
                 panel.select_engine('strix-vllm-amd-usb4', 'vLLM-AMD')
                 await pilot.pause()
+                panel.query_one('#vllm-download-artifact', SearchableSelect).value = 'vllm-amd-deepseek41-flash1017-native'
+                await pilot.pause()
                 panel.query_one('#vllm-download-amd-role', SearchableSelect).value = '1'
                 panel.query_one('#vllm-download-prepared', Input).value = temporary + '/prepared'
                 await pilot.pause()
@@ -213,7 +219,7 @@ class DeepSeek1214FlowTests(IsolatedAsyncioTestCase):
             app = ModelsApp()
             async with app.run_test(size=(105, 44)) as pilot:
                 panel = app.query_one(VllmModelPanel)
-                panel.select_engine('strix-vllm-amd-usb4-1214', 'vLLM-AMD USB4 · DeepSeek 1214')
+                panel.select_engine('strix-vllm-amd-usb4', 'vLLM-AMD USB4')
                 await pilot.pause()
                 self.assertEqual(panel.selected_artifact()['id'], amd_1214.MODEL)
                 panel.query_one('#vllm-download-amd-role', SearchableSelect).value = '1'
@@ -223,7 +229,7 @@ class DeepSeek1214FlowTests(IsolatedAsyncioTestCase):
                 self.assertEqual(sum(item['path'].startswith('strix-') for item in selected['download']['files']), 40)
                 self.assertFalse(panel.query_one('#vllm-prepare', Button).display)
                 self.assertFalse(panel.query_one('#vllm-engram', Button).display)
-                box = app.toolbox_catalog.toolboxes['strix-vllm-amd-usb4-1214']
+                box = app.toolbox_catalog.toolboxes['strix-vllm-amd-usb4']
                 with patch.object(amd_1214.subprocess, 'run') as run:
                     path = amd_1214.prepare(Path(temp)/'model', 1, box.image)
                     self.assertEqual(path.name, 'rank1')

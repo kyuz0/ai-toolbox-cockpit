@@ -33,6 +33,7 @@ class Ds4ServerPanel(BackendServerPanel):
         super().__init__(**kwargs)
         self.platform_id = ""
         self._current_model_path = ""
+        self._current_role = ""
         self._dspark_support_models: list[dict[str, str]] = []
         self._vision_encoders: list[dict[str, str]] = []
         self._pending_command: list[str] = []
@@ -242,6 +243,7 @@ class Ds4ServerPanel(BackendServerPanel):
         }
         target_models = [model for model in models if model["path"] not in auxiliary_paths]
         model_select = self.query_one("#ds4-model", SearchableSelect)
+        previous = model_select.value
         model_select.set_options([(model["name"], model["path"]) for model in target_models])
         recommended = next(
             (
@@ -251,11 +253,10 @@ class Ds4ServerPanel(BackendServerPanel):
             ),
             None,
         )
-        model_select.value = (
-            recommended["path"]
-            if recommended
-            else (target_models[0]["path"] if target_models else "")
-        )
+        if previous and any(model["path"] == previous for model in target_models):
+            model_select.value = previous
+        else:
+            model_select.value = (recommended or target_models[0])["path"] if target_models else ""
         dspark = self.query_one("#ds4-dspark-model", SearchableSelect)
         dspark.set_options([(model["name"], model["path"]) for model in self._dspark_support_models])
         dspark.value = self._dspark_support_models[0]["path"] if self._dspark_support_models else ""
@@ -282,6 +283,11 @@ class Ds4ServerPanel(BackendServerPanel):
         model_changed = model != self._current_model_path
         self._current_model_path = model
         role = self.query_one("#ds4-role", SearchableSelect).value or "Standalone"
+        if not model_changed and role == self._current_role:
+            self._refresh_dspark_controls(self._model_defaults, role, False)
+            self._refresh_vision_control(model, False)
+            return
+        self._current_role = role
         defaults = get_model_server_defaults(model)
         self._model_defaults = defaults
         self.query_one("#ds4-prefill", Input).value = str(defaults.get("prefill_chunk", ""))
@@ -317,7 +323,9 @@ class Ds4ServerPanel(BackendServerPanel):
         self._refresh_dspark_controls(defaults, role, model_changed)
 
     def _refresh_mxfp4_controls(self, model_path: str, model_changed: bool) -> None:
-        supported = "mxfp4" in Path(model_path).name.lower()
+        supported = "mxfp4" in Path(model_path).name.lower() or bool(
+            self._model_defaults.get("rocm_mxfp4", False)
+        )
         self.query_one("#ds4-mxfp4-zone", Vertical).styles.display = (
             "block" if supported else "none"
         )
@@ -380,8 +388,9 @@ class Ds4ServerPanel(BackendServerPanel):
         zone.styles.display = "block" if supported else "none"
         support.set_options([(model["name"], model["path"]) for model in matches])
         support.value = matches[0]["path"] if matches else ""
+        newly_available = enabled.disabled and available
         enabled.disabled = not available
-        if model_changed:
+        if model_changed or newly_available:
             enabled.value = bool(defaults.get("dspark_enabled", False)) and available
             confidence.value = (
                 "" if defaults.get("dspark_confidence_auto", False)
@@ -568,6 +577,10 @@ class Ds4ServerPanel(BackendServerPanel):
                 kv_path.mkdir(parents=True, exist_ok=True)
                 kv_dir = str(kv_path)
             dspark_enabled = self.query_one("#ds4-dspark-enabled", Checkbox).value
+            dspark_path = self.query_one("#ds4-dspark-model", SearchableSelect).value
+            expected = self._model_defaults.get("dspark_support_filename")
+            if dspark_enabled and expected and Path(dspark_path).name != expected:
+                raise ValueError(f"Select the matching DSpark drafter: {expected}")
             raw_dspark_confidence = self.query_one(
                 "#ds4-dspark-confidence", Input
             ).value.strip()
@@ -626,7 +639,7 @@ class Ds4ServerPanel(BackendServerPanel):
                     "#ds4-v41-bounded-replay-enabled", Checkbox
                 ).value,
                 dspark_enabled=dspark_enabled,
-                dspark_path=self.query_one("#ds4-dspark-model", SearchableSelect).value,
+                dspark_path=dspark_path,
                 dspark_confidence=dspark_confidence,
                 dspark_distributed=bool(self._model_defaults.get("dspark_distributed", False)),
                 vision_path=self.query_one("#ds4-vision", SearchableSelect).value,

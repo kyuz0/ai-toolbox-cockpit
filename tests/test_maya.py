@@ -47,7 +47,7 @@ def test_preparation_and_serving_use_identical_paths_and_complete_artifacts(tmp_
 
 
 def test_only_selected_pinned_bundles_are_exposed():
-    glm, ds = load_models()
+    glm, ds = [m for m in load_models() if m.platform_id == "strix-halo"]
     assert glm.size_bytes == 94701676224
     assert ds.size_bytes == 347445667721
     assert len(glm.files) == 3 and len(ds.files) == 8
@@ -88,5 +88,88 @@ def test_maya_ui_model_switch_changes_speculation_and_download(tmp_path):
                 await pilot.pause()
                 assert isinstance(app.screen, ConfirmModal)
                 app.save_screenshot('/tmp/maya-download.svg')
+                await pilot.press('escape')
+    asyncio.run(check())
+
+
+def test_quad_1214_bundle_and_commands(tmp_path):
+    from ai_toolbox_cockpit.catalog import load_toolbox_catalog
+    catalogue = load_toolbox_catalog()
+    toolbox = catalogue.toolboxes['r9700-maya-rocm-10-0']
+    model, = [m for m in load_models() if m.platform_id == 'r9700']
+    assert model.id == 'deepseek-v4.1-flash-1214'
+    assert model.size_bytes == 283345878680
+    assert len(model.files) == 9
+    download = download_command(model, tmp_path)
+    assert download[download.index('--revision') + 1] == 'af3e71e8120a88709a64417421ca52f06da39882'
+    assert {'vision/vision.bin','vision/vision.json','dspark/dspark-xs2.bin','dspark/dspark-xs2.json'} <= set(download)
+    model = fixture_model(model, tmp_path)
+    root = model_root(model, tmp_path)
+    prepare = preparation_command(model, tmp_path, 'podman', toolbox.image)
+    assert str(root/'Maya-XS') in prepare and str(root/model.drafter) in prepare
+    params = dict(engine='podman', image=toolbox.image, platform_id='r9700',
+                  engine_args=catalogue.runtime_profiles[toolbox.runtime_profile].engine_args,
+                  model=model, directory=tmp_path, context_size=2097152)
+    default = build_server_cmd(**{k: v for k, v in params.items() if k != 'context_size'})
+    assert default[default.index('--context')+1] == '1048576'
+    assert default[default.index('--mode')+1] == 'dspark'
+    command = build_server_cmd(**params, speculation='dspark', draft_tokens=5)
+    assert command[command.index('--context')+1] == '2097152'
+    assert '--draft-tokens' not in command
+    limited = build_server_cmd(**params, speculation='dspark', draft_tokens=3)
+    assert limited[limited.index('--draft-tokens')+1] == '3'
+    assert '--no-vision' not in command
+    assert '--no-vision' in build_server_cmd(**params, vision=False)
+    with pytest.raises(ValueError, match='platform'):
+        build_server_cmd(**{**params, 'platform_id': 'strix-halo'})
+    (root/'vision/vision.bin').unlink()
+    assert not prepared(model, tmp_path)
+
+
+def test_quad_maya_controls_and_saved_context(tmp_path):
+    from textual.widgets import Input, TabbedContent
+    from ai_toolbox_cockpit.app import AiToolboxCockpitApp
+    from ai_toolbox_cockpit.widgets import SearchableSelect, ConfirmModal
+    from ai_toolbox_cockpit.settings import save_backend_settings
+
+    async def check():
+        with patch.dict('os.environ', {'XDG_CONFIG_HOME': str(tmp_path)}), \
+             patch('ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed'), \
+             patch('ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update'), \
+             patch('ai_toolbox_cockpit.app.available_update', return_value=None), \
+             patch('ai_toolbox_cockpit.backends.ds4.server.scan_local_models', return_value=[]):
+            save_backend_settings('maya', {'r9700_context': '2097152', 'models_dir': str(tmp_path)})
+            app = AiToolboxCockpitApp()
+            async with app.run_test(size=(152, 48)) as pilot:
+                app.query_one('#platform-select', SearchableSelect).value = 'r9700'
+                await pilot.pause()
+                tabs = app.query_one(TabbedContent)
+                tabs.active = 'tab-servers'
+                app.query_one('#server-backend-select', SearchableSelect).value = 'maya'
+                await pilot.pause()
+                assert app.query_one('#maya-model', SearchableSelect).value == 'deepseek-v4.1-flash-1214'
+                assert app.query_one('#maya-context', Input).value == '2097152'
+                assert app.query_one('#maya-vision').value is True
+                assert app.query_one('#maya-vision-row').display
+                spec = app.query_one('#maya-speculation', SearchableSelect)
+                assert spec.value == 'dspark'
+                await pilot.pause()
+                assert app.query_one('#maya-draft-row').display
+                assert app.query_one('#maya-drafts', Input).value == '5'
+                app.query_one('#maya-context', Input).value = '3000000'
+                app.query_one('#platform-select', SearchableSelect).value = 'strix-halo'
+                await pilot.pause()
+                assert not app.query_one('#maya-vision-row').display
+                app.query_one('#platform-select', SearchableSelect).value = 'r9700'
+                await pilot.pause()
+                assert app.query_one('#maya-context', Input).value == '3000000'
+                tabs.active = 'tab-models'
+                app.query_one('#model-backend-select', SearchableSelect).value = 'maya'
+                await pilot.pause()
+                assert app.query_one('#maya-download-model', SearchableSelect).value == 'deepseek-v4.1-flash-1214'
+                assert app.query_one('#maya-download-image', SearchableSelect).value == 'r9700-maya-rocm-10-0'
+                await pilot.click('#maya-download')
+                await pilot.pause()
+                assert isinstance(app.screen, ConfirmModal)
                 await pilot.press('escape')
     asyncio.run(check())

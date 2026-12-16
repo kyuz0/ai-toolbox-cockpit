@@ -7,6 +7,8 @@ across hardware platforms and software backends.
 
 ## Architecture rules
 
+- HARD GATE — a new engine version always supersedes its predecessor in place. Keep one current image and one engine choice across Toolboxes, Models and Server Mode. Never expose a model or checkpoint revision as a separate engine or silently select an older image. Verify all three screens together before release.
+
 - HARD GATE — clear and consistent labels: Use plain, direct names for user controls. The same setting must have the same label across backends, help and documentation. Use **Concurrent requests** for the server request limit; keep engine-specific flag names in generated commands. Review visible wording and rendered fit before release. Do not introduce opaque synonyms.
 
 - HARD GATE — speculative decoding controls (user, 14 November 2026): Use a clearly named **Speculative decoding** section with **Disabled** and standard supported method names such as **MTP**, **DFlash2** or **DSpark**. The terms “Target only” and “Bundled draft” are forbidden in user-facing controls, help and documentation. Expose understandable configurable settings, including draft-token count where supported. Default to the configuration actually recommended by recorded testing; preserve explicit user choices. Never substitute opaque invented terms or hide supported controls. Enforce this rule in UI, command-generation tests, visible-copy checks and release review. Do not claim an untested setting is recommended.

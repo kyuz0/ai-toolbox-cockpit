@@ -30,7 +30,7 @@ class NativeCatalogRefreshTests(unittest.TestCase):
                       if 'strix-vllm-amd-usb4' in entry.get('toolbox_ids', [])]
             assert generated == native
             assert {entry['id'] for entry in generated} == {
-                'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4',
+                'vllm-amd-deepseek41-flash1214-native', 'vllm-amd-deepseek41-flash1017-native', 'vllm-amd-glm53-reap25-mlx4',
                 'vllm-amd-glm53-reap25-dspark-bf16', 'vllm-amd-qwen38-flash-next-fp8', 'vllm-amd-glm53-flash-nvfp4'}
             ids = {entry['id'] for entry in generated}
             toolbox = load_toolbox_catalog().toolboxes['strix-vllm-amd-usb4']

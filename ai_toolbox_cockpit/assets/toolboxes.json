@@ -607,17 +607,17 @@
       "backend": "gufo",
       "name": "gufo-rocm-10.0",
       "container_name": "gufo-rocm-10.0",
-      "group": "Dev/Experimental Toolboxes",
+      "group": "Official Toolboxes",
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
-      "channel": "experimental",
-      "maturity": "experimental",
-      "description": "Experimental Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8, DeepSeek V4 Flash and NPU speech on Strix Halo",
+      "channel": "stable",
+      "maturity": "stable",
+      "description": "Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8, DeepSeek V4 Flash and NPU speech on Strix Halo",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
-        "interactive": "experimental",
-        "server": "experimental",
-        "models": "experimental"
+        "interactive": "supported",
+        "server": "supported",
+        "models": "supported"
       },
       "backend_config": {
         "source_revision": "1fefd8ff65c9b5cccda7d1cc3b1727c020a13aaf",
@@ -2335,6 +2335,25 @@
       }
     },
     {
+      "id": "r9700-maya-rocm-10-0",
+      "backend": "maya",
+      "name": "Maya",
+      "container_name": "r9700-maya-rocm-10.0",
+      "group": "Dev/Experimental Toolboxes",
+      "image": "docker.io/kyuz0/amd-r9700-toolboxes:maya-rocm-10.0",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "DeepSeek-V4.1-Flash-1214 Maya-XS on four R9700 GPUs with DSpark and vision.",
+      "runtime_profile": "amd-rocm-keep-groups",
+      "toolbox_compatible": true,
+      "supports_load_mode": false,
+      "features": {
+        "interactive": "experimental",
+        "models": "experimental",
+        "server": "experimental"
+      }
+    },
+    {
       "id": "strix-halo-maya-rocm-10-0",
       "backend": "maya",
       "name": "maya-rocm-10.0",
@@ -2358,46 +2377,18 @@
       "backend": "loom",
       "name": "loom-rocm-10.0",
       "container_name": "loom-rocm-10.0",
-      "group": "Dev/Experimental Toolboxes",
+      "group": "Official Toolboxes",
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
-      "channel": "experimental",
-      "maturity": "experimental",
+      "channel": "stable",
+      "maturity": "stable",
       "description": "Standalone Loom with Inkling 2 Mini Q4 XL and DSpark on Strix Halo",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
-        "interactive": "experimental",
-        "server": "experimental",
+        "interactive": "supported",
+        "server": "supported",
         "models": "supported"
       }
-    },
-    {
-      "id": "strix-vllm-amd-usb4-1214",
-      "backend": "vllm",
-      "name": "vLLM-AMD USB4 \u00b7 DeepSeek 1214",
-      "container_name": "vllm-amd-usb4-1214",
-      "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:ea7bc6a4b4310eecc66c9f14667f6ce7a66d1e386d579de48a3efabd8318d1fb",
-      "channel": "experimental",
-      "maturity": "experimental",
-      "description": "DeepSeek V4.1 Flash 1214 on two 192 GB Gorgon Halo nodes with two USB4 cables.",
-      "runtime_profile": "amd-rocm-keep-groups",
-      "features": {
-        "interactive": "unavailable",
-        "server": "experimental",
-        "models": "experimental"
-      },
-      "backend_config": {
-        "checkpoint_preparation": "vllm-amd-deepseek-native",
-        "engine_selector": {
-          "id": "vllm-amd-1214",
-          "label": "vLLM-AMD USB4 \u00b7 DeepSeek 1214"
-        },
-        "supported_model_ids": [
-          "vllm-amd-deepseek41-flash1214-native"
-        ]
-      },
-      "toolbox_compatible": false
     },
     {
       "id": "strix-vllm-amd-usb4",
@@ -2405,7 +2396,7 @@
       "name": "vLLM-AMD USB4",
       "container_name": "vllm-amd-usb4",
       "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:90b5c4ed68fc3bbc1404817d6530a0fbba96d8369a6774b48aa742a29d0eaaec",
+      "image": "docker.io/kyuz0/vllm-therock-gfx1151@sha256:bdcaff8709a8f83f18cc26f639aa82d1970389f692e2401a5e3a8569f61a1278",
       "channel": "experimental",
       "maturity": "experimental",
       "description": "Two-node gfx1151 inference over two USB4 cables.",
@@ -2422,11 +2413,18 @@
           "label": "vLLM-AMD USB4"
         },
         "supported_model_ids": [
+          "vllm-amd-deepseek41-flash1214-native",
           "vllm-amd-deepseek41-flash1017-native",
           "vllm-amd-glm53-reap25-mlx4",
           "vllm-amd-qwen38-flash-next-fp8",
           "vllm-amd-glm53-flash-nvfp4"
-        ]
+        ],
+        "legacy_toolbox_ids": [
+          "strix-vllm-amd-usb4-1214"
+        ],
+        "legacy_default_models": {
+          "strix-vllm-amd-usb4-1214": "vllm-amd-deepseek41-flash1214-native"
+        }
       },
       "toolbox_compatible": false
     },
@@ -2478,7 +2476,6 @@
         "strix-halo-loom-rocm-10-0",
         "strix-halo-radiance-rocm-10-1",
         "strix-vllm-amd-usb4",
-        "strix-vllm-amd-usb4-1214",
         "strix-halo-engine-lab-rocm-10-1"
       ],
       "defaults": {
@@ -2509,7 +2506,8 @@
         "r9700-radiance-rocm-10-1",
         "r9700-affinity-rocm-10-1",
         "r9700-hipfire-rocm-10-1",
-        "r9700-strata-rocm-10-1"
+        "r9700-strata-rocm-10-1",
+        "r9700-maya-rocm-10-0"
       ],
       "defaults": {
         "llama_cpp": "r9700-llama-rocm-10-0",
@@ -2518,7 +2516,8 @@
         "radiance": "r9700-radiance-rocm-10-1",
         "affinity": "r9700-affinity-rocm-10-1",
         "hipfire": "r9700-hipfire-rocm-10-1",
-        "strata": "r9700-strata-rocm-10-1"
+        "strata": "r9700-strata-rocm-10-1",
+        "maya": "r9700-maya-rocm-10-0"
       }
     },
     {

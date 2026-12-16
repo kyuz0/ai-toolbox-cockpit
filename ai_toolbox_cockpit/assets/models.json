@@ -1575,6 +1575,34 @@
           "id": "ds4-glm-5-3-flash-vision-encoder-gguf"
         },
         {
+          "id": "ds4-deepseek-v4-1-flash-1214-iq2-xxs-q2-k-imatrix-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 IQ2_XXS/Q2_K (192 GB, resident)",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "antirez/deepseek-v4.1-flash-gguf",
+          "revision": "d87feb39c0e0011be15f59f6c0b528b6f796f313",
+          "filename": "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf",
+          "artifact_role": "main",
+          "size_gb": 365.713686528,
+          "recommended": false,
+          "sha256": "72090daaef7e4337a7a2800cb9cc5a4293feadac97215a7bae8746ee4bc474c9",
+          "server_defaults": {
+            "standalone_ctx": 262144,
+            "ssd_streaming": false
+          }
+        },
+        {
+          "id": "ds4-deepseek-v4-1-flash-1214-dspark-mxfp4-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 DSpark MXFP4 drafter",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "kyuz0/deepseek-v4.1-flash-gguf",
+          "revision": "7f02dc007e11207c79cffd3d1be61b2277cacbe3",
+          "filename": "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf",
+          "artifact_role": "dspark_support",
+          "size_gb": 7.966294016,
+          "recommended": false,
+          "sha256": "26067794a2502739e0195c5c6d3b1c8fd8af4ba493d84427df9a1518f13b05ad"
+        },
+        {
           "name": "DeepSeek V4.1 Flash 1017 \u2014 Q2",
           "family": "deepseek-v4.1-flash-1017",
           "repo": "kyuz0/deepseek-v4.1-flash-gguf",
@@ -1741,6 +1769,13 @@
           },
           "glm-5.3-flash": {
             "standalone_ctx": 262144
+          },
+          "deepseek-v4.1-flash-1214": {
+            "dspark_enabled": true,
+            "dspark_support_filename": "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf",
+            "dspark_confidence_auto": true,
+            "v41_decoder_swa_bounded_replay": true,
+            "rocm_mxfp4": true
           },
           "deepseek-v4.1-flash-1017": {
             "dspark_enabled": true,
@@ -3137,7 +3172,7 @@
           "preparation": "vllm-amd-deepseek-native",
           "local_directory": "~/models/vllm-amd/deepseek1214-1589ebaa/rank0",
           "toolbox_ids": [
-            "strix-vllm-amd-usb4-1214"
+            "strix-vllm-amd-usb4"
           ],
           "trust_remote": true,
           "valid_tp": [
@@ -5861,6 +5896,87 @@
           "default_vision": true
         },
         {
+          "id": "gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 UD-IQ2_XXS \u00b7 DSpark",
+          "family": "DeepSeek V4.1 Flash",
+          "quant": "UD-IQ2_XXS + Q5_K Engram",
+          "repo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+          "revision": "d84dcdef7b153330554f89c54070152486b12b8f",
+          "directory": "gufo-deepseek41-1214-d84dcdef",
+          "model_path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf",
+          "served_model_name": "deepseek-v4.1-flash-gufo",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "server_defaults": {
+            "max_tokens": -1
+          },
+          "files": [
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00001-of-00006.gguf",
+              "size_bytes": 5782365,
+              "sha256": "a8c9b1b8f47f2fbc3075988a8018fc18a65bb927c86aad9315143db7c36544d0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00002-of-00006.gguf",
+              "size_bytes": 49955898528,
+              "sha256": "65de4f0f898ee8068f0817e8114f999dea63f4e06d51438632f0251a0f5627b0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00003-of-00006.gguf",
+              "size_bytes": 49950677152,
+              "sha256": "bc677326ac1815424a424648bba16b00c9af13b1282c3ba9f45067f1265dd993"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00004-of-00006.gguf",
+              "size_bytes": 48971472032,
+              "sha256": "0ecbbb359fd4a513054055601ecd1b10b45d4fd8919960495f9aadeb7aafedb0"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00005-of-00006.gguf",
+              "size_bytes": 16419623840,
+              "sha256": "0ad37bcc349a6b025b689431a88cf6c90e60b2e7aa1649ba186225444c588773"
+            },
+            {
+              "path": "UD-IQ2_XXS/DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-00006-of-00006.gguf",
+              "size_bytes": 135172021792,
+              "sha256": "f3bc6fdadc2a644899973fe3360753b521cf709faf2cf3b3d6ab8aea2efdc78e"
+            }
+          ],
+          "speculation": {
+            "mode": "dspark",
+            "repo": "Lucebox/DeepSeek-V4.1-Flash-1214-ROCMFP-GGUF",
+            "revision": "8b218357ba980f6f20a235683ab4084b402a58a3",
+            "directory": "gufo-deepseek41-1214-d84dcdef",
+            "path": "DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf",
+            "size_bytes": 4923041440,
+            "sha256": "8c7f297ec5675c5c722c898ee9ce8370922012cc3c12aef7f829914a16ed034c"
+          },
+          "image_pin": {
+            "toolbox_image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
+            "image": "docker.io/kyuz0/amd-strix-halo-toolboxes@sha256:c46e787493303fd15622daae55e8359128ab065ee23b90ebb0848c50e25d318a"
+          },
+          "sampling_defaults": {
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "top_k": 0,
+            "min_p": 0.0,
+            "repeat_penalty": 1.0,
+            "presence_penalty": 0.0,
+            "frequency_penalty": 0.0,
+            "preserve_thinking": "on"
+          },
+          "vision": {
+            "repo": "unsloth/DeepSeek-V4.1-Flash-1214-GGUF",
+            "revision": "d84dcdef7b153330554f89c54070152486b12b8f",
+            "directory": "gufo-deepseek41-1214-d84dcdef",
+            "path": "mmproj-BF16.gguf",
+            "size_bytes": 972208288,
+            "sha256": "22fac260c90f56b49f7395c53a039670e18c8add620fbc295419919d8aacf346"
+          },
+          "default_vision": true,
+          "tested_input_tokens": 1048320
+        },
+        {
           "id": "gufo-deepseek-v41-flash-1017-ud-iq2xxs-dspark",
           "name": "DeepSeek V4.1 Flash 1017 \u2014 UD-IQ2_XXS \u00b7 DSpark",
           "family": "DeepSeek V4.1 Flash",
@@ -6600,6 +6716,56 @@
           "model_path": "Maya-S",
           "pack_directory": "Maya-S/cockpit-pack",
           "drafter": "dspark/dspark.json"
+        },
+        {
+          "id": "deepseek-v4.1-flash-1214",
+          "name": "DeepSeek-V4.1-Flash-1214 \u00b7 Maya-XS \u00b7 IQ1_S + Q6_K Engram",
+          "family": "deepseek",
+          "platform_id": "r9700",
+          "repo": "peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF",
+          "revision": "af3e71e8120a88709a64417421ca52f06da39882",
+          "directory": "maya/deepseek1214-xs-af3e71e",
+          "files": [
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00001-of-00005.gguf",
+              "size_bytes": 47592530496
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00002-of-00005.gguf",
+              "size_bytes": 47886741408
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00003-of-00005.gguf",
+              "size_bytes": 21359426432
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00004-of-00005.gguf",
+              "size_bytes": 80641295472
+            },
+            {
+              "path": "Maya-XS/DeepSeek-V4.1-Flash-1214-Maya-XS-IQ1_S-00005-of-00005.gguf",
+              "size_bytes": 80643503412
+            },
+            {
+              "path": "dspark/dspark-xs2.bin",
+              "size_bytes": 4251725568
+            },
+            {
+              "path": "dspark/dspark-xs2.json",
+              "size_bytes": 99146
+            },
+            {
+              "path": "vision/vision.bin",
+              "size_bytes": 970536960
+            },
+            {
+              "path": "vision/vision.json",
+              "size_bytes": 19786
+            }
+          ],
+          "model_path": "Maya-XS",
+          "pack_directory": "pack",
+          "drafter": "dspark/dspark-xs2.json"
         }
       ]
     },

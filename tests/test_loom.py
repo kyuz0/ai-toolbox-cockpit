@@ -26,7 +26,10 @@ def fixture(tmp_path):
 
 def test_catalogue_maps_standalone_loom_separately_from_hrx_llama():
     tools = load_toolbox_catalog()
-    assert tools.toolboxes["strix-halo-loom-rocm-10-0"].backend == "loom"
+    loom = tools.toolboxes["strix-halo-loom-rocm-10-0"]
+    assert loom.backend == "loom"
+    assert loom.channel == loom.maturity == "stable"
+    assert set(loom.features.values()) == {"supported"}
     assert tools.toolboxes["strix-halo-llama-hrx-staging"].backend == "llama_cpp"
     model = load_model_catalog().backends["loom"].entries[0]
     manager.LoomModel.from_entry(model)

@@ -146,9 +146,9 @@ Every server endpoint has its own source file and pure command builder under `ai
 | DS4 | Exact local GGUF, context, graph/distributed prefill, disk KV cache, SSD expert streaming, embedded MTP, external MTP or DSpark support model, compatible vision encoder, standalone/coordinator/worker roles, and tensor-parallel TCP/RoCE transport for DeepSeek V4.1 Flash Q2 |
 | vLLM | Hugging Face repository or read-only local snapshot, tensor parallelism, concurrency, context, GPU utilisation, dtype, eager mode, API key, attention backend, and persistent HF/vLLM/Triton/AITER caches |
 | ComfyUI | Model/input/output/user paths, host/port, BF16 VAE, GPU-only mode, mmap/smart-memory behavior, and cache mode |
-| Gufo (experimental; Strix Halo only) | Revision-pinned Inkling 2 Mini Q4XL with DSpark, Qwen3.8 Flash Next Q4, Qwen3.8 Flash Next Uncensored Q4 Mix (text), Qwen3.8 27B Q4, and DeepSeek V4 Flash 0731 GGUF bundles. The standard Flash Next and 27B bundles offer optional BF16 vision projectors. MTP, DFlash2 or DSpark is selected by default when the matching sidecar is ready. Controls include context, concurrent requests, output limit, thinking effort (High by default), per-client queue limit, and localhost binding. |
+| Gufo (Strix Halo only) | Revision-pinned Inkling 2 Mini Q4XL with DSpark, Qwen3.8 Flash Next Q4, Qwen3.8 Flash Next Uncensored Q4 Mix (text), Qwen3.8 27B Q4, and DeepSeek V4 Flash 0731 GGUF bundles. The standard Flash Next and 27B bundles offer optional BF16 vision projectors. MTP, DFlash2 or DSpark is selected by default when the matching sidecar is ready. Controls include context, concurrent requests, output limit, thinking effort (High by default), per-client queue limit, and localhost binding. |
 | Maya (experimental; Strix Halo only) | Pinned GLM-5.3-Flash Maya-S24 and DeepSeek-V4.1-Flash-1017 Maya-S downloads, native preparation, Disabled, MTP or DSpark speculative decoding, context and localhost binding. See the [Maya guide](docs/MAYA.md). |
-| Loom (experimental; Strix Halo only) | Pinned Inkling 2 Mini Q4 XL program package and weights, native chat API and dashboard, Disabled or adaptive DSpark, editable draft depth, context, memory backing and localhost binding. |
+| Loom (Strix Halo only) | Pinned Inkling 2 Mini Q4 XL program package and weights, native chat API and dashboard, Disabled or adaptive DSpark, editable draft depth, context, memory backing and localhost binding. |
 | Radiance (experimental; R9700 and Strix Halo) | Pinned native .rad downloads, GPU serving profiles, context, concurrent requests, thinking effort and Disabled or DFlash2 speculative decoding. Qwen4 uses native 1M context and High thinking by default. |
 | Halogen Flash (Strix Halo only) | Qwen3.8-Flash-Next W4B quality/speed bundle, model directory, image/engine, host/port, native request context, KV pool positions, concurrency, and prompt cache |
 
@@ -187,7 +187,7 @@ Server actions are enabled. Starting a server shows its generated command, suspe
 - `vllm.models`: Hugging Face repository IDs plus the launcher defaults imported from the vLLM toolbox;
 - `comfyui.bundles`: workflow/model families, variant choices, and the toolbox downloader script used by `model_manager`.
 
-The shipped catalog currently contains 35 llama.cpp repositories, 22 DS4 artifacts, five Gufo bundles, three Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
+The shipped catalog currently contains 35 llama.cpp repositories, 27 DS4 artifacts, five Gufo bundles, three Loom packages, one R9V package, six Halogen bundles, 19 vLLM repositories, and 26 ComfyUI bundles.
 
 llama.cpp, DS4, and Gufo downloads are explicit, confirmed Hugging Face CLI operations. A llama.cpp model can also declare auxiliary downloads, such as a fork-specific MTP sidecar repository, without presenting the sidecar as a standalone main model. The curated R9700 vLLM artifacts have explicit download/repair actions in Models; other vLLM repositories can download from Hub when `vllm serve` resolves them. ComfyUI downloads are delegated to the image's workflow-aware manager because one workflow may require several checkpoints, encoders, VAEs, and LoRAs.
 
@@ -226,6 +226,23 @@ is the tested runtime; Docker command generation is supported but GPU validation
 is pending. More sequences or changed memory settings are outside the tested
 64 GB profile. Temperature, output length and thinking are per-request settings.
 Vision recognized test shapes but did not always return strict unfenced JSON.
+
+### DeepSeek V4.1 Flash 1214 on a single 192 GB Strix Halo
+
+In **Models → DwarfStar (ds4)**, search for **1214** and download both files
+into the same models directory (about 374 GB total).
+
+- [IQ2_XXS/Q2_K main model](https://huggingface.co/antirez/deepseek-v4.1-flash-gguf/blob/d87feb39c0e0011be15f59f6c0b528b6f796f313/DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf)
+- [1214 MXFP4 DSpark drafter](https://huggingface.co/kyuz0/deepseek-v4.1-flash-gguf/blob/7f02dc007e11207c79cffd3d1be61b2277cacbe3/DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf)
+
+In **Server Mode → DwarfStar (ds4)**, select the 1214 main model and
+**Standalone**. The 262,144-token profile keeps experts in memory, enables
+bounded replay and selects the matching drafter. Leave confidence on **Auto**
+to let DwarfStar schedule drafts. If the drafter is missing, download it and
+rescan the directory. SSD expert streaming is off.
+
+This profile serves text. The ROCm 10.0 toolbox accepts the original V4.1
+vision encoder revision, which has different weights from the 1214 encoder.
 
 ### DeepSeek V4.1 Flash Q2 on Strix Halo
 
@@ -294,7 +311,7 @@ The `toolbox_compatible: false` field in `toolboxes.json` selects the shared ser
 
 | Platform | Current catalog |
 | --- | --- |
-| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, experimental Gufo ROCm 10.0, Radiance ROCm 10.1, standalone Loom, and Halogen Flash |
+| AMD Strix Halo / gfx1151 | llama.cpp ROCm/Vulkan, vLLM TheRock, ComfyUI, DS4 variants, Gufo ROCm 10.0, Radiance ROCm 10.1, standalone Loom, and Halogen Flash |
 | AMD Radeon AI PRO R9700 / gfx1201 | llama.cpp ROCm/Vulkan, Radiance ROCm 10.1, vLLM variants, R9V and experimental DS4 gfx1201 |
 | Intel Arc B70 | llama.cpp SYCL and Vulkan |
 | NVIDIA GB10 | [GB10 Toolboxes](https://github.com/kyuz0/gb10-toolboxes): llama.cpp CUDA 13, DS4 CUDA 13, and experimental vLLM CUDA 13 nightly |
@@ -317,7 +334,7 @@ ai_toolbox_cockpit/
     ├── ds4/                   # server and exact-artifact model manager
     ├── r9v/                   # R9700 server, pinned package and PLE preparation
     ├── halogen/               # Strix Halo server and HGN precision bundles
-    ├── gufo/                  # experimental Strix Halo server and pinned GGUF bundles
+    ├── gufo/                  # Strix Halo server and pinned GGUF bundles
     ├── radiance/              # native .rad models and R9700/Strix Halo profiles
     ├── vllm/                  # server and HF defaults/cache browser
     └── comfyui/               # server and workflow-bundle/model-manager bridge

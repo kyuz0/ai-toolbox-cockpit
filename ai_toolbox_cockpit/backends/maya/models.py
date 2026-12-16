@@ -69,7 +69,11 @@ class MayaModelPanel(BackendModelPanel):
             root=Path(self.query_one('#maya-models-dir',Input).value).expanduser()
             missing=incomplete_files(model,root)
             state=f'{len(missing)} missing/incomplete files' if missing else ('Ready for Maya' if prepared(model,root) else 'Files downloaded; preparation required')
-            description = 'GLM-S24 includes MTP. DeepSeek-S includes the separate DSpark files and uses SSD-backed Engram tables. Download the pinned bundle, then prepare it for Maya.'
+            if model.platform_id == 'r9700':
+                description = ('Maya-XS includes DSpark and image input. Keep the Q6_K Engram tables '
+                               'on a fast SSD. Download the bundle, then prepare it for Maya.')
+            else:
+                description = 'GLM-S24 includes MTP. DeepSeek-S includes the separate DSpark files and uses SSD-backed Engram tables. Download the pinned bundle, then prepare it for Maya.'
             self.query_one('#maya-download-description',Static).update(description)
             self.query_one('#maya-prepare',Button).disabled=prepared(model,root)
             self.query_one('#maya-model-state',Static).update(f'{state}. Pinned artifacts: {model.size_bytes/1024**3:.1f} GiB. Allow additional space for preparation.')

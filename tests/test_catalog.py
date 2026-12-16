@@ -96,6 +96,7 @@ class CatalogTests(unittest.TestCase):
             "r9700-affinity-rocm-10-1": "docker.io/kyuz0/amd-r9700-toolboxes:affinity-rocm-10.1",
             "r9700-hipfire-rocm-10-1": "docker.io/kyuz0/amd-r9700-toolboxes:hipfire-rocm-10.1",
             "r9700-strata-rocm-10-1": "docker.io/kyuz0/amd-r9700-toolboxes:strata-rocm-10.1",
+            "r9700-maya-rocm-10-0": "docker.io/kyuz0/amd-r9700-toolboxes:maya-rocm-10.0",
             "r9700-radiance-rocm-10-1": "docker.io/kyuz0/amd-r9700-toolboxes:radiance-rocm-10.1",
             "r9700-tcclaviger-flash-next-tp2": "docker.io/tcclaviger/vllm:latest",
             "r9700-r9v-v044-rocm-10": "docker.io/kyuz0/amd-r9700-toolboxes:r9v-rocm-10.0-current",

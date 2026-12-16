@@ -18,12 +18,13 @@ ROCM_ARGS = ["--device", "/dev/dri", "--device", "/dev/kfd", "--group-add", "ren
 
 
 class GufoCatalogTests(unittest.TestCase):
-    def test_experimental_toolbox_and_tested_models_are_catalogued(self) -> None:
+    def test_stable_toolbox_and_tested_models_are_catalogued(self) -> None:
         toolbox_catalog = load_toolbox_catalog()
         toolbox = toolbox_catalog.toolboxes["strix-halo-gufo-rocm-10-0"]
         self.assertEqual(toolbox.backend, "gufo")
-        self.assertEqual(toolbox.channel, "experimental")
-        self.assertEqual(toolbox.maturity, "experimental")
+        self.assertEqual(toolbox.channel, "stable")
+        self.assertEqual(toolbox.maturity, "stable")
+        self.assertEqual(set(toolbox.features.values()), {"supported"})
         self.assertEqual(
             toolbox.image,
             "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
@@ -55,6 +56,7 @@ class GufoCatalogTests(unittest.TestCase):
                 "gufo-qwen3-tts-voicedesign-npu",
                 "gufo-qwen3-asr-1-7b",
                 "gufo-qwen4-35b-a3b-ud-q4-k-xl",
+                "gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
                 "gufo-deepseek-v41-flash-1017-ud-iq2xxs-dspark",
             },
         )
@@ -162,7 +164,9 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     model.value,
                     "gufo-qwen38-flash-next-ud-q4-k-xl",
                 )
-                self.assertEqual(len(model._options), 10)
+                self.assertEqual(len(model._options), 11)
+                self.assertIn("gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
+                              {value for _, value in model._options})
                 self.assertEqual(profile.value, "mtp")
                 vision = app.query_one("#gufo-vision", SearchableSelect)
                 self.assertEqual(vision.value, "off")

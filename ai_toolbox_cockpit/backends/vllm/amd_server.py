@@ -236,7 +236,9 @@ class AmdPairControls(Vertical):
 
         async def discover():
             result = await asyncio.to_thread(discover_local_setup)
-            if self.is_mounted and self.model_id == model_id and generation == self._discovery_generation:
+            if not self.is_mounted or not self.app.is_running:
+                return
+            if self.model_id == model_id and generation == self._discovery_generation:
                 self._apply_discovery(result)
 
         self.run_worker(discover, group='vllm-amd-discovery', exclusive=True)

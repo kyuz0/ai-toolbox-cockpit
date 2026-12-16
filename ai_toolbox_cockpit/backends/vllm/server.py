@@ -444,7 +444,7 @@ class VllmServerPanel(BackendServerPanel):
 
     def _is_amd(self) -> bool:
         toolbox = self.app.toolbox_catalog.toolboxes.get(str(self.query_one("#vllm-image", SearchableSelect).value))
-        return bool(toolbox and toolbox.backend_config.get("engine_selector", {}).get("id") in {"vllm-amd", "vllm-amd-1214"})
+        return bool(toolbox and toolbox.backend_config.get("engine_selector", {}).get("id") == "vllm-amd")
 
     def _set_amd_visibility(self, model_id: str) -> None:
         native = self._is_amd()
