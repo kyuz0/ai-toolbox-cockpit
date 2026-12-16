@@ -3172,7 +3172,7 @@
           "preparation": "vllm-amd-deepseek-native",
           "local_directory": "~/models/vllm-amd/deepseek1214-1589ebaa/rank0",
           "toolbox_ids": [
-            "strix-vllm-amd-usb4-1214"
+            "strix-vllm-amd-usb4"
           ],
           "trust_remote": true,
           "valid_tp": [

@@ -251,11 +251,25 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
                 size = (80, 24) if restart else (100, 40)
                 async with app.run_test(size=size) as pilot:
                     app.query_one("#platform-select", SearchableSelect).value = "strix-halo"
+                    await pilot.pause()
+                    view = app.query_one("#toolboxes-view")
+                    view.collapsed_channels.discard("experimental")
+                    view.refresh_rows()
+                    rows = app.query_one("#toolbox-catalog-table").rows
+                    self.assertEqual([key.value for key in rows if key.value.startswith("strix-vllm-amd")],
+                                     ["strix-vllm-amd-usb4"])
+                    for selector in ("#model-backend-select", "#server-backend-select"):
+                        choices = app.query_one(selector, SearchableSelect)._options
+                        self.assertEqual([(label, value) for label, value in choices if value.startswith("vllm-amd")],
+                                         [("vLLM-AMD USB4", "vllm-amd")])
                     app.query_one(TabbedContent).active = "tab-models"
                     app.query_one("#model-backend-select", SearchableSelect).value = "vllm-amd"
                     await pilot.pause()
                     panel = app.query_one(VllmModelPanel)
-                    self.assertEqual([item["id"] for item in panel.engine_entries()], ["vllm-amd-deepseek41-flash1017-native", "vllm-amd-glm53-reap25-mlx4", "vllm-amd-glm53-reap25-dspark-bf16", "vllm-amd-qwen38-flash-next-fp8", "vllm-amd-glm53-flash-nvfp4"])
+                    self.assertEqual([item["id"] for item in panel.engine_entries()], ["vllm-amd-deepseek41-flash1214-native", "vllm-amd-deepseek41-flash1017-native", "vllm-amd-glm53-reap25-mlx4", "vllm-amd-glm53-reap25-dspark-bf16", "vllm-amd-qwen38-flash-next-fp8", "vllm-amd-glm53-flash-nvfp4"])
+                    self.assertEqual(panel.selected_artifact()["id"], "vllm-amd-deepseek41-flash1214-native")
+                    panel.query_one("#vllm-download-artifact", SearchableSelect).value = "vllm-amd-deepseek41-flash1017-native"
+                    await pilot.pause()
                     self.assertEqual(str(panel.query_one("#vllm-prepare", Button).label), "Prepare checkpoint")
                     role = panel.query_one("#vllm-download-amd-role", SearchableSelect)
                     if not restart:
@@ -269,6 +283,9 @@ class AmdCatalogueUiTests(IsolatedAsyncioTestCase):
                     app.query_one("#server-backend-select", SearchableSelect).value = "vllm-amd"
                     await pilot.pause()
                     server = app.query_one(VllmServerPanel)
+                    self.assertEqual(server.query_one("#vllm-model", SearchableSelect).value, "vllm-amd-deepseek41-flash1214-native")
+                    server.query_one("#vllm-model", SearchableSelect).value = "vllm-amd-deepseek41-flash1017-native"
+                    await pilot.pause()
                     self.assertTrue(server.query_one(AmdPairControls).display)
                     self.assertEqual(server.query_one("#vllm-amd-role", SearchableSelect).value, "worker")
                     self.assertEqual(server.query_one("#vllm-model", SearchableSelect).value, "vllm-amd-deepseek41-flash1017-native")
@@ -419,7 +436,7 @@ class DeepSeek1214ServerTests(IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as config, patch.dict("os.environ", {"XDG_CONFIG_HOME": config, "HOME": config}), patch.object(VllmServerPanel, "on_mount"):
             app = ServerApp()
             app.toolbox_catalog = load_toolbox_catalog()
-            box = "strix-vllm-amd-usb4-1214"
+            box = "strix-vllm-amd-usb4"
             entry, = (e for e in load_model_catalog().backends["vllm"].entries if e["id"] == MODEL)
             path = Path(entry["download"]["directory"]).expanduser() / "rank1"
             path.mkdir(parents=True)
@@ -427,7 +444,7 @@ class DeepSeek1214ServerTests(IsolatedAsyncioTestCase):
             async with app.run_test(size=(105, 44)) as pilot:
                 panel = app.query_one(VllmServerPanel)
                 panel._policy_by_id = {MODEL: entry}
-                for selector, values in (("#vllm-engine", [("Podman", "podman")]), ("#vllm-image", [("DeepSeek 1214", box)])):
+                for selector, values in (("#vllm-engine", [("Podman", "podman")]), ("#vllm-image", [("vLLM-AMD USB4", box)])):
                     widget = panel.query_one(selector, SearchableSelect)
                     widget.set_options(values)
                     widget.value = values[0][1]

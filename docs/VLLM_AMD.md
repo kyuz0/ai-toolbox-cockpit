@@ -7,7 +7,7 @@ You need two supported AMD computers, two USB4 cables connecting them, and an IP
 ## Prepare both computers
 
 1. In **Toolboxes**, pull the same vLLM-AMD USB4 toolbox on both computers. The published image is ready to pull; you do not build it yourself.
-2. In **Models**, select the same native vLLM-AMD model on both computers. Download its listed assets and prepare the **API node** checkpoint on the first computer and **Worker** checkpoint on the second. Use the model's pinned Engram/drafter downloads where listed. These checkpoints are distinct from GGUF weights used by other engines.
+2. In **Models**, choose **vLLM-AMD USB4** on both computers and select the same model. For **DeepSeek V4.1 Flash 1214**, choose the local node role and select **Download and prepare**. This also prepares DSpark. For other models, download the listed assets and prepare the **API node** checkpoint on the first computer and **Worker** checkpoint on the second. Use the model's pinned Engram/drafter downloads where listed. These checkpoints are distinct from GGUF weights used by other engines.
 3. In **Server Mode**, select that toolbox, model and prepared checkpoint. Cockpit reads the preparation role when available. Check **Node role** on each computer.
 
 ## Connect the pair
@@ -35,7 +35,7 @@ For example, an API node at `192.0.2.10` and worker at `192.0.2.11` both use `19
 
 ## Start and connect a client
 
-DeepSeek's **Images per request** defaults to128. This counts images across the whole request, including conversation history. Change it on both nodes before starting; a running server keeps its launch-time limit. Explicit saved values are retained.
+**Images per request** defaults to 32 for DeepSeek 1214 and 128 for 1017. This counts images across the whole request, including conversation history. Change it on both nodes before starting; a running server keeps its launch-time limit. Explicit saved values are retained.
 
 1. Check the matching model, context, concurrent requests, speculative decoding and control port on both computers.
 2. Start the **API node**, confirm its preview, then start the **Worker immediately** in the other terminal. Do not wait for the API node to become ready before starting the worker. Keep both terminals open. Large checkpoints can take several minutes to load.

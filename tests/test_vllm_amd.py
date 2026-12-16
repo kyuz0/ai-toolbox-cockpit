@@ -24,8 +24,8 @@ def options(**changes):
                                   local_address="192.0.2.10", control_interface="eth0"), **changes)
 
 
-def command(layout, opts):
-    return build_amd_server_cmd(engine="podman", image="localhost/vllm-amd:qualified",
+def command(layout, opts, image="localhost/vllm-amd:qualified"):
+    return build_amd_server_cmd(engine="podman", image=image,
                                 model_directory=Path("/data/checkpoint"), cache_directory=Path("/cache/runtime"),
                                 layout=layout, options=opts)
 
@@ -207,13 +207,12 @@ def test_official_1214_separate_rank_draft(layout, role, rank):
     from ai_toolbox_cockpit.catalog.loader import load_toolbox_catalog
 
     profile = profile_for_model(MODEL)
-    boxes = load_toolbox_catalog().toolboxes
-    box = boxes["strix-vllm-amd-usb4-1214"]
-    assert box.backend_config["supported_model_ids"] == [MODEL]
-    assert box.image != boxes["strix-vllm-amd-usb4"].image
+    box = load_toolbox_catalog().toolboxes["strix-vllm-amd-usb4"]
+    assert MODEL in box.backend_config["supported_model_ids"]
     opts = AmdNodeOptions(role=role, coordinator="192.0.2.10", local_address=f"192.0.2.{10+rank}",
                           profile_id=profile["profile_id"], control_interface="eth0", context=2097152)
-    args = command(layout, opts)
+    args = command(layout, opts, box.image)
+    assert box.image in args
     assert args[args.index("--max-model-len")+1] == "2097152"
     assert "VLLM_STRIX_DS41_REPLAY=2" in args
     assert "/data/dspark:/models/dspark:ro" in args
