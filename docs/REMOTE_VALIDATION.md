@@ -74,11 +74,11 @@ Prerequisite: an installed ComfyUI toolbox and one already-installed workflow bu
 
 After each backend passes, record the exact image digest, model/repository or workflow ID, command preview, health result, cleanup result, and any required deviation from catalog defaults.
 
-## 7. Gufo (Strix Halo only; experimental)
+## 7. Gufo (Strix Halo only)
 
 Prerequisite: the published source-pinned Gufo ROCm 10.0 image and one complete catalogued GGUF bundle.
 
-1. Select Gufo under Strix Halo and create or update the experimental toolbox. Enter it, verify `gufo --version` and `gufo --help`, then exit. Confirm the toolbox uses the Gufo image and the Strix Halo ROCm runtime profile.
+1. Select Gufo in the Stable group under Strix Halo and create or update the toolbox. Enter it, verify `gufo --version` and `gufo --help`, then exit. Confirm the toolbox uses the Gufo image and the Strix Halo ROCm runtime profile.
 2. In Models, select one catalogued profile. Confirm the download preview pins the repository revision and every target shard plus its tested MTP or DSpark sidecar. Interrupt and resume a disposable download once, then confirm readiness requires every file's expected size.
 3. In Server Mode, confirm a ready MTP or DSpark sidecar selects that speculative mode by default. Select **Disabled (baseline)** and start it on localhost. Confirm the preview runs `gufo serve`, mounts the target directory read-only, passes the advertised context, concurrent sessions, output limit, thinking effort and per-client queue limit, and contains no speculative flags.
 4. Query `/v1/models`, `/v1/completions`, and `/v1/chat/completions`, including one streamed request. Stop with Ctrl+C and confirm `gufo-cockpit-server` is removed.

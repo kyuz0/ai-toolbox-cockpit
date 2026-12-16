@@ -18,12 +18,13 @@ ROCM_ARGS = ["--device", "/dev/dri", "--device", "/dev/kfd", "--group-add", "ren
 
 
 class GufoCatalogTests(unittest.TestCase):
-    def test_experimental_toolbox_and_tested_models_are_catalogued(self) -> None:
+    def test_stable_toolbox_and_tested_models_are_catalogued(self) -> None:
         toolbox_catalog = load_toolbox_catalog()
         toolbox = toolbox_catalog.toolboxes["strix-halo-gufo-rocm-10-0"]
         self.assertEqual(toolbox.backend, "gufo")
-        self.assertEqual(toolbox.channel, "experimental")
-        self.assertEqual(toolbox.maturity, "experimental")
+        self.assertEqual(toolbox.channel, "stable")
+        self.assertEqual(toolbox.maturity, "stable")
+        self.assertEqual(set(toolbox.features.values()), {"supported"})
         self.assertEqual(
             toolbox.image,
             "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",

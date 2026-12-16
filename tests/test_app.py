@@ -246,7 +246,10 @@ class AppMountTests(IsolatedAsyncioTestCase):
                     table.get_row_index("strix-halo-llama-rocm-10-0"),
                     table.get_row_index("channel:stable"),
                 )
-                self.assertNotIn("strix-halo-gufo-rocm-10-0", table.rows)
+                stable_ids = ("strix-halo-gufo-rocm-10-0", "strix-halo-loom-rocm-10-0")
+                for toolbox_id in stable_ids:
+                    self.assertGreater(table.get_row_index(toolbox_id), table.get_row_index("channel:stable"))
+                    self.assertLess(table.get_row_index(toolbox_id), table.get_row_index("channel:development"))
                 self.assertNotIn("strix-halo-halogen-flash", table.rows)
 
                 table.focus()
@@ -254,10 +257,6 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 table.move_cursor(row=table.get_row_index("channel:experimental"), column=0, animate=False)
                 await pilot.press("enter")
                 await pilot.pause()
-                self.assertGreater(
-                    table.get_row_index("strix-halo-gufo-rocm-10-0"),
-                    table.get_row_index("channel:experimental"),
-                )
                 self.assertGreater(
                     table.get_row_index("strix-halo-halogen-flash"),
                     table.get_row_index("channel:experimental"),
@@ -269,6 +268,8 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 self.assertEqual(view.selected_toolboxes, set())
                 self.assertIn("stable", view.collapsed_channels)
                 self.assertNotIn("strix-halo-llama-rocm-10-0", table.rows)
+                for toolbox_id in stable_ids:
+                    self.assertNotIn(toolbox_id, table.rows)
 
                 table.move_cursor(row=table.get_row_index("channel:stable"), column=0, animate=False)
                 await pilot.press("enter")

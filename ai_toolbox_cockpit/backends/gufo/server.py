@@ -375,7 +375,7 @@ class GufoServerPanel(BackendServerPanel):
             return
         self.app.push_screen(
             ConfirmModal(
-                "Start the experimental Gufo server?\n\n"
+                "Start the Gufo server?\n\n"
                 f"{shlex.join(self._pending_command)}",
                 yes_text="Start",
                 copy_text=shlex.join(self._pending_command),
