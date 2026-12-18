@@ -468,6 +468,20 @@ class GufoCommandTests(unittest.TestCase):
         self.assertEqual(command[command.index("--dflash-model") + 1], "/models/speculation/dflash.gguf")
         self.assertEqual(command[command.index("--draft-tokens") + 1], "7")
 
+    def test_request_limit_default_and_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            command = self.build(directory, extra_args="--verbose")
+            self.assertEqual(command.count("--max-request-bytes"), 1)
+            index = command.index("--max-request-bytes")
+            self.assertLess(index, command.index("llm"))
+            self.assertEqual(command[index + 1], "268435456")
+            self.assertIn("--verbose", command)
+            for override in ("--max-request-bytes 16777216", "--max-request-bytes=16777216"):
+                with self.subTest(override=override):
+                    command = self.build(directory, extra_args=override)
+                    self.assertEqual(command[-len(override.split()):], override.split())
+                    self.assertNotIn("268435456", command)
+
     def test_rejects_owned_options_in_extra_arguments(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "dedicated Gufo control"):
