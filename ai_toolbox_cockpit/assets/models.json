@@ -1575,6 +1575,42 @@
           "id": "ds4-glm-5-3-flash-vision-encoder-gguf"
         },
         {
+          "id": "ds4-nemochonk-flash-422b-a24b-preview-q8-0-q2-k-gguf",
+          "name": "NemoChonk Flash 422B A24B Preview \u2014 Q8_0/Q2_K (192 GB, resident)",
+          "family": "nemochonk-flash",
+          "repo": "antirez/mistral-5-flash-gguf",
+          "revision": "d02b239a38304650b5715ed3ec2246b874b60889",
+          "filename": "NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf",
+          "artifact_role": "main",
+          "size_gb": 158.2749792,
+          "recommended": false,
+          "sha256": "83381daff64de58265787abe2f41cb5ce6aac0e5bd5daba342931fcb008ea470",
+          "server_defaults": {
+            "standalone_ctx": 786432,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
+          "id": "ds4-nemochonk-nano-95b-a7b-preview-q8-0-mxfp4-gguf",
+          "name": "NemoChonk Nano 95B A7B Preview \u2014 Q8_0/MXFP4 (192 GB, resident)",
+          "family": "nemochonk-nano",
+          "repo": "antirez/mistral-5-nano-gguf",
+          "revision": "f945e289c70ea361978573377000f3b740b55923",
+          "filename": "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf",
+          "artifact_role": "main",
+          "size_gb": 58.51083712,
+          "recommended": false,
+          "sha256": "e48b54426894d4eb86e13927a19609d6bfef94aacf197681c86a90a049e66d6b",
+          "server_defaults": {
+            "standalone_ctx": 1048576,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
           "id": "ds4-deepseek-v4-1-flash-1214-iq2-xxs-q2-k-imatrix-gguf",
           "name": "DeepSeek V4.1 Flash 1214 \u2014 IQ2_XXS/Q2_K (192 GB, resident)",
           "family": "deepseek-v4.1-flash-1214",

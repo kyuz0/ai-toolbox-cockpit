@@ -123,11 +123,14 @@ class Ds4ServerPanel(BackendServerPanel):
                         yield Label("Confidence threshold", id="ds4-dspark-confidence-label", classes="field-label")
                         yield Input(value="0.7", placeholder="Auto", id="ds4-dspark-confidence")
                 yield Static("", id="ds4-dspark-note")
-            with Horizontal(classes="options-row"):
+            with Horizontal(id="ds4-speculation-row", classes="inline-row"):
+                yield Label("Speculative decoding", id="ds4-speculation-label", classes="inline-label")
+                yield SearchableSelect("Speculative decoding", id="ds4-speculation")
+            with Horizontal(id="ds4-embedded-row", classes="options-row"):
                 yield CockpitCheckbox(
                     "MTP heads embedded in model (--mtp)", value=False, id="ds4-mtp-enabled"
                 )
-            with Horizontal(classes="inline-row"):
+            with Horizontal(id="ds4-external-row", classes="inline-row"):
                 yield Label("External MTP model", id="ds4-mtp-label", classes="inline-label")
                 yield SearchableSelect("Optional local MTP GGUF", id="ds4-mtp")
             with Horizontal(classes="inline-row"):
@@ -188,6 +191,9 @@ class Ds4ServerPanel(BackendServerPanel):
         engine_select.set_options(engines)
         if engines:
             engine_select.value = engines[0][1]
+        speculation = self.query_one("#ds4-speculation", SearchableSelect)
+        speculation.set_options([("Disabled", "disabled"), ("MTP", "mtp")])
+        self.query_one("#ds4-speculation-row").display = False
         role = self.query_one("#ds4-role", SearchableSelect)
         role.set_options([(value, value) for value in ("Standalone", "Coordinator", "Worker")])
         role.value = "Standalone"
@@ -318,13 +324,22 @@ class Ds4ServerPanel(BackendServerPanel):
         self._refresh_v41_bounded_replay_control(model, model_changed)
         self._refresh_vision_control(model, model_changed)
         if model_changed:
+            embedded = "mtp_enabled" in defaults
+            self.query_one("#ds4-speculation-row").display = embedded
+            self.query_one("#ds4-embedded-row").display = not embedded
+            self.query_one("#ds4-external-row").display = not embedded
             self.query_one("#ds4-mtp-enabled", Checkbox).value = False
+            if embedded:
+                self.query_one("#ds4-mtp", SearchableSelect).value = ""
+                self.query_one("#ds4-speculation", SearchableSelect).value = (
+                    "mtp" if defaults["mtp_enabled"] else "disabled"
+                )
         self._refresh_tensor_parallel_controls(defaults, role, model_changed)
         self._refresh_dspark_controls(defaults, role, model_changed)
 
     def _refresh_mxfp4_controls(self, model_path: str, model_changed: bool) -> None:
-        supported = "mxfp4" in Path(model_path).name.lower() or bool(
-            self._model_defaults.get("rocm_mxfp4", False)
+        supported = self._model_defaults.get(
+            "rocm_mxfp4", "mxfp4" in Path(model_path).name.lower()
         )
         self.query_one("#ds4-mxfp4-zone", Vertical).styles.display = (
             "block" if supported else "none"
@@ -643,7 +658,11 @@ class Ds4ServerPanel(BackendServerPanel):
                 dspark_confidence=dspark_confidence,
                 dspark_distributed=bool(self._model_defaults.get("dspark_distributed", False)),
                 vision_path=self.query_one("#ds4-vision", SearchableSelect).value,
-                mtp_enabled=self.query_one("#ds4-mtp-enabled", Checkbox).value,
+                mtp_enabled=(
+                    self.query_one("#ds4-speculation", SearchableSelect).value == "mtp"
+                    if "mtp_enabled" in self._model_defaults
+                    else self.query_one("#ds4-mtp-enabled", Checkbox).value
+                ),
                 tensor_parallel=tensor_parallel,
                 transport=transport,
                 rdma_device=rdma_device,
