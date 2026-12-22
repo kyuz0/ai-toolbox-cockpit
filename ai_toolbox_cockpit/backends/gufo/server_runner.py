@@ -10,6 +10,7 @@ from .model_manager import get_model, resolved_files
 
 
 CONTAINER_NAME = "gufo-cockpit-server"
+DEFAULT_MAX_REQUEST_BYTES = 256 * 1024 * 1024
 _OWNED_OPTIONS = {
     "--host", "--port", "--sessions", "--model", "--context", "--max-tokens",
     "--served-model-name", "--speculative", "--mtp-model", "--dflash-model",
@@ -188,12 +189,17 @@ def build_server_cmd(
             container_sidecar = f"/models/speculation/{sidecar_path.name}"
     if projector_path is not None:
         command.extend(["-v", f"{projector_path}:/models/vision/{projector_path.name}:ro"])
+    extra = _extra_arguments(extra_args)
+    request_limit = []
+    if not any(arg.partition("=")[0] == "--max-request-bytes" for arg in extra):
+        request_limit = ["--max-request-bytes", str(DEFAULT_MAX_REQUEST_BYTES)]
     command.extend([
         image,
         "gufo", "serve",
         "--host", "0.0.0.0",
         "--port", str(port),
         "--sessions", str(sessions),
+        *request_limit,
         "llm",
         "--model", f"/models/target/{model_path.name}",
         "--context", str(context),
@@ -228,5 +234,5 @@ def build_server_cmd(
     for key, value in model.get("sampling_defaults", {}).items():
         flag = "--" + key.replace("_", "-")
         command.extend([flag, str(value)])
-    command.extend(_extra_arguments(extra_args))
+    command.extend(extra)
     return command

@@ -1211,6 +1211,80 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 self.assertEqual(confidence_label.region.x, confidence_control.region.x)
                 self.assertLess(confidence_label.region.y, confidence_control.region.y)
 
+    async def test_ds4_nemochonk_downloads_and_embedded_mtp(self) -> None:
+        from ai_toolbox_cockpit.backends.ds4.server import Ds4ServerPanel
+
+        profiles = (
+            ("flash", "NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf",
+             "d02b239a38304650b5715ed3ec2246b874b60889", "786432"),
+            ("nano", "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf",
+             "f945e289c70ea361978573377000f3b740b55923", "1048576"),
+        )
+        old = "GLM-5.3-Flash-Q4K-Base-Q2-Experts-L03-28.gguf"
+        inventory = [{"name": name, "path": "/models/" + name}
+                     for name in (old, "mtp.gguf", *(row[1] for row in profiles))]
+        with (
+            patch("ai_toolbox_cockpit.app.load_active_platform", return_value="strix-halo"),
+            patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed", return_value=None),
+            patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update", return_value=None),
+            patch("ai_toolbox_cockpit.app.available_update", return_value=None),
+            patch("ai_toolbox_cockpit.backends.llama_cpp.server.scan_local_models", return_value=[]),
+            patch("ai_toolbox_cockpit.backends.ds4.server.scan_local_models", return_value=inventory),
+            patch("ai_toolbox_cockpit.backends.ds4.server_runner.get_models_dir", return_value="/models"),
+            patch("ai_toolbox_cockpit.backends.ds4.server.detect_container_engines", return_value=[ContainerEngine.PODMAN]),
+        ):
+            app = AiToolboxCockpitApp()
+            async with app.run_test(size=(200, 70)) as pilot:
+                downloads = app.query_one("#ds4-download-model", SearchableSelect)
+                manager = app.query_one("#model-panel-ds4")
+                for variant, name, revision, _ in profiles:
+                    key = f"antirez/mistral-5-{variant}-gguf::{name}"
+                    self.assertEqual([value for _, value in downloads._get_filtered()].count(key), 1)
+                    downloads.value = key
+                    with patch.object(app, "push_screen"):
+                        manager.download_pressed()
+                    self.assertEqual(manager._pending_revision, revision)
+
+                app.query_one(TabbedContent).active = "tab-servers"
+                app.query_one("#server-backend-select", SearchableSelect).value = "ds4"
+                await pilot.pause()
+                panel = app.query_one(Ds4ServerPanel)
+                model = panel.query_one("#ds4-model", SearchableSelect)
+                mode = panel.query_one("#ds4-speculation", SearchableSelect)
+                context = panel.query_one("#ds4-context", Input)
+                panel.query_one("#ds4-mtp", SearchableSelect).value = "/models/mtp.gguf"
+                await pilot.pause()
+                for _, name, _, ctx in profiles:
+                    model.value = "/models/" + name
+                    await pilot.pause()
+                    self.assertTrue(panel.query_one("#ds4-speculation-row").display)
+                    self.assertFalse(panel.query_one("#ds4-external-row").display)
+                    self.assertEqual(mode._get_filtered(), [("Disabled", "disabled"), ("MTP", "mtp")])
+                    self.assertEqual(mode.value, "mtp")
+                    self.assertEqual(context.value, ctx)
+                    with patch.object(app, "push_screen"):
+                        panel.start_pressed()
+                    cmd = panel._pending_command
+                    self.assertEqual(cmd[cmd.index("-m") + 1], model.value)
+                    self.assertEqual(cmd[cmd.index("--ctx") + 1], ctx)
+                    self.assertEqual(cmd.count("--mtp"), 1)
+                    for flag in ("--mtp-model", "--mtp-draft", "--dspark", "--ssd-streaming",
+                                 "DS4_ROCM_ENABLE_MXFP4_TILE4=1", "DS4_ROCM_MXFP4_DOWN_RGROUP=4"):
+                        self.assertNotIn(flag, cmd)
+                    mode.value = "disabled"
+                    context.value = "1200000"
+                    panel.refresh_model_inventory()
+                    await pilot.pause()
+                    with patch.object(app, "push_screen"):
+                        panel.start_pressed()
+                    cmd = panel._pending_command
+                    self.assertNotIn("--mtp", cmd)
+                    self.assertEqual(cmd[cmd.index("--ctx") + 1], "1200000")
+                model.value = "/models/" + old
+                await pilot.pause()
+                self.assertFalse(panel.query_one("#ds4-speculation-row").display)
+                self.assertTrue(panel.query_one("#ds4-external-row").display)
+
     async def test_ds4_1214_downloads_and_resident_native_dspark(self) -> None:
         from ai_toolbox_cockpit.backends.ds4.server import Ds4ServerPanel
 
