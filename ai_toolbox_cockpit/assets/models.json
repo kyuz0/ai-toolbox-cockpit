@@ -6415,6 +6415,545 @@
         }
       ]
     },
+    "bline": {
+      "kind": "bline_pack",
+      "storage": {
+        "config_key": "models_dir",
+        "default": "~/models/b-line"
+      },
+      "models": [
+        {
+          "id": "bline-nano",
+          "name": "Mistral 5 Nano Preview · MXFP4 / Q8",
+          "context": 327680,
+          "kv": "fp16",
+          "method": "DBlaze-2 V2",
+          "model": {
+            "repo": "nxtlvltech/NemoChonk-Nano-95B-A7B-B-Line-MXFP4-Q8",
+            "revision": "b82f49e445511eeeafc5708f80cafd9480bf1eb1",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1567
+              },
+              {
+                "path": "LICENSE.md",
+                "size_bytes": 3010
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 11024
+              },
+              {
+                "path": "SHA256SUMS",
+                "size_bytes": 3448
+              },
+              {
+                "path": "experts-mxfp4-L03.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L04.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L05.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L07.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L08.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L09.safetensors",
+                "size_bytes": 1711493288
+              },
+              {
+                "path": "experts-mxfp4-L10.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L12.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L13.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L14.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L15.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L17.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L18.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L19.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L20.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L22.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L23.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L24.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L25.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L27.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L28.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L29.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L30.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L32.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L33.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L34.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L36.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "experts-mxfp4-L37.safetensors",
+                "size_bytes": 1711495336
+              },
+              {
+                "path": "manifest.json",
+                "size_bytes": 10951
+              },
+              {
+                "path": "mtp/SHA256SUMS",
+                "size_bytes": 184
+              },
+              {
+                "path": "mtp/manifest.json",
+                "size_bytes": 739
+              },
+              {
+                "path": "mtp/mtp-dense.safetensors",
+                "size_bytes": 87425720
+              },
+              {
+                "path": "mtp/mtp-experts-mxfp4.safetensors",
+                "size_bytes": 1711503440
+              },
+              {
+                "path": "pack-validation.json",
+                "size_bytes": 3935
+              },
+              {
+                "path": "params.json",
+                "size_bytes": 3908
+              },
+              {
+                "path": "tekken.json",
+                "size_bytes": 33528416
+              },
+              {
+                "path": "trunk.safetensors",
+                "size_bytes": 5374404116
+              }
+            ]
+          },
+          "draft": {
+            "repo": "nxtlvltech/NemoChonk-Nano-95B-A7B-B-Line-DBlaze-V2",
+            "revision": "3adb8e6138327125bb91ccaeca58b53b1ef6db6e",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1800
+              },
+              {
+                "path": "LICENSE",
+                "size_bytes": 11339
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 11435
+              },
+              {
+                "path": "SHA256SUMS",
+                "size_bytes": 688
+              },
+              {
+                "path": "hf-dflash2-v2-step4000/chat_template.jinja",
+                "size_bytes": 332
+              },
+              {
+                "path": "hf-dflash2-v2-step4000/config.json",
+                "size_bytes": 2100
+              },
+              {
+                "path": "hf-dflash2-v2-step4000/model.safetensors",
+                "size_bytes": 1418529944
+              }
+            ]
+          },
+          "draft_subdir": "hf-dflash2-v2-step4000",
+          "vision": {
+            "repo": "nxtlvltech/NemoChonk-Nano-95B-A7B-B-Line-Vision-Q8",
+            "revision": "a7c9f6bccce9b04b0134e38c7acad4268609a331",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1519
+              },
+              {
+                "path": "LICENSE.md",
+                "size_bytes": 3010
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 6210
+              },
+              {
+                "path": "SHA256SUMS",
+                "size_bytes": 272
+              },
+              {
+                "path": "pixtral_vision_q8g128.safetensors",
+                "size_bytes": 1807684632
+              },
+              {
+                "path": "vision_config.json",
+                "size_bytes": 655
+              },
+              {
+                "path": "vision_manifest.json",
+                "size_bytes": 34466
+              }
+            ]
+          }
+        },
+        {
+          "id": "bline-qwen",
+          "name": "Qwen4 35B A3B · INT8",
+          "context": 1048576,
+          "kv": "int8-v4",
+          "method": "DFlash2",
+          "model": {
+            "repo": "nxtlvltech/Qwen4-35B-A3B-B-Line-int8",
+            "revision": "6ed0dbc77969c02d62374b2e7a07cd0fa7afbf45",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1587
+              },
+              {
+                "path": "LICENSE",
+                "size_bytes": 11544
+              },
+              {
+                "path": "NOTICE",
+                "size_bytes": 1212
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 7698
+              },
+              {
+                "path": "SHA256SUMS",
+                "size_bytes": 5361
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 4306
+              },
+              {
+                "path": "experts-L00.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L01.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L02.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L03.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L04.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L05.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L06.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L07.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L08.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L09.safetensors",
+                "size_bytes": 808660784
+              },
+              {
+                "path": "experts-L10.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L11.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L12.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L13.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L14.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L15.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L16.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L17.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L18.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L19.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L20.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L21.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L22.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L23.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L24.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L25.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L26.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L27.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L28.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L29.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L30.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L31.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L32.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L33.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L34.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L35.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L36.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L37.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L38.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "experts-L39.safetensors",
+                "size_bytes": 808662320
+              },
+              {
+                "path": "generation_config.json",
+                "size_bytes": 201
+              },
+              {
+                "path": "ple-int8-00.safetensors",
+                "size_bytes": 2640062440
+              },
+              {
+                "path": "ple-int8-01.safetensors",
+                "size_bytes": 2640061800
+              },
+              {
+                "path": "ple-int8-02.safetensors",
+                "size_bytes": 2640061800
+              },
+              {
+                "path": "ple-int8-03.safetensors",
+                "size_bytes": 2640061800
+              },
+              {
+                "path": "ple-int8-04.safetensors",
+                "size_bytes": 2640061800
+              },
+              {
+                "path": "ple-int8-05.safetensors",
+                "size_bytes": 2640061800
+              },
+              {
+                "path": "ple-int8-06.safetensors",
+                "size_bytes": 2640061816
+              },
+              {
+                "path": "ple-int8-07.safetensors",
+                "size_bytes": 2640061816
+              },
+              {
+                "path": "preprocessor_config.json",
+                "size_bytes": 476
+              },
+              {
+                "path": "tokenizer-compat/chat_template.jinja",
+                "size_bytes": 11897
+              },
+              {
+                "path": "tokenizer-compat/tokenizer.json",
+                "size_bytes": 13305274
+              },
+              {
+                "path": "tokenizer_config.json",
+                "size_bytes": 7334
+              },
+              {
+                "path": "trunk-00.safetensors",
+                "size_bytes": 4290310640
+              },
+              {
+                "path": "trunk-01.safetensors",
+                "size_bytes": 2360338904
+              },
+              {
+                "path": "video_preprocessor_config.json",
+                "size_bytes": 471
+              }
+            ]
+          },
+          "draft": {
+            "repo": "RadixArk/Qwen4-35B-A3B-Dflash2",
+            "revision": "cb9d9b21871526620506c9a6fb4d3f5ffff1bdc7",
+            "files": [
+              {
+                "path": ".gitattributes",
+                "size_bytes": 1519
+              },
+              {
+                "path": "README.md",
+                "size_bytes": 3901
+              },
+              {
+                "path": "config.json",
+                "size_bytes": 2072
+              },
+              {
+                "path": "model.safetensors",
+                "size_bytes": 790326352
+              }
+            ]
+          },
+          "draft_subdir": ""
+        }
+      ]
+    },
     "strata": {
       "kind": "strata_native_pack",
       "storage": {
