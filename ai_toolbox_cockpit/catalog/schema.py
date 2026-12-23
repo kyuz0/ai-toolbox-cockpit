@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
-BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "strata", "affinity", "hipfire", "strix"})
+BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "bline", "strata", "affinity", "hipfire", "strix"})
 FEATURE_STATES = frozenset({"supported", "experimental", "unavailable"})
 FEATURE_IDS = frozenset({"interactive", "models", "server"})
 CHANNELS = frozenset({"stable", "development", "experimental"})
@@ -17,6 +17,7 @@ MODEL_KINDS = {
     "maya": "maya_native_pack",
     "hipfire": "hipfire_mq2r",
     "affinity": "affinity_native",
+    "bline": "bline_pack",
     "strata": "strata_native_pack",
     "radiance": "radiance_container",
     "r9v": "r9v_package",
@@ -102,6 +103,12 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         from ai_toolbox_cockpit.backends.affinity.model_manager import AffinityModel
         try:
             AffinityModel.from_entry(entry)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CatalogError(f"{context}: {error}") from error
+    elif backend_id == "bline":
+        from ai_toolbox_cockpit.backends.bline.model_manager import Profile
+        try:
+            Profile.from_entry(entry)
         except (KeyError, TypeError, ValueError) as error:
             raise CatalogError(f"{context}: {error}") from error
     elif backend_id == "strata":

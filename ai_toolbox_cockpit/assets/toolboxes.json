@@ -2093,6 +2093,23 @@
       }
     },
     {
+      "id": "intel-b70-bline",
+      "backend": "bline",
+      "name": "B-Line B70",
+      "container_name": "b70-bline",
+      "group": "Official Toolboxes",
+      "image": "docker.io/kyuz0/intel-b70-ai-toolboxes:bline-sycl",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Speculative decoding on two Intel Arc Pro B70 GPUs with the model and its matching drafter.",
+      "runtime_profile": "intel-level-zero",
+      "features": {
+        "interactive": "supported",
+        "models": "experimental",
+        "server": "experimental"
+      }
+    },
+    {
       "id": "intel-b70-strata",
       "backend": "strata",
       "name": "Strata B70",
@@ -2544,6 +2561,7 @@
         "intel-b70-b70-llama-vulkan",
         "intel-b70-vllm-upstream",
         "intel-b70-vllm-scaler",
+        "intel-b70-bline",
         "intel-b70-strata",
         "intel-b70-llama-sycl-flash-next",
         "intel-b70-trellis-xpu",
@@ -2552,6 +2570,7 @@
       "defaults": {
         "llama_cpp": "intel-b70-b70-llama-sycl",
         "vllm": "intel-b70-vllm-upstream",
+        "bline": "intel-b70-bline",
         "strata": "intel-b70-strata"
       }
     }
