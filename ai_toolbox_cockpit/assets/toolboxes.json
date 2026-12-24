@@ -784,24 +784,6 @@
       }
     },
     {
-      "id": "strix-halo-llama-rocm-7-2-4-turboquant",
-      "backend": "llama_cpp",
-      "name": "llama-rocm-7.2.4-turboquant",
-      "container_name": "llama-rocm-7.2.4-turboquant",
-      "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-7.2.4-turboquant",
-      "channel": "experimental",
-      "maturity": "experimental",
-      "description": "Experimental Turbo Quant build (ROCm 7.2.4)",
-      "runtime_profile": "amd-rocm",
-      "supports_load_mode": false,
-      "features": {
-        "interactive": "supported",
-        "server": "supported",
-        "models": "supported"
-      }
-    },
-    {
       "id": "strix-halo-llama-rocm-10-0-rocmfpx",
       "backend": "llama_cpp",
       "name": "llama-rocm-10.0-rocmfpx",
@@ -2479,7 +2461,6 @@
         "strix-halo-llama-vulkan-radv",
         "strix-halo-llama-vulkan-radv-performance",
         "strix-halo-llama-therock-nightly",
-        "strix-halo-llama-rocm-7-2-4-turboquant",
         "strix-halo-llama-rocm-10-0-rocmfpx",
         "strix-halo-llama-vulkan-rocmfpx",
         "strix-halo-ds4-rocm-10-0",
