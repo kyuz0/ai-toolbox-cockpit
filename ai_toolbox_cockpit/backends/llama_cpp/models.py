@@ -51,6 +51,7 @@ def get_download_sources(entries: tuple[dict, ...] | list[dict]) -> list[dict]:
             "revision": entry.get("revision", ""),
             "source_model_id": entry["id"],
             "recommended_pattern": entry.get("recommended_pattern", ""),
+            **({"speech_allocations": entry["speech_allocations"]} if entry.get("speech_allocations") else {}),
             **({"allowed_patterns": entry["allowed_patterns"]} if entry.get("allowed_patterns") else {}),
             **({"download_bundles": entry["download_bundles"]} if entry.get("download_bundles") else {}),
         })
@@ -142,6 +143,8 @@ class LlamaCppModelPanel(BackendModelPanel):
                 recommended = (toolbox.backend_config or {}).get("recommended_use")
                 if recommended:
                     recommendations[recommended["model_id"]] = recommended
+            toolbox_ids = {toolbox.id for toolbox in self.app.toolbox_catalog.platform_toolboxes("intel-b70")}
+            speech = [source for source in sources if toolbox_ids.intersection(source.get("speech_allocations", {}))]
             sources = [source for source in sources if source.get("source_model_id") in recommendations and (source["role"] == "model" or source["repo"] == recommendations[source["source_model_id"]].get("sidecar", {}).get("repo"))]
             for source in sources:
                 if source["role"] == "model":
@@ -150,6 +153,7 @@ class LlamaCppModelPanel(BackendModelPanel):
                     source.update(recommended_pattern=pattern, allowed_patterns=[pattern], description="Tested B70 quantization; sharded weights download as a complete set.")
                 else:
                     source["allowed_patterns"] = [source["recommended_filename"]]
+            sources.extend(speech)
         # A target and its auxiliary files may share one Hub repository.
         def source_key(source):
             if source["role"] == "model" and sum(other["repo"] == source["repo"] and other["role"] == "model" for other in sources) > 1:

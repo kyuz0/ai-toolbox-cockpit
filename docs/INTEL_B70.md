@@ -53,3 +53,22 @@ To use both Flash Next engines without downloading the main shards twice, downlo
 Trellis replaces the archived EXL3-XPU entry. Install B70 Trellis from Toolboxes, then select Trellis in Models and Server Mode; the existing EXL3 model directory is reused. The profile keeps prefix caching disabled, so follow-up requests reprocess conversation history. Existing EXL3-XPU containers are not automatically deleted.
 
 The release combines [upstream vLLM](https://github.com/vllm-project/vllm), [llama.cpp](https://github.com/ggml-org/llama.cpp), [Trellis](https://github.com/sybil-solutions/trellis-serve), and the [B70 Optimization Lab](https://github.com/steveseguin/b70-optimization-lab) with the pinned build recipes in the [B70 toolbox repository](https://github.com/kyuz0/intel-b70-ai-toolboxes/tree/main/toolboxes). Each recipe records source or publisher-image provenance. The model selector supplies the compatible quantization and sidecars for each engine.
+
+## Qwen3 speech with llama.cpp SYCL
+
+In **Models**, choose **llama.cpp** and **Tested B70 models**. Each Qwen3 speech download includes its required Q8_0 audio projector. In **Server Mode**, select **b70-llama-sycl**, choose the downloaded model and pick the matching **Server allocation**. The two-card options appear for the files below. The context values are shared server allocations and can be edited.
+
+| Model | Server allocation | Concurrent requests | Total context | Local API |
+|---|---|---:|---:|---|
+| Qwen3-ASR 1.7B Q8_0 | Two B70s · GPU audio encoder | 2 | 8192 | `qwen3-asr` on port 8091, `/v1/audio/transcriptions` |
+| Qwen3-TTS 1.7B Base Q4_K_M | Two B70s · CPU audio decoder | 1 | 2048 | `qwen3-tts` on port 8092, `/v1/audio/speech` |
+
+Start each service in a separate terminal. ASR uses the first GPU for the audio encoder and the second for the model. TTS splits the model across both cards in a 45/55 ratio and runs its projector on the CPU. You can edit device placement in **Extra args**. If several matching projectors exist, select the desired file.
+
+For speech synthesis, send plain text and a language code such as `it` or `en`. If you also run Nano, start both speech services and process a sample before launching Nano so its automatic prompt batch accounts for their memory use.
+
+```bash
+curl -fsS http://127.0.0.1:8092/v1/audio/speech -H 'Content-Type: application/json' \
+  -d '{"model":"qwen3-tts","lang":"it","input":"Buongiorno, come stai?"}' -o sample.wav
+curl -fsS http://127.0.0.1:8091/v1/audio/transcriptions -F model=qwen3-asr -F file=@sample.wav
+```

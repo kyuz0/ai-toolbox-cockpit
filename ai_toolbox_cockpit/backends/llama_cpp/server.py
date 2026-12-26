@@ -32,6 +32,7 @@ from .config import (
     recommended_use_matches_model,
 )
 from .model_manager import (
+    get_audio_projectors,
     get_local_dspark_models,
     get_local_mtp_models,
     get_local_vision_projectors,
@@ -462,7 +463,25 @@ class LlamaCppServerPanel(BackendServerPanel):
             "Download the matching Engram table from Models." if required and not matches else ""
         )
 
+    def _refresh_audio_projector(self, path: str, config: dict) -> None:
+        audio = config["audio_projector"]
+        matches = [str(item) for item in get_audio_projectors(path, audio)]
+        select = self.query_one("#llama-projector", SearchableSelect)
+        select.set_options([(item, item) for item in matches])
+        if select.value not in matches:
+            select.value = matches[0] if len(matches) == 1 else ""
+        endpoint = "speech" if config["server_mode"] == "speech" else "transcriptions"
+        self.query_one("#llama-projector-note", Static).update(
+            f"{config['alias']} · /v1/audio/{endpoint}" if matches
+            else f"Download {audio} in Models before starting."
+        )
+
     def _refresh_projector_controls(self, config: dict | None, path: str, *, preserve: bool = False) -> None:
+        if (config or {}).get("audio_projector"):
+            self.query_one("#llama-projector-zone", Vertical).styles.display = "block"
+            self.query_one("#llama-projector-title", Label).update("Audio projector (required)")
+            self._refresh_audio_projector(path, config)
+            return
         self.query_one("#llama-projector-title", Label).update(
             "Multimodal projector (optional)" if config and config.get("server_mode") == "embedding" else "Vision projector (optional)"
         )
@@ -539,13 +558,17 @@ class LlamaCppServerPanel(BackendServerPanel):
             self._refresh_dspark_controls(config, preserve=True)
             self._refresh_engram_controls(config, path, preserve=True)
             self._refresh_projector_controls(config, path, preserve=True)
-            self._rebuild_extra_args()
+            if not (config or {}).get("audio_projector"):
+                self._rebuild_extra_args()
             return
+        port = self.query_one("#llama-port", Input)
+        if port.value == str((self._current_model_config or {}).get("port", 8080)):
+            port.value = str((config or {}).get("port", 8080))
         self._selected_model_path = path
         self._current_model_config = config
         self.refresh_launch_profiles()
         embedding = bool(config and config.get("server_mode") == "embedding")
-        base = "" if embedding else ("--no-jinja" if config and config.get("no_jinja") else "--jinja")
+        base = "" if embedding or (config or {}).get("audio_projector") else ("--no-jinja" if config and config.get("no_jinja") else "--jinja")
         self._expected_extra_args = base
         self.query_one("#llama-extra-args", TextArea).text = base
 
@@ -617,9 +640,21 @@ class LlamaCppServerPanel(BackendServerPanel):
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             self.notify(f"Device discovery failed: {error}", severity="error")
 
-    def refresh_allocation_profiles(self) -> None:
+    def _allocation_profiles(self) -> dict:
         toolbox = self._selected_toolbox()
-        profiles = toolbox.backend_config.get("performance_profiles", {}) if toolbox else {}
+        if not toolbox:
+            return {}
+        config = self._current_model_config or {}
+        if config.get("audio_projector"):
+            profile = config.get("speech_allocations", {}).get(toolbox.id)
+            path = self.query_one("#llama-model", SearchableSelect).value
+            if profile and os.path.basename(path) == config["recommended_pattern"]:
+                return {"speech-pair": profile}
+            return {}
+        return toolbox.backend_config.get("performance_profiles", {})
+
+    def refresh_allocation_profiles(self) -> None:
+        profiles = self._allocation_profiles()
         select = self.query_one("#llama-allocation", SearchableSelect)
         select.set_options([("Everyday · one request at a time", "everyday")] + [(profile["name"], key) for key, profile in profiles.items()])
         select.value = "everyday"
@@ -639,7 +674,7 @@ class LlamaCppServerPanel(BackendServerPanel):
             get_recommended_server_defaults(toolbox, self._current_model_config)
         )
         allocation = str(self.query_one("#llama-allocation", SearchableSelect).value)
-        profile = toolbox.backend_config.get("performance_profiles", {}).get(allocation, {}) if toolbox else {}
+        profile = self._allocation_profiles().get(allocation, {})
         defaults.update(profile.get("server_defaults", {}))
         self.query_one("#llama-allocation-note", Static).update(profile.get("note", "One request at a time for everyday serving."))
         context = defaults.get("context_size", 126976)
@@ -706,7 +741,7 @@ class LlamaCppServerPanel(BackendServerPanel):
             get_recommended_server_defaults(toolbox, self._current_model_config)
         )
         allocation = str(self.query_one("#llama-allocation", SearchableSelect).value)
-        allocation_profile = (toolbox.backend_config or {}).get("performance_profiles", {}).get(allocation, {}) if toolbox else {}
+        allocation_profile = self._allocation_profiles().get(allocation, {})
         base_defaults.update(allocation_profile.get("server_defaults", {}))
         kv_cache_type = (
             self.query_one("#llama-kv-type", SearchableSelect).value
@@ -742,7 +777,12 @@ class LlamaCppServerPanel(BackendServerPanel):
             return
         config = self._current_model_config
         embedding = bool(config and config.get("server_mode") == "embedding")
-        base = "" if embedding else ("--no-jinja" if config and config.get("no_jinja") else "--jinja")
+        base = "" if embedding or (config or {}).get("audio_projector") else ("--no-jinja" if config and config.get("no_jinja") else "--jinja")
+        if (config or {}).get("audio_projector"):
+            allocation = self.query_one("#llama-allocation", SearchableSelect).value
+            self._expected_extra_args = self._allocation_profiles().get(allocation, {}).get("args", "")
+            self.query_one("#llama-extra-args", TextArea).text = self._expected_extra_args
+            return
         profile_name = self.query_one("#llama-profile", SearchableSelect).value
         profiles = get_inference_profiles(config)
         toolbox = self._selected_toolbox()
@@ -831,7 +871,7 @@ class LlamaCppServerPanel(BackendServerPanel):
         projector = self.query_one("#llama-projector", SearchableSelect).value
         engram = self.query_one("#llama-engram-model", SearchableSelect).value
         if projector and not os.path.isfile(projector):
-            self.notify("The selected vision projector is no longer available.", severity="error")
+            self.notify("The selected projector is no longer available.", severity="error")
             return
         dspark = self._effective_dspark_config(config)
         draft_model = ""
@@ -878,6 +918,7 @@ class LlamaCppServerPanel(BackendServerPanel):
                 hip_devices=self.query_one("#llama-devices", Input).value,
                 platform_id=self.platform_id,
                 runtime_profile=toolbox.runtime_profile,
+                speech_pair=self.query_one("#llama-allocation", SearchableSelect).value == "speech-pair",
                 engine_args=list(profile.engine_args),
                 environment=get_recommended_server_defaults(toolbox, config).get("environment"),
                 kv_cache_type=kv_type,
@@ -933,6 +974,6 @@ class LlamaCppServerPanel(BackendServerPanel):
             run_foreground_server(
                 command,
                 command[0],
-                "llama-cockpit-server",
+                command[command.index("--name") + 1],
                 display_command=preview,
             )
