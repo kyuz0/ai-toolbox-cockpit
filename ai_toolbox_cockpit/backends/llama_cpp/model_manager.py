@@ -72,6 +72,15 @@ def get_local_dspark_models(patterns: list[str], default_pattern: str = "") -> l
     return sorted(matches.values(), key=sort_key)
 
 
+def get_audio_projectors(model_path: str, filename: str) -> list[Path]:
+    """Prefer a colocated projector, then reuse the exact file from a sibling quant."""
+    root = get_models_dir()
+    nearby = Path(model_path).parent / filename
+    if nearby.is_file():
+        return [nearby]
+    return sorted(path for path in root.rglob(filename) if path.is_file())
+
+
 def get_local_vision_projectors(
     model_path: str, patterns: list[str], *, repo: str = ""
 ) -> list[Path]:

@@ -1046,6 +1046,93 @@
           ]
         },
         {
+          "id": "llama-ggml-org-qwen3-asr-1.7b-gguf",
+          "name": "Qwen3-ASR 1.7B \u00b7 Speech to text",
+          "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+          "revision": "3b2c29585c2180452ccb14d3b6b58127f352400d",
+          "description": "Includes Q8_0 weights and the required Q8_0 audio projector. Use llama.cpp SYCL on Intel B70.",
+          "recommended_pattern": "Qwen3-ASR-1.7B-Q8_0.gguf",
+          "match_filename_patterns": [
+            "Qwen3-ASR-1.7B-Q8_0.gguf"
+          ],
+          "server_mode": "transcription",
+          "audio_projector": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+          "alias": "qwen3-asr",
+          "port": 8091,
+          "server_defaults": {
+            "context_size": 4096,
+            "parallel_sequences": 1,
+            "flash_attention": false,
+            "load_mode": "mmap"
+          },
+          "speech_allocations": {
+            "intel-b70-b70-llama-sycl": {
+              "name": "Two B70s \u00b7 GPU audio encoder",
+              "note": "Encoder on GPU 0 and model on GPU 1. Each request has 4096 tokens.",
+              "server_defaults": {
+                "context_size": 8192,
+                "parallel_sequences": 2
+              },
+              "args": "--device SYCL1 --mmproj-device SYCL0"
+            }
+          },
+          "download_bundles": {
+            "Qwen3-ASR-1.7B-Q8_0.gguf": [
+              {
+                "path": "Qwen3-ASR-1.7B-Q8_0.gguf",
+                "size_bytes": 2165035232
+              },
+              {
+                "path": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+                "size_bytes": 355709376
+              }
+            ]
+          }
+        },
+        {
+          "id": "llama-ggml-org-qwen3-tts-12hz-1.7b-base-gguf",
+          "name": "Qwen3-TTS 1.7B Base \u00b7 Text to speech",
+          "repo": "ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF",
+          "revision": "ca27d74bc954b73dadab5b71ca265d87fc861a7c",
+          "description": "Includes Q4_K_M weights and the required Q8_0 audio projector. Use llama.cpp SYCL on Intel B70.",
+          "recommended_pattern": "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf",
+          "match_filename_patterns": [
+            "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf"
+          ],
+          "server_mode": "speech",
+          "audio_projector": "mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf",
+          "alias": "qwen3-tts",
+          "port": 8092,
+          "server_defaults": {
+            "context_size": 2048,
+            "parallel_sequences": 1,
+            "flash_attention": false,
+            "load_mode": "mmap"
+          },
+          "speech_allocations": {
+            "intel-b70-b70-llama-sycl": {
+              "name": "Two B70s \u00b7 CPU audio decoder",
+              "note": "GPU split 45/55. Audio runs on CPU. Send plain text with lang it or en.",
+              "server_defaults": {
+                "ubatch_size": 128
+              },
+              "args": "--device SYCL0,SYCL1 -ts 45,55 --no-mmproj-offload"
+            }
+          },
+          "download_bundles": {
+            "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf": [
+              {
+                "path": "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf",
+                "size_bytes": 1035965280
+              },
+              {
+                "path": "mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf",
+                "size_bytes": 446422912
+              }
+            ]
+          }
+        },
+        {
           "id": "llama-ggml-org-embeddinggemma-2-gguf",
           "name": "EmbeddingGemma 2 \u2014 text / multimodal embeddings",
           "repo": "ggml-org/embeddinggemma-2-GGUF",
