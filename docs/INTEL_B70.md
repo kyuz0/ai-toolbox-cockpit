@@ -72,3 +72,24 @@ curl -fsS http://127.0.0.1:8092/v1/audio/speech -H 'Content-Type: application/js
   -d '{"model":"qwen3-tts","lang":"it","input":"Buongiorno, come stai?"}' -o sample.wav
 curl -fsS http://127.0.0.1:8091/v1/audio/transcriptions -F model=qwen3-asr -F file=@sample.wav
 ```
+
+## XeStrata image generation and editing
+
+1. On Intel B70, select **XeStrata** in **Toolboxes** and install **XeStrata B70**.
+2. In **Models**, choose **Qwen-Image-2.1-Turbo · Q8_0** and **Download / Repair**. The four files total 16.94 GiB. Keep the image model, text encoder, vision projector and VAE under the same models directory. The default is `~/models/xestrata`.
+3. In **Server Mode**, select **XeStrata**, choose the GPU index and press **Start XeStrata**. The default is GPU 0 and loopback port 8093. The server stays online while the GPU worker exits between requests. Each request includes worker startup time.
+
+Generate an image with a JSON request or edit images using multipart file fields. The response includes a base64-encoded PNG in `data[0].b64_json`.
+
+```bash
+curl -fsS http://127.0.0.1:8093/v1/images/generations \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"qwen-image-2.1-turbo","prompt":"A fox in a snowy forest","size":"1024x1024"}' > generation.json
+
+curl -fsS http://127.0.0.1:8093/v1/images/edits \
+  -F 'model=qwen-image-2.1-turbo' -F 'size=1024x1024' \
+  -F 'image[]=@fox.png' -F 'image[]=@scarf.png' \
+  -F 'prompt=Put the scarf from image 2 on the fox in image 1.' > edit.json
+```
+
+Reference images use additional GPU memory even with layer streaming. If a request cannot fit, use a GPU with more available memory or reduce the reference count.

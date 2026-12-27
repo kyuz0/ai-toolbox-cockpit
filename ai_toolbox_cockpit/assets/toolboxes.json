@@ -2075,6 +2075,23 @@
       }
     },
     {
+      "id": "intel-b70-xestrata",
+      "backend": "xestrata",
+      "name": "XeStrata B70",
+      "container_name": "b70-xestrata",
+      "group": "Official Toolboxes",
+      "image": "docker.io/kyuz0/intel-b70-ai-toolboxes:xestrata-sycl",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Generate and edit images with Qwen-Image-2.1-Turbo on Intel Arc Pro B70.",
+      "runtime_profile": "intel-level-zero",
+      "features": {
+        "interactive": "supported",
+        "models": "experimental",
+        "server": "experimental"
+      }
+    },
+    {
       "id": "intel-b70-bline",
       "backend": "bline",
       "name": "B-Line B70",
@@ -2543,6 +2560,7 @@
         "intel-b70-vllm-upstream",
         "intel-b70-vllm-scaler",
         "intel-b70-bline",
+        "intel-b70-xestrata",
         "intel-b70-strata",
         "intel-b70-llama-sycl-flash-next",
         "intel-b70-trellis-xpu",
@@ -2552,6 +2570,7 @@
         "llama_cpp": "intel-b70-b70-llama-sycl",
         "vllm": "intel-b70-vllm-upstream",
         "bline": "intel-b70-bline",
+        "xestrata": "intel-b70-xestrata",
         "strata": "intel-b70-strata"
       }
     }
