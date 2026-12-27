@@ -1680,6 +1680,24 @@
           }
         },
         {
+          "id": "ds4-nemochonk-flash-422b-a24b-preview-q8-0-tq2-tq2-5-layer-gguf",
+          "name": "NemoChonk Flash 422B A24B Preview \u2014 Q8_0/TQ2/TQ2_5 layer (192 GB, resident)",
+          "family": "nemochonk-flash",
+          "repo": "antirez/mistral-5-flash-gguf",
+          "revision": "f3639b3daa3608f55d69946f167ae776253a96f5",
+          "filename": "NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",
+          "artifact_role": "main",
+          "size_gb": 143.609595264,
+          "recommended": false,
+          "sha256": "95aef41ac83616e5e6bc51611539b3a4a114448b9f9ac4dbfef3e16db35a45c2",
+          "server_defaults": {
+            "standalone_ctx": 1048576,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
           "id": "ds4-nemochonk-nano-95b-a7b-preview-q8-0-mxfp4-gguf",
           "name": "NemoChonk Nano 95B A7B Preview \u2014 Q8_0/MXFP4 (192 GB, resident)",
           "family": "nemochonk-nano",
@@ -1690,6 +1708,24 @@
           "size_gb": 58.51083712,
           "recommended": false,
           "sha256": "e48b54426894d4eb86e13927a19609d6bfef94aacf197681c86a90a049e66d6b",
+          "server_defaults": {
+            "standalone_ctx": 1048576,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
+          "id": "ds4-nemochonk-nano-95b-a7b-preview-q8-0-tq2-tq2-5-block-gguf",
+          "name": "NemoChonk Nano 95B A7B Preview \u2014 Q8_0/TQ2/TQ2_5 block (192 GB, resident)",
+          "family": "nemochonk-nano",
+          "repo": "antirez/mistral-5-nano-gguf",
+          "revision": "cd71ee4a9abcc4473ca915fc5acc2e69f90ba2f7",
+          "filename": "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",
+          "artifact_role": "main",
+          "size_gb": 36.251665792,
+          "recommended": false,
+          "sha256": "f7a93bd187730be9dc06eb809030b7d6fa70901f02431083f95b95ebf1770101",
           "server_defaults": {
             "standalone_ctx": 1048576,
             "ssd_streaming": false,
@@ -1710,6 +1746,22 @@
           "sha256": "72090daaef7e4337a7a2800cb9cc5a4293feadac97215a7bae8746ee4bc474c9",
           "server_defaults": {
             "standalone_ctx": 262144,
+            "ssd_streaming": false
+          }
+        },
+        {
+          "id": "ds4-deepseek-v4-1-flash-1214-tq2-tq2-5-layer-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 TQ2/TQ2_5 layer (192 GB, resident)",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "antirez/deepseek-v4.1-flash-gguf",
+          "revision": "4eeb4ecb485cac2d94a0f489d0bb5c19e2ebe422",
+          "filename": "DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf",
+          "artifact_role": "main",
+          "size_gb": 365.713686528,
+          "recommended": false,
+          "sha256": "a8ce7e7d6ab056009e96484cee428f2c68c8d871e47a31b7bbba447aff1947b4",
+          "server_defaults": {
+            "standalone_ctx": 786432,
             "ssd_streaming": false
           }
         },

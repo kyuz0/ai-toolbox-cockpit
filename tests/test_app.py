@@ -1217,8 +1217,12 @@ class AppMountTests(IsolatedAsyncioTestCase):
         profiles = (
             ("flash", "NemoChonk-Flash-422B-A24B-Preview-Q8_0-Q2_K.gguf",
              "d02b239a38304650b5715ed3ec2246b874b60889", "786432"),
+            ("flash", "NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",
+             "f3639b3daa3608f55d69946f167ae776253a96f5", "1048576"),
             ("nano", "NemoChonk-Nano-95B-A7B-Preview-Q8_0-MXFP4.gguf",
              "f945e289c70ea361978573377000f3b740b55923", "1048576"),
+            ("nano", "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",
+             "cd71ee4a9abcc4473ca915fc5acc2e69f90ba2f7", "1048576"),
         )
         old = "GLM-5.3-Flash-Q4K-Base-Q2-Experts-L03-28.gguf"
         inventory = [{"name": name, "path": "/models/" + name}
@@ -1289,9 +1293,10 @@ class AppMountTests(IsolatedAsyncioTestCase):
         from ai_toolbox_cockpit.backends.ds4.server import Ds4ServerPanel
 
         main = "DeepSeek-V4.1-Flash-1214-IQ2_XXS-Q2_K-imatrix.gguf"
+        tq2 = "DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf"
         draft = "DeepSeek-V4.1-Flash-1214-DSpark-MXFP4.gguf"
         old = "DeepSeek-V4.1-Flash-1017-DSpark-MXFP4.gguf"
-        inventory = [{"name": name, "path": "/models/" + name} for name in ("DeepSeek-V4.1-Flash-1017-Q2.gguf", main, old)]
+        inventory = [{"name": name, "path": "/models/" + name} for name in ("DeepSeek-V4.1-Flash-1017-Q2.gguf", main, tq2, old)]
         with (
             patch("ai_toolbox_cockpit.app.load_active_platform", return_value="strix-halo"),
             patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed", return_value=None),
@@ -1304,14 +1309,24 @@ class AppMountTests(IsolatedAsyncioTestCase):
         ):
             app = AiToolboxCockpitApp()
             async with app.run_test(size=(200, 70)) as pilot:
+                for selector_id in ("#toolbox-backend-filter", "#server-backend-select", "#model-backend-select"):
+                    selector = app.query_one(selector_id, SearchableSelect)
+                    self.assertEqual([value for _, value in selector._options].count("ds4"), 1)
+                images = app.query_one("#ds4-image", SearchableSelect)
+                stable = app.toolbox_catalog.platform("strix-halo").defaults["ds4"]
+                labels = [label for label, value in images._options if value == stable]
+                self.assertEqual(len(labels), 1)
+                self.assertIn("docker.io/kyuz0/strix-halo-ds4-toolbox:rocm-10.0", labels[0])
+
                 downloads = app.query_one("#ds4-download-model", SearchableSelect)
                 manager = app.query_one("#model-panel-ds4")
                 for repo, filename, revision in (
                     ("antirez/deepseek-v4.1-flash-gguf", main, "d87feb39c0e0011be15f59f6c0b528b6f796f313"),
+                    ("antirez/deepseek-v4.1-flash-gguf", tq2, "4eeb4ecb485cac2d94a0f489d0bb5c19e2ebe422"),
                     ("kyuz0/deepseek-v4.1-flash-gguf", draft, "7f02dc007e11207c79cffd3d1be61b2277cacbe3"),
                 ):
                     key = repo + "::" + filename
-                    self.assertIn(key, [value for _, value in downloads._get_filtered()])
+                    self.assertEqual([value for _, value in downloads._get_filtered()].count(key), 1)
                     downloads.value = key
                     with patch.object(app, "push_screen"):
                         manager.download_pressed()
@@ -1341,6 +1356,20 @@ class AppMountTests(IsolatedAsyncioTestCase):
                              "DS4_ROCM_ENABLE_MXFP4_TILE4=1", "DS4_ROCM_MXFP4_DOWN_RGROUP=4"):
                     self.assertIn(flag, cmd)
                 self.assertNotIn("--dspark-confidence", cmd)
+                self.assertFalse(any(arg.startswith("--ssd") for arg in cmd))
+                panel.query_one("#ds4-model", SearchableSelect).value = "/models/" + tq2
+                await pilot.pause()
+                with patch.object(app, "push_screen"):
+                    panel.start_pressed()
+                cmd = panel._pending_command
+                self.assertEqual(cmd[cmd.index("-m") + 1], "/models/" + tq2)
+                self.assertEqual(cmd[cmd.index("--mtp-model") + 1], "/models/" + draft)
+                self.assertEqual(cmd[cmd.index("--ctx") + 1], "786432")
+                self.assertIn("--dspark", cmd)
+                self.assertIn("DS4_ENABLE_V41_DECODER_SWA_BOUNDED_REPLAY=1", cmd)
+                self.assertNotIn("--dspark-confidence", cmd)
+                for flag in ("DS4_ROCM_ENABLE_MXFP4_TILE4=1", "DS4_ROCM_MXFP4_DOWN_RGROUP=4"):
+                    self.assertIn(flag, cmd)
                 self.assertFalse(any(arg.startswith("--ssd") for arg in cmd))
                 panel.query_one("#ds4-context", Input).value = "2097152"
                 panel.query_one("#ds4-dspark-confidence", Input).value = "0.7"
