@@ -58,6 +58,7 @@ class GufoCatalogTests(unittest.TestCase):
                 "gufo-qwen4-35b-a3b-ud-q4-k-xl",
                 "gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
                 "gufo-deepseek-v41-flash-1017-ud-iq2xxs-dspark",
+                "gufo-nemochonk-nano-95b-ud-q4-k-xl",
             },
         )
         model = next(entry for entry in models.entries if entry["id"].endswith("-uncensored-q4mix"))
@@ -164,7 +165,7 @@ class GufoServerPanelTests(unittest.IsolatedAsyncioTestCase):
                     model.value,
                     "gufo-qwen38-flash-next-ud-q4-k-xl",
                 )
-                self.assertEqual(len(model._options), 11)
+                self.assertEqual(len(model._options), 12)
                 self.assertIn("gufo-deepseek-v41-flash-1214-ud-iq2xxs-dspark",
                               {value for _, value in model._options})
                 self.assertEqual(profile.value, "mtp")

@@ -611,7 +611,7 @@
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-gufo",
       "channel": "stable",
       "maturity": "stable",
-      "description": "Gufo ROCm 10.0 backend for Inkling 2 Mini, Qwen3.8, DeepSeek V4 Flash and NPU speech on Strix Halo",
+      "description": "Gufo ROCm 10.0 for Mistral 5 Nano, Inkling 2 Mini, Qwen3.8, Qwen4, DeepSeek V4 Flash and NPU speech",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
@@ -777,24 +777,6 @@
       "description": "TheRock nightly builds \u2014 bleeding edge, may contain bugs",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": true,
-      "features": {
-        "interactive": "supported",
-        "server": "supported",
-        "models": "supported"
-      }
-    },
-    {
-      "id": "strix-halo-llama-rocm-7-2-4-turboquant",
-      "backend": "llama_cpp",
-      "name": "llama-rocm-7.2.4-turboquant",
-      "container_name": "llama-rocm-7.2.4-turboquant",
-      "group": "Dev/Experimental Toolboxes",
-      "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-7.2.4-turboquant",
-      "channel": "experimental",
-      "maturity": "experimental",
-      "description": "Experimental Turbo Quant build (ROCm 7.2.4)",
-      "runtime_profile": "amd-rocm",
-      "supports_load_mode": false,
       "features": {
         "interactive": "supported",
         "server": "supported",
@@ -2093,6 +2075,23 @@
       }
     },
     {
+      "id": "intel-b70-xestrata",
+      "backend": "xestrata",
+      "name": "XeStrata B70",
+      "container_name": "b70-xestrata",
+      "group": "Official Toolboxes",
+      "image": "docker.io/kyuz0/intel-b70-ai-toolboxes:xestrata-sycl",
+      "channel": "experimental",
+      "maturity": "experimental",
+      "description": "Generate and edit images with Qwen-Image-2.1-Turbo on Intel Arc Pro B70.",
+      "runtime_profile": "intel-level-zero",
+      "features": {
+        "interactive": "supported",
+        "models": "experimental",
+        "server": "experimental"
+      }
+    },
+    {
       "id": "intel-b70-bline",
       "backend": "bline",
       "name": "B-Line B70",
@@ -2398,7 +2397,7 @@
       "image": "docker.io/kyuz0/amd-strix-halo-toolboxes:rocm-10.0-loom",
       "channel": "stable",
       "maturity": "stable",
-      "description": "Standalone Loom with Inkling 2 Mini Q4 XL and DSpark on Strix Halo",
+      "description": "Standalone Loom for Mistral 5 Nano, Qwen4 and Inkling 2 Mini on Strix Halo",
       "runtime_profile": "amd-rocm",
       "supports_load_mode": false,
       "features": {
@@ -2479,7 +2478,6 @@
         "strix-halo-llama-vulkan-radv",
         "strix-halo-llama-vulkan-radv-performance",
         "strix-halo-llama-therock-nightly",
-        "strix-halo-llama-rocm-7-2-4-turboquant",
         "strix-halo-llama-rocm-10-0-rocmfpx",
         "strix-halo-llama-vulkan-rocmfpx",
         "strix-halo-ds4-rocm-10-0",
@@ -2562,6 +2560,7 @@
         "intel-b70-vllm-upstream",
         "intel-b70-vllm-scaler",
         "intel-b70-bline",
+        "intel-b70-xestrata",
         "intel-b70-strata",
         "intel-b70-llama-sycl-flash-next",
         "intel-b70-trellis-xpu",
@@ -2571,6 +2570,7 @@
         "llama_cpp": "intel-b70-b70-llama-sycl",
         "vllm": "intel-b70-vllm-upstream",
         "bline": "intel-b70-bline",
+        "xestrata": "intel-b70-xestrata",
         "strata": "intel-b70-strata"
       }
     }

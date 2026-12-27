@@ -1046,6 +1046,93 @@
           ]
         },
         {
+          "id": "llama-ggml-org-qwen3-asr-1.7b-gguf",
+          "name": "Qwen3-ASR 1.7B \u00b7 Speech to text",
+          "repo": "ggml-org/Qwen3-ASR-1.7B-GGUF",
+          "revision": "3b2c29585c2180452ccb14d3b6b58127f352400d",
+          "description": "Includes Q8_0 weights and the required Q8_0 audio projector. Use llama.cpp SYCL on Intel B70.",
+          "recommended_pattern": "Qwen3-ASR-1.7B-Q8_0.gguf",
+          "match_filename_patterns": [
+            "Qwen3-ASR-1.7B-Q8_0.gguf"
+          ],
+          "server_mode": "transcription",
+          "audio_projector": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+          "alias": "qwen3-asr",
+          "port": 8091,
+          "server_defaults": {
+            "context_size": 4096,
+            "parallel_sequences": 1,
+            "flash_attention": false,
+            "load_mode": "mmap"
+          },
+          "speech_allocations": {
+            "intel-b70-b70-llama-sycl": {
+              "name": "Two B70s \u00b7 GPU audio encoder",
+              "note": "Encoder on GPU 0 and model on GPU 1. Each request has 4096 tokens.",
+              "server_defaults": {
+                "context_size": 8192,
+                "parallel_sequences": 2
+              },
+              "args": "--device SYCL1 --mmproj-device SYCL0"
+            }
+          },
+          "download_bundles": {
+            "Qwen3-ASR-1.7B-Q8_0.gguf": [
+              {
+                "path": "Qwen3-ASR-1.7B-Q8_0.gguf",
+                "size_bytes": 2165035232
+              },
+              {
+                "path": "mmproj-Qwen3-ASR-1.7B-Q8_0.gguf",
+                "size_bytes": 355709376
+              }
+            ]
+          }
+        },
+        {
+          "id": "llama-ggml-org-qwen3-tts-12hz-1.7b-base-gguf",
+          "name": "Qwen3-TTS 1.7B Base \u00b7 Text to speech",
+          "repo": "ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF",
+          "revision": "ca27d74bc954b73dadab5b71ca265d87fc861a7c",
+          "description": "Includes Q4_K_M weights and the required Q8_0 audio projector. Use llama.cpp SYCL on Intel B70.",
+          "recommended_pattern": "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf",
+          "match_filename_patterns": [
+            "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf"
+          ],
+          "server_mode": "speech",
+          "audio_projector": "mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf",
+          "alias": "qwen3-tts",
+          "port": 8092,
+          "server_defaults": {
+            "context_size": 2048,
+            "parallel_sequences": 1,
+            "flash_attention": false,
+            "load_mode": "mmap"
+          },
+          "speech_allocations": {
+            "intel-b70-b70-llama-sycl": {
+              "name": "Two B70s \u00b7 CPU audio decoder",
+              "note": "GPU split 45/55. Audio runs on CPU. Send plain text with lang it or en.",
+              "server_defaults": {
+                "ubatch_size": 128
+              },
+              "args": "--device SYCL0,SYCL1 -ts 45,55 --no-mmproj-offload"
+            }
+          },
+          "download_bundles": {
+            "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf": [
+              {
+                "path": "Qwen3-TTS-12Hz-1.7B-Base-Q4_K_M.gguf",
+                "size_bytes": 1035965280
+              },
+              {
+                "path": "mmproj-Qwen3-TTS-12Hz-1.7B-Base-Q8_0.gguf",
+                "size_bytes": 446422912
+              }
+            ]
+          }
+        },
+        {
           "id": "llama-ggml-org-embeddinggemma-2-gguf",
           "name": "EmbeddingGemma 2 \u2014 text / multimodal embeddings",
           "repo": "ggml-org/embeddinggemma-2-GGUF",
@@ -1593,6 +1680,24 @@
           }
         },
         {
+          "id": "ds4-nemochonk-flash-422b-a24b-preview-q8-0-tq2-tq2-5-layer-gguf",
+          "name": "NemoChonk Flash 422B A24B Preview \u2014 Q8_0/TQ2/TQ2_5 layer (192 GB, resident)",
+          "family": "nemochonk-flash",
+          "repo": "antirez/mistral-5-flash-gguf",
+          "revision": "f3639b3daa3608f55d69946f167ae776253a96f5",
+          "filename": "NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",
+          "artifact_role": "main",
+          "size_gb": 143.609595264,
+          "recommended": false,
+          "sha256": "95aef41ac83616e5e6bc51611539b3a4a114448b9f9ac4dbfef3e16db35a45c2",
+          "server_defaults": {
+            "standalone_ctx": 1048576,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
           "id": "ds4-nemochonk-nano-95b-a7b-preview-q8-0-mxfp4-gguf",
           "name": "NemoChonk Nano 95B A7B Preview \u2014 Q8_0/MXFP4 (192 GB, resident)",
           "family": "nemochonk-nano",
@@ -1603,6 +1708,24 @@
           "size_gb": 58.51083712,
           "recommended": false,
           "sha256": "e48b54426894d4eb86e13927a19609d6bfef94aacf197681c86a90a049e66d6b",
+          "server_defaults": {
+            "standalone_ctx": 1048576,
+            "ssd_streaming": false,
+            "mtp_enabled": true,
+            "rocm_mxfp4": false
+          }
+        },
+        {
+          "id": "ds4-nemochonk-nano-95b-a7b-preview-q8-0-tq2-tq2-5-block-gguf",
+          "name": "NemoChonk Nano 95B A7B Preview \u2014 Q8_0/TQ2/TQ2_5 block (192 GB, resident)",
+          "family": "nemochonk-nano",
+          "repo": "antirez/mistral-5-nano-gguf",
+          "revision": "cd71ee4a9abcc4473ca915fc5acc2e69f90ba2f7",
+          "filename": "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",
+          "artifact_role": "main",
+          "size_gb": 36.251665792,
+          "recommended": false,
+          "sha256": "f7a93bd187730be9dc06eb809030b7d6fa70901f02431083f95b95ebf1770101",
           "server_defaults": {
             "standalone_ctx": 1048576,
             "ssd_streaming": false,
@@ -1623,6 +1746,22 @@
           "sha256": "72090daaef7e4337a7a2800cb9cc5a4293feadac97215a7bae8746ee4bc474c9",
           "server_defaults": {
             "standalone_ctx": 262144,
+            "ssd_streaming": false
+          }
+        },
+        {
+          "id": "ds4-deepseek-v4-1-flash-1214-tq2-tq2-5-layer-gguf",
+          "name": "DeepSeek V4.1 Flash 1214 \u2014 TQ2/TQ2_5 layer (192 GB, resident)",
+          "family": "deepseek-v4.1-flash-1214",
+          "repo": "antirez/deepseek-v4.1-flash-gguf",
+          "revision": "4eeb4ecb485cac2d94a0f489d0bb5c19e2ebe422",
+          "filename": "DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf",
+          "artifact_role": "main",
+          "size_gb": 365.713686528,
+          "recommended": false,
+          "sha256": "a8ce7e7d6ab056009e96484cee428f2c68c8d871e47a31b7bbba447aff1947b4",
+          "server_defaults": {
+            "standalone_ctx": 786432,
             "ssd_streaming": false
           }
         },
@@ -6092,6 +6231,58 @@
             "sha256": "9a1ef7c40d0d702c7ed8c5f863f60abae64091387ba3fce0ad19ce9beeda3bf9"
           },
           "default_vision": true
+        },
+        {
+          "id": "gufo-nemochonk-nano-95b-ud-q4-k-xl",
+          "name": "Mistral 5 Nano (NemoChonk 95B-A7B) \u2014 UD-Q4_K_XL \u00b7 MTP \u00b7 Vision",
+          "family": "NemoChonk",
+          "quant": "UD-Q4_K_XL",
+          "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+          "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+          "directory": "loom/NemoChonk-Nano-511734af/parameter",
+          "model_path": "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+          "served_model_name": "NemoChonk-Nano-95B-A7B-Preview",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "tested_input_tokens": 1048320,
+          "files": [
+            {
+              "path": "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+              "size_bytes": 49524185280,
+              "sha256": "acaa1922b5c5ec587179a7781ae1d144a985b7929406e9a21c4d59dc0a594c8d"
+            },
+            {
+              "path": "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf",
+              "size_bytes": 3858659584,
+              "sha256": "c874ab8b2eac25887ac94889ef1bf966f91945e35f107f020d1f1b84b94ff5c4"
+            }
+          ],
+          "speculation": {
+            "mode": "mtp",
+            "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+            "directory": "loom/NemoChonk-Nano-511734af/parameter",
+            "path": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+            "size_bytes": 3530492736,
+            "sha256": "634a6f417421b99bc16e02e1844e55b352406de3adbbd84e4df6fbb536ba69ce"
+          },
+          "vision": {
+            "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+            "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+            "directory": "loom/NemoChonk-Nano-511734af/parameter",
+            "path": "mmproj-BF16.gguf",
+            "size_bytes": 3375479264,
+            "sha256": "6bbdcc3e5c69bc909d19fbd9f7eaaf35096018354398ec723198d932b0b1087b"
+          },
+          "default_vision": true,
+          "server_defaults": {
+            "max_tokens": -1
+          },
+          "sampling_defaults": {
+            "temperature": 1.0,
+            "top_p": 1.0,
+            "min_p": 0.005
+          }
         }
       ]
     },
@@ -6410,6 +6601,55 @@
               "placement": "auto",
               "gpu_memory_mib": 81920,
               "max_batched_tokens": null
+            }
+          ]
+        }
+      ]
+    },
+    "xestrata": {
+      "kind": "xestrata_image",
+      "storage": {
+        "config_key": "models_dir",
+        "default": "~/models/xestrata"
+      },
+      "models": [
+        {
+          "id": "qwen-image-2.1-turbo",
+          "name": "Qwen-Image-2.1-Turbo · Q8_0",
+          "sources": [
+            {
+              "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+              "revision": "5d1f9f759ea877ae556cda88dbec958b62ad3809",
+              "files": [
+                {
+                  "path": "qwen-image-2.1-turbo-Q8_0.gguf",
+                  "size_bytes": 7640860480
+                }
+              ]
+            },
+            {
+              "repo": "unsloth/Qwen-Image-2.1-FP8",
+              "revision": "bb21a8ba7f0371c19ad1f72c82a5e8fc10f39939",
+              "files": [
+                {
+                  "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+                  "size_bytes": 675508656
+                }
+              ]
+            },
+            {
+              "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+              "revision": "b93a7ee713758252c555be4210c00540df954dc2",
+              "files": [
+                {
+                  "path": "mmproj-F16.gguf",
+                  "size_bytes": 1159030336
+                },
+                {
+                  "path": "Qwen3-VL-8B-Instruct-Q8_0.gguf",
+                  "size_bytes": 8709520224
+                }
+              ]
             }
           ]
         }
@@ -9374,6 +9614,871 @@
                 "repo": "ciruai/Qwen4-35B-A3B-Ciru-MASTERCLASS",
                 "revision": "6afb5820bab98345ab5a0db69c84ff0c073388b3",
                 "path": "parameter/mmproj-Qwen4-35B-A3B-BF16.gguf"
+              }
+            }
+          ]
+        },
+        {
+          "id": "loom-nemochonk-nano-95b-ud-q4-k-xl",
+          "name": "Mistral 5 Nano (NemoChonk 95B-A7B) \u2014 UD-Q4_K_XL \u00b7 MTP \u00b7 Vision",
+          "directory": "loom/NemoChonk-Nano-511734af",
+          "package": "model.json",
+          "context_size": 1048576,
+          "published_context_size": 1048576,
+          "tested_input_tokens": 1048320,
+          "model_name": "NemoChonk-Nano-95B-A7B-Preview",
+          "preset": "chat-1m",
+          "rows": 4,
+          "speculation": "mtp",
+          "draft_tokens": 7,
+          "vision": true,
+          "pool_backing": "elastic",
+          "active_completion": true,
+          "files": [
+            {
+              "path": "config.json",
+              "size_bytes": 141,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "config.json"
+              }
+            },
+            {
+              "path": "info.json",
+              "size_bytes": 22693,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "info.json"
+              }
+            },
+            {
+              "path": "llm_config.json",
+              "size_bytes": 4312,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "llm_config.json"
+              }
+            },
+            {
+              "path": "model.json",
+              "size_bytes": 12565,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "model.json"
+              }
+            },
+            {
+              "path": "model.json.lock",
+              "size_bytes": 1360,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "model.json.lock"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_attn.loom",
+              "size_bytes": 264422,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_attn.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_idx.loom",
+              "size_bytes": 58109,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_idx.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_idx_dec_mq.loom",
+              "size_bytes": 46155,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_idx_dec_mq.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_idx_pf_v4.loom",
+              "size_bytes": 141769,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_idx_pf_v4.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_kv.loom",
+              "size_bytes": 14439,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_kv.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_topk_1wg_b128.loom",
+              "size_bytes": 195471,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_topk_1wg_b128.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_topk_1wg_noties.loom",
+              "size_bytes": 101721,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_topk_1wg_noties.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_dsa_topk_mwg.loom",
+              "size_bytes": 84519,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_dsa_topk_mwg.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_formats.loom",
+              "size_bytes": 68187,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_formats.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp.loom",
+              "size_bytes": 51916,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp_prefill.loom",
+              "size_bytes": 137749,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp_prefill.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp_prefill_f16.loom",
+              "size_bytes": 322933,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp_prefill_f16.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp_prefill_f16_verify.loom",
+              "size_bytes": 138297,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp_prefill_f16_verify.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp_spec.loom",
+              "size_bytes": 216848,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp_spec.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_gdp_spec_f16.loom",
+              "size_bytes": 61534,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_gdp_spec_f16.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_hc.loom",
+              "size_bytes": 13871,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_hc.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_hc_fused.loom",
+              "size_bytes": 292569,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_hc_fused.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_head_screen_q4.loom",
+              "size_bytes": 103579,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_head_screen_q4.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear.loom",
+              "size_bytes": 21100,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_fast.loom",
+              "size_bytes": 143935,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_fast.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_mt.loom",
+              "size_bytes": 25087,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_mt.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_t16.loom",
+              "size_bytes": 395766,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_t16.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_t8.loom",
+              "size_bytes": 257154,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_t8.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_t8de.loom",
+              "size_bytes": 91528,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_t8de.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_linear_wmma.loom",
+              "size_bytes": 1157012,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_linear_wmma.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_moe.loom",
+              "size_bytes": 12623,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_moe.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_moe_mxfp4_dec.loom",
+              "size_bytes": 92525,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_moe_mxfp4_dec.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_moe_mxfp4_dn_km.loom",
+              "size_bytes": 86063,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_moe_mxfp4_dn_km.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_moe_mxfp4_pf.loom",
+              "size_bytes": 852494,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_moe_mxfp4_pf.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_moe_route.loom",
+              "size_bytes": 17663,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_moe_route.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_adaptive.loom",
+              "size_bytes": 16404,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_adaptive.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_coupled_gumbel.loom",
+              "size_bytes": 39477,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_coupled_gumbel.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_head_q1s.loom",
+              "size_bytes": 109353,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_head_q1s.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_lookup.loom",
+              "size_bytes": 21113,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_lookup.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_ops.loom",
+              "size_bytes": 34267,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_ops.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_propose_fast.loom",
+              "size_bytes": 136618,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_propose_fast.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_tree.loom",
+              "size_bytes": 18173,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_tree.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_warm_fast.loom",
+              "size_bytes": 28120,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_warm_fast.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_warm_kvik.loom",
+              "size_bytes": 32830,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_warm_kvik.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_mtp_warm_kvik_pa.loom",
+              "size_bytes": 30617,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_mtp_warm_kvik_pa.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_packet.loom",
+              "size_bytes": 68732,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_packet.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_split_epoch.loom",
+              "size_bytes": 37508,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_split_epoch.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_verify_ops.loom",
+              "size_bytes": 31765,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_verify_ops.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_attn_prod.loom",
+              "size_bytes": 133110,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_attn_prod.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_gemm_bf16.loom",
+              "size_bytes": 403550,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_gemm_bf16.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_patch_wmma.loom",
+              "size_bytes": 17065,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_patch_wmma.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_qkv_hm_rope.loom",
+              "size_bytes": 48094,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_qkv_hm_rope.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_swiglu_dw.loom",
+              "size_bytes": 43988,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_swiglu_dw.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vis_trunk_bf16.loom",
+              "size_bytes": 14125,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vis_trunk_bf16.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vision.loom",
+              "size_bytes": 40404,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vision.loom"
+              }
+            },
+            {
+              "path": "program/kernel/nc_vision_attn_wmma.loom",
+              "size_bytes": 23076,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/kernel/nc_vision_attn_wmma.loom"
+              }
+            },
+            {
+              "path": "program/nc_chat.loom",
+              "size_bytes": 53520,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_chat.loom"
+              }
+            },
+            {
+              "path": "program/nc_chat_util.loom",
+              "size_bytes": 27479,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_chat_util.loom"
+              }
+            },
+            {
+              "path": "program/nc_chat_vision.loom",
+              "size_bytes": 20264,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_chat_vision.loom"
+              }
+            },
+            {
+              "path": "program/nc_epoch.loom",
+              "size_bytes": 1481387,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_epoch.loom"
+              }
+            },
+            {
+              "path": "program/nc_identity.loom",
+              "size_bytes": 350,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_identity.loom"
+              }
+            },
+            {
+              "path": "program/nc_media.loom",
+              "size_bytes": 7636,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_media.loom"
+              }
+            },
+            {
+              "path": "program/nc_mtp.loom",
+              "size_bytes": 51956,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_mtp.loom"
+              }
+            },
+            {
+              "path": "program/nc_num3.loom",
+              "size_bytes": 32001,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_num3.loom"
+              }
+            },
+            {
+              "path": "program/nc_prepare.loom",
+              "size_bytes": 55692,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_prepare.loom"
+              }
+            },
+            {
+              "path": "program/nc_verify.loom",
+              "size_bytes": 1284436,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_verify.loom"
+              }
+            },
+            {
+              "path": "program/nc_verify_dec_ssot.loom",
+              "size_bytes": 190852,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_verify_dec_ssot.loom"
+              }
+            },
+            {
+              "path": "program/nc_vision_control.loom",
+              "size_bytes": 9498,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_vision_control.loom"
+              }
+            },
+            {
+              "path": "program/nc_vision_encode.loom",
+              "size_bytes": 94368,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_vision_encode.loom"
+              }
+            },
+            {
+              "path": "program/nc_vision_prepare.loom",
+              "size_bytes": 3338,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_vision_prepare.loom"
+              }
+            },
+            {
+              "path": "program/nc_vision_stages.loom",
+              "size_bytes": 1620,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_vision_stages.loom"
+              }
+            },
+            {
+              "path": "program/nc_weights.loom",
+              "size_bytes": 5279,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/nc_weights.loom"
+              }
+            },
+            {
+              "path": "program/shared/kernel/sequence/qwen3_8/accept.loom",
+              "size_bytes": 14340,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/kernel/sequence/qwen3_8/accept.loom"
+              }
+            },
+            {
+              "path": "program/shared/kernel/sequence/qwen3_8/mtp_proposal.loom",
+              "size_bytes": 15495,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/kernel/sequence/qwen3_8/mtp_proposal.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/continuation.loom",
+              "size_bytes": 18706,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/sequence/qwen3_8/continuation.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/feedback.loom",
+              "size_bytes": 4797,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/sequence/qwen3_8/feedback.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/input.loom",
+              "size_bytes": 4241,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/sequence/qwen3_8/input.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/packet.loom",
+              "size_bytes": 10162,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/sequence/qwen3_8/packet.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/sequence/qwen3_8/span.loom",
+              "size_bytes": 11491,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/sequence/qwen3_8/span.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/random.loom",
+              "size_bytes": 3787,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/tensor/random.loom"
+              }
+            },
+            {
+              "path": "program/shared/motif/tensor/sampling.loom",
+              "size_bytes": 22267,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/motif/tensor/sampling.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/publication.h",
+              "size_bytes": 2329,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/publication.h"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/encode.loom",
+              "size_bytes": 31800,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/encode.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/epoch.loom",
+              "size_bytes": 9625,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/epoch.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/epoch_target.loom",
+              "size_bytes": 1345,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/epoch_target.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/media.loom",
+              "size_bytes": 14262,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/media.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/publish.cxx",
+              "size_bytes": 7215,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/publish.cxx"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/speculation.loom",
+              "size_bytes": 8933,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/speculation.loom"
+              }
+            },
+            {
+              "path": "program/shared/program/text/qwen3_8/storage.loom",
+              "size_bytes": 9863,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "program/shared/program/text/qwen3_8/storage.loom"
+              }
+            },
+            {
+              "path": "tokenizer.json",
+              "size_bytes": 16026886,
+              "source": {
+                "repo": "loom-fun/NemoChonk-Nano-95B-A7B-Preview-loom",
+                "revision": "511734afafb9d92a3eac6d004f02a11179a0d79b",
+                "path": "tokenizer.json"
+              }
+            },
+            {
+              "path": "parameter/UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf",
+              "size_bytes": 49524185280,
+              "source": {
+                "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+                "path": "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00001-of-00002.gguf"
+              }
+            },
+            {
+              "path": "parameter/UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf",
+              "size_bytes": 3858659584,
+              "source": {
+                "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+                "path": "UD-Q4_K_XL/NemoChonk-Nano-95B-A7B-Preview-UD-Q4_K_XL-00002-of-00002.gguf"
+              }
+            },
+            {
+              "path": "parameter/mmproj-BF16.gguf",
+              "size_bytes": 3375479264,
+              "source": {
+                "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+                "path": "mmproj-BF16.gguf"
+              }
+            },
+            {
+              "path": "parameter/mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf",
+              "size_bytes": 3530492736,
+              "source": {
+                "repo": "unsloth/NemoChonk-Nano-95B-A7B-Preview-GGUF",
+                "revision": "25d0e9572ce7fec24a70273d1b1e745f5f052290",
+                "path": "mtp-NemoChonk-Nano-95B-A7B-Preview-Q8_0.gguf"
               }
             }
           ]

@@ -28,7 +28,13 @@ def test_b70_flash_download_and_server_defaults():
                 app.query_one('#model-backend-select',SearchableSelect).value='llama_cpp'
                 await pilot.pause()
                 panel=app.query_one(LlamaCppModelPanel)
-                assert set(panel._download_sources)=={'unsloth/Qwen3.8-27B-GGUF','AtomicChat/Qwen3.8-Flash-Next-GGUF','dzannotti/Qwen3.8-Flash-Next-MTP-GGUF'}
+                assert set(panel._download_sources) == {
+                    'unsloth/Qwen3.8-27B-GGUF',
+                    'AtomicChat/Qwen3.8-Flash-Next-GGUF',
+                    'dzannotti/Qwen3.8-Flash-Next-MTP-GGUF',
+                    'ggml-org/Qwen3-ASR-1.7B-GGUF',
+                    'ggml-org/Qwen3-TTS-12Hz-1.7B-Base-GGUF',
+                }
                 repo='AtomicChat/Qwen3.8-Flash-Next-GGUF'
                 app.query_one('#llama-download-repo',SearchableSelect).value=repo
                 await pilot.pause()

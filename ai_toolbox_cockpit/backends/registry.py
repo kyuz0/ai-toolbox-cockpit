@@ -11,6 +11,8 @@ from .hipfire.models import HipfireModelPanel
 from .hipfire.server import HipfireServerPanel
 from .affinity.models import AffinityModelPanel
 from .affinity.server import AffinityServerPanel
+from .xestrata.models import XeStrataModelPanel
+from .xestrata.server import XeStrataServerPanel
 from .bline.models import BLineModelPanel
 from .bline.server import BLineServerPanel
 from .strata.models import StrataModelPanel
@@ -35,6 +37,7 @@ from .vllm.server import VllmServerPanel
 
 BACKENDS: dict[str, BackendDefinition] = {
     "strata": BackendDefinition("strata", "Strata", StrataServerPanel, StrataModelPanel),
+    "xestrata": BackendDefinition("xestrata", "XeStrata", XeStrataServerPanel, XeStrataModelPanel),
     "bline": BackendDefinition("bline", "B-Line", BLineServerPanel, BLineModelPanel),
     "llama_cpp": BackendDefinition("llama_cpp", "llama.cpp", LlamaCppServerPanel, LlamaCppModelPanel),
     "strix": BackendDefinition("strix", "Strix Halo Engine Lab", StrixServerPanel, StrixModelPanel),

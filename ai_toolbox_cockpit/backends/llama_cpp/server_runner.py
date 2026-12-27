@@ -21,11 +21,20 @@ def get_server_rdma_args(
         return []
     return container_rdma_args(engine, rdma_path)
 
-def build_server_cmd(engine: str, image: str, model_path: str, context_size: int, use_fa: bool, use_no_mmap: bool, custom_args: str, host: str = "localhost", port: str = "8080", ngl: int | None = None, hip_devices: str = "", platform_id: str = "", engine_args: list[str] = None, kv_cache_type: str = "", supports_load_mode: bool = False, api_key: str = "", vision_projector_path: str = "", draft_model_path: str = "", mtp_draft_model_path: str = "", batch_size: int | None = None, ubatch_size: int | None = None, parallel_sequences: int | None = None, load_mode: str = "", runtime_profile: str = "", engram_model_path: str = "", environment: dict[str, str] | None = None) -> list[str]:
+def build_server_cmd(engine: str, image: str, model_path: str, context_size: int, use_fa: bool, use_no_mmap: bool, custom_args: str, host: str = "localhost", port: str = "8080", ngl: int | None = None, hip_devices: str = "", platform_id: str = "", engine_args: list[str] = None, kv_cache_type: str = "", supports_load_mode: bool = False, api_key: str = "", vision_projector_path: str = "", draft_model_path: str = "", mtp_draft_model_path: str = "", batch_size: int | None = None, ubatch_size: int | None = None, parallel_sequences: int | None = None, load_mode: str = "", runtime_profile: str = "", engram_model_path: str = "", environment: dict[str, str] | None = None, speech_pair: bool = False) -> list[str]:
     from .model_manager import get_models_dir
     from .config import get_model_config
     config = get_model_config(model_path) or {}
     embedding = config.get("server_mode") == "embedding"
+    audio = config.get("audio_projector")
+    if audio:
+        if not vision_projector_path or Path(vision_projector_path).name != audio:
+            raise ValueError(f"Select the required audio projector: {audio}")
+        if draft_model_path or mtp_draft_model_path:
+            raise ValueError("Speech models do not support speculative decoding.")
+        managed = {"-mm", "--mmproj", "--no-mmproj", "-a", "--alias", "--embedding", "--embeddings", "--jinja"}
+        if any(arg.split("=", 1)[0] in managed for arg in shlex.split(custom_args)):
+            raise ValueError("Remove projector, alias, embedding and chat template overrides from Extra args.")
     if embedding:
         if type(context_size) is not int or context_size < 1:
             raise ValueError("Context must be a positive integer.")
@@ -108,7 +117,8 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
     engine_args = upgrade_groups_for_podman(engine, engine_args)
 
     cmd = [
-        engine, "run", "--rm", "-it", "--name", "llama-cockpit-server"
+        engine, "run", "--rm", "-it", "--name",
+        f"llama-{config['server_mode']}-cockpit-server" if audio else "llama-cockpit-server"
     ]
     cmd.extend(engine_args)
 
@@ -123,6 +133,8 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
         for key, value in sorted(environment.items()):
             cmd.extend(["-e", f"{key}={value}"])
     
+    if audio and speech_pair and runtime_profile == "intel-level-zero" and not hip_devices:
+        cmd.extend(["-e", "ONEAPI_DEVICE_SELECTOR=level_zero:0,1"])
     if hip_devices:
         if runtime_profile.startswith("vulkan") or "vulkan" in image.lower():
             cmd.extend(["-e", f"GGML_VK_VISIBLE_DEVICES={hip_devices}"])
@@ -157,10 +169,16 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
         image
     ])
     
+    if audio and runtime_profile == "intel-level-zero":
+        # Set up oneAPI as in the Intel speech launcher. Keep user arguments out of shell code.
+        cmd.extend(["bash", "-c", 'source /opt/intel/oneapi/setvars.sh >/dev/null; exec "$@"', "bash"])
+
     cmd.extend([
         "llama-server",
         "-m", inner_model_path,
     ])
+    if audio:
+        cmd.extend(["-a", config["alias"]])
     if inner_engram_path:
         cmd.extend(["--ple", inner_engram_path])
 
@@ -196,7 +214,7 @@ def build_server_cmd(engine: str, image: str, model_path: str, context_size: int
     if vision_projector_path:
         projector_file = Path(resolve_model_path(vision_projector_path)).resolve()
         if not projector_file.is_file():
-            raise ValueError("Vision projector must be an existing regular file.")
+            raise ValueError("Projector must be an existing regular file.")
         projector_config = config.get("vision_projector") or {}
         patterns = projector_config.get("patterns", ())
         if patterns and not any(fnmatchcase(name, pattern) for name in (Path(vision_projector_path).name, projector_file.name) for pattern in patterns):

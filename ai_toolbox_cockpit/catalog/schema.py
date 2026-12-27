@@ -4,7 +4,7 @@ from pathlib import PurePosixPath
 from typing import Any
 
 
-BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "bline", "strata", "affinity", "hipfire", "strix"})
+BACKEND_IDS = frozenset({"loom", "maya", "llama_cpp", "vllm", "comfyui", "ds4", "gufo", "halogen", "r9v", "radiance", "bline", "xestrata", "strata", "affinity", "hipfire", "strix"})
 FEATURE_STATES = frozenset({"supported", "experimental", "unavailable"})
 FEATURE_IDS = frozenset({"interactive", "models", "server"})
 CHANNELS = frozenset({"stable", "development", "experimental"})
@@ -18,6 +18,7 @@ MODEL_KINDS = {
     "hipfire": "hipfire_mq2r",
     "affinity": "affinity_native",
     "bline": "bline_pack",
+    "xestrata": "xestrata_image",
     "strata": "strata_native_pack",
     "radiance": "radiance_container",
     "r9v": "r9v_package",
@@ -111,6 +112,12 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
             Profile.from_entry(entry)
         except (KeyError, TypeError, ValueError) as error:
             raise CatalogError(f"{context}: {error}") from error
+    elif backend_id == "xestrata":
+        from ai_toolbox_cockpit.backends.xestrata.model_manager import Profile
+        try:
+            Profile.from_entry(entry)
+        except (KeyError, TypeError, ValueError) as error:
+            raise CatalogError(f"{context}: {error}") from error
     elif backend_id == "strata":
         from ai_toolbox_cockpit.backends.strata.model_manager import StrataModel
         try:
@@ -130,8 +137,31 @@ def _validate_model_entry(backend_id: str, entry: dict[str, Any], context: str) 
         if not isinstance(profiles, dict):
             raise CatalogError(f"{context}.inference_profiles must be an object")
         mode = entry.get("server_mode", "completion")
-        if mode not in {"completion", "embedding"}:
+        if mode not in {"completion", "embedding", "speech", "transcription"}:
             raise CatalogError(f"{context}.server_mode is unsupported")
+        if mode in {"speech", "transcription"}:
+            for field in ("revision", "alias", "recommended_pattern", "audio_projector"):
+                _required_string(entry, field, context)
+            for field in ("recommended_pattern", "audio_projector"):
+                filename = entry[field]
+                if not filename.endswith(".gguf") or any(c in filename for c in "/\\*?[]") or filename.startswith("-"):
+                    raise CatalogError(f"{context}.{field} must name one GGUF file")
+            if not entry["audio_projector"].startswith("mmproj-"):
+                raise CatalogError(f"{context}.audio_projector must name an audio projector")
+            if type(entry.get("port")) is not int or not 1 <= entry["port"] <= 65535:
+                raise CatalogError(f"{context}.port must be a valid server port")
+            target = entry["recommended_pattern"]
+            bundle = entry.get("download_bundles", {}).get(target, [])
+            if {item["path"] for item in bundle} != {target, entry["audio_projector"]}:
+                raise CatalogError(f"{context} needs weights and audio projector in the same bundle")
+            allocations = entry.get("speech_allocations", {})
+            if not isinstance(allocations, dict):
+                raise CatalogError(f"{context}.speech_allocations must be an object")
+            for allocation in allocations.values():
+                if not isinstance(allocation, dict) or not isinstance(allocation.get("server_defaults"), dict):
+                    raise CatalogError(f"{context} needs speech allocation defaults")
+                for field in ("name", "note", "args"):
+                    _required_string(allocation, field, context)
         if mode == "embedding" and entry.get("pooling") not in {"mean", "cls", "last"}:
             raise CatalogError(f"{context}.pooling must produce one embedding per input")
         server_defaults = entry.get("server_defaults", {})
