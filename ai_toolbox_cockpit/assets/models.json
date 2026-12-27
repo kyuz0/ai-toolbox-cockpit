@@ -6502,6 +6502,55 @@
         }
       ]
     },
+    "xestrata": {
+      "kind": "xestrata_image",
+      "storage": {
+        "config_key": "models_dir",
+        "default": "~/models/xestrata"
+      },
+      "models": [
+        {
+          "id": "qwen-image-2.1-turbo",
+          "name": "Qwen-Image-2.1-Turbo · Q8_0",
+          "sources": [
+            {
+              "repo": "unsloth/Qwen-Image-2.1-Turbo-GGUF",
+              "revision": "5d1f9f759ea877ae556cda88dbec958b62ad3809",
+              "files": [
+                {
+                  "path": "qwen-image-2.1-turbo-Q8_0.gguf",
+                  "size_bytes": 7640860480
+                }
+              ]
+            },
+            {
+              "repo": "unsloth/Qwen-Image-2.1-FP8",
+              "revision": "bb21a8ba7f0371c19ad1f72c82a5e8fc10f39939",
+              "files": [
+                {
+                  "path": "vae/qwen_image_2.1_vae_bf16.safetensors",
+                  "size_bytes": 675508656
+                }
+              ]
+            },
+            {
+              "repo": "unsloth/Qwen3-VL-8B-Instruct-GGUF",
+              "revision": "b93a7ee713758252c555be4210c00540df954dc2",
+              "files": [
+                {
+                  "path": "mmproj-F16.gguf",
+                  "size_bytes": 1159030336
+                },
+                {
+                  "path": "Qwen3-VL-8B-Instruct-Q8_0.gguf",
+                  "size_bytes": 8709520224
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     "bline": {
       "kind": "bline_pack",
       "storage": {

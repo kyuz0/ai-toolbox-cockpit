@@ -70,6 +70,10 @@ The [Strix Halo Engine Lab guide](https://github.com/kyuz0/amd-strix-halo-toolbo
 
 The [Intel B70 guide](docs/INTEL_B70.md) covers Qwen3.8 27B on one or two 32 GB cards and Flash Next on two cards. Cockpit provides named upstream vLLM, Intel Scaler, Trellis and Optimization Lab engines, the Vulkan/SYCL llama.cpp profiles, a patched Flash Next image, and Strata downloads/native preparation. Select the matching model and MTP configuration in Models and Server Mode.
 
+## Image generation on Intel B70
+
+[Install XeStrata and Qwen-Image-2.1-Turbo](docs/INTEL_B70.md#xestrata-image-generation-and-editing) for a local image generation and editing API.
+
 ## R9700 engines
 
 The current R9V channel uses ROCm 10 with a 67,840-token context, one sequence, MTP-2 and disk-backed PLE for a 64 GB host. Install it from Toolboxes, then Download / Repair the curated package and Prepare PLE in Models. The earlier R9V channel remains available with its existing context settings. Current qualification covers text serving.
