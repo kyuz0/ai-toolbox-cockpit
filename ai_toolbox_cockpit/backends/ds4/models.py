@@ -21,6 +21,7 @@ from ai_toolbox_cockpit.storage import (
 from ai_toolbox_cockpit.runtime.terminal import pause_after_failure
 from ai_toolbox_cockpit.widgets import ConfirmModal, HfTokenModal, SearchableSelect
 
+from .config import TQ2_PRIORITY, recommendation_priority
 from .model_manager import (
     get_download_cmd,
     get_models_dir,
@@ -35,6 +36,7 @@ class Ds4ModelPanel(BackendModelPanel):
 
     def __init__(self, catalog, **kwargs) -> None:
         super().__init__(catalog, **kwargs)
+        self._default_download = ""
         self._pending_repo = ""
         self._pending_filename = ""
         self._pending_revision = ""
@@ -43,10 +45,7 @@ class Ds4ModelPanel(BackendModelPanel):
         self._download_revisions: dict[str, str] = {}
 
     def compose(self) -> ComposeResult:
-        yield Static(
-            "DwarfStar (ds4) consumes exact curated GGUF artifacts. Downloads use the repository and filename declared in the catalog.",
-            classes="panel-copy",
-        )
+        yield Static("", id="ds4-download-guide", classes="panel-copy")
         with Vertical(classes="model-zone"):
             yield Label("Curated DwarfStar (ds4) artifacts", classes="zone-title")
             with Horizontal(classes="inline-row"):
@@ -64,7 +63,6 @@ class Ds4ModelPanel(BackendModelPanel):
             yield DataTable(id="ds4-local-models", cursor_type="row", zebra_stripes=True)
 
     def on_mount(self) -> None:
-        select = self.query_one("#ds4-download-model", SearchableSelect)
         entries = [entry for entry in self.catalog.entries if entry.get("filename")]
         self._download_sizes = {
             f"{entry.get('repo', self.catalog.config.get('default_repo', ''))}::{entry['filename']}":
@@ -77,22 +75,49 @@ class Ds4ModelPanel(BackendModelPanel):
             str(entry.get("revision", ""))
             for entry in entries
         }
-        select.set_options([
-            (
-                f"{entry.get('name', entry['filename'])} — {entry.get('size_gb', '?')} GB",
-                f"{entry.get('repo', self.catalog.config.get('default_repo', ''))}::{entry['filename']}",
-            )
-            for entry in entries
-        ])
-        recommended = next((entry for entry in entries if entry.get("recommended")), None)
-        if recommended:
-            select.value = (
-                f"{recommended.get('repo', self.catalog.config.get('default_repo', ''))}"
-                f"::{recommended['filename']}"
-            )
+        self.set_platform(self.app.active_platform_id)
         table = self.query_one("#ds4-local-models", DataTable)
         table.add_columns("Filename", "Path")
         self.refresh_local_models()
+
+    def set_platform(self, platform_id: str) -> None:
+        guide = self.query_one("#ds4-download-guide", Static)
+        if platform_id == "strix-halo":
+            guide.update(
+                "On 192 GB Strix Halo, prefer TQ2/TQ2_5 for DeepSeek 1214 and NemoChonk Flash or Nano. "
+                "In DwarfStar tests, TQ2 had lower perplexity and matched MXFP4 predictions more often "
+                "than older two-bit files. TQ2 can be slower. Older GGUFs still work. "
+                "For higher precision on Nano, choose MXFP4."
+            )
+        else:
+            guide.update(
+                "DwarfStar (ds4) consumes exact curated GGUF artifacts. "
+                "Downloads use the repository and filename declared in the catalog."
+            )
+        select = self.query_one("#ds4-download-model", SearchableSelect)
+        promoted = []
+        options = []
+        preferred = ""
+        for entry in self.catalog.entries:
+            priority = recommendation_priority(entry, platform_id)
+            key = f"{entry['repo']}::{entry['filename']}"
+            label = f"{entry['name']} — {entry['size_gb']} GB"
+            if priority == TQ2_PRIORITY:
+                name, _, quant = entry["name"].partition(" — ")
+                quant = quant.removesuffix(" (192 GB, resident)")
+                label = f"{quant} · {name} · Recommended · {entry['size_gb']:.1f} GB"
+                promoted.append((label, key))
+            else:
+                options.append((label, key))
+                if priority and not preferred:
+                    preferred = key
+        if promoted:
+            promoted.sort(key=lambda option: option[1])
+            preferred = promoted[0][1]
+        previous = select.value
+        select.set_options(promoted + options)
+        select.value = preferred if not previous or previous == self._default_download else previous
+        self._default_download = preferred
 
     def refresh_local_models(self) -> None:
         table = self.query_one("#ds4-local-models", DataTable)

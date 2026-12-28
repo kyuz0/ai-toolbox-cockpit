@@ -16,10 +16,13 @@ from ai_toolbox_cockpit.widgets import CockpitCheckbox, ConfirmModal, Searchable
 
 from .config import (
     DEEPSEEK_V41_FAMILIES,
+    TQ2_PRIORITY,
     get_artifact_role,
     get_model_artifact,
     get_model_server_defaults,
     is_tensor_parallel_cli_worker,
+    load_models,
+    recommendation_priority,
     resolve_server_binary,
 )
 from .model_manager import scan_local_models
@@ -34,6 +37,7 @@ class Ds4ServerPanel(BackendServerPanel):
         self.platform_id = ""
         self._current_model_path = ""
         self._current_role = ""
+        self._target_models: list[dict[str, str]] = []
         self._dspark_support_models: list[dict[str, str]] = []
         self._vision_encoders: list[dict[str, str]] = []
         self._pending_command: list[str] = []
@@ -205,9 +209,12 @@ class Ds4ServerPanel(BackendServerPanel):
         self.refresh_models()
 
     def set_platform(self, platform_id: str) -> None:
+        changed = platform_id != self.platform_id
         self.platform_id = platform_id
         if self.is_mounted:
             self.refresh_platform(platform_id)
+            if changed:
+                self._refresh_target_options()
 
     def refresh_platform(self, platform_id: str) -> None:
         toolboxes = [
@@ -229,6 +236,27 @@ class Ds4ServerPanel(BackendServerPanel):
         )
         select.value = default if default in {toolbox.id for toolbox in toolboxes} else (toolboxes[0].id if toolboxes else "")
 
+    def _refresh_target_options(self) -> None:
+        model_select = self.query_one("#ds4-model", SearchableSelect)
+        previous = model_select.value
+        priorities = {
+            entry["filename"]: recommendation_priority(entry, self.platform_id)
+            for entry in load_models()["models"]
+        }
+        target_models = sorted(
+            self._target_models,
+            key=lambda model: priorities.get(Path(model["path"]).name) != TQ2_PRIORITY,
+        )
+        model_select.set_options([(model["name"], model["path"]) for model in target_models])
+        if previous and any(model["path"] == previous for model in target_models):
+            model_select.value = previous
+        else:
+            preferred = next(
+                (model for model in target_models if priorities.get(Path(model["path"]).name)),
+                None,
+            )
+            model_select.value = (preferred or target_models[0])["path"] if target_models else ""
+
     def refresh_models(self) -> None:
         models = scan_local_models()
         self._dspark_support_models = [
@@ -247,22 +275,8 @@ class Ds4ServerPanel(BackendServerPanel):
             model["path"]
             for model in (*self._dspark_support_models, *self._vision_encoders, *mtp_models)
         }
-        target_models = [model for model in models if model["path"] not in auxiliary_paths]
-        model_select = self.query_one("#ds4-model", SearchableSelect)
-        previous = model_select.value
-        model_select.set_options([(model["name"], model["path"]) for model in target_models])
-        recommended = next(
-            (
-                model
-                for model in target_models
-                if get_model_artifact(model["path"]).get("recommended")
-            ),
-            None,
-        )
-        if previous and any(model["path"] == previous for model in target_models):
-            model_select.value = previous
-        else:
-            model_select.value = (recommended or target_models[0])["path"] if target_models else ""
+        self._target_models = [model for model in models if model["path"] not in auxiliary_paths]
+        self._refresh_target_options()
         dspark = self.query_one("#ds4-dspark-model", SearchableSelect)
         dspark.set_options([(model["name"], model["path"]) for model in self._dspark_support_models])
         dspark.value = self._dspark_support_models[0]["path"] if self._dspark_support_models else ""
