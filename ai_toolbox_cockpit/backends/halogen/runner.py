@@ -3,6 +3,7 @@
 import ipaddress
 from pathlib import Path
 
+from ai_toolbox_cockpit.runtime.interactive import _docker_host_group_ids
 from ai_toolbox_cockpit.runtime.toolboxes import upgrade_groups_for_podman
 
 from .model_manager import bundle_directory, fast_draft_download, get_bundle, get_server_defaults, incomplete_files
@@ -128,8 +129,11 @@ def build_server_cmd(
         environment["HALOGEN_VISION_TOWER"] = f"/models/{bundle['vision_tower']}"
     if bundle.get("served_model_name"):
         environment["HALOGEN_MODEL_ID"] = bundle["served_model_name"]
+    args = upgrade_groups_for_podman(engine, _validated_engine_args(engine_args))
+    if engine == "docker":
+        args = _docker_host_group_ids(args)
     command = [engine, "run", "--rm", "-it", "--name", CONTAINER_NAME,
-               *upgrade_groups_for_podman(engine, _validated_engine_args(engine_args)),
+               *args,
                "--network=none", "--cap-drop=NET_ADMIN", "--cap-drop=NET_RAW",
                "--security-opt", "no-new-privileges"]
     for item in files:
