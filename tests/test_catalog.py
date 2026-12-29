@@ -183,7 +183,7 @@ class CatalogTests(unittest.TestCase):
         recommended = [
             entry["filename"]
             for entry in entries.values()
-            if entry["family"].startswith("deepseek-v4") and entry.get("recommended")
+            if entry["family"] == "deepseek-v4-vision" and entry.get("recommended")
         ]
         self.assertEqual(
             recommended,
@@ -193,6 +193,19 @@ class CatalogTests(unittest.TestCase):
         defaults = load_model_catalog().backends["ds4"].config["families"]["deepseek-v4-vision"]
         self.assertTrue(defaults["dspark_enabled"])
         self.assertEqual(defaults["dspark_support_filename"], dspark_filename)
+
+    def test_ds4_prefers_tq2_for_1214_and_nemochonk_on_strix_halo(self) -> None:
+        from ai_toolbox_cockpit.backends.ds4.config import recommendation_priority
+
+        for family in ("deepseek-v4.1-flash-1214", "nemochonk-flash", "nemochonk-nano"):
+            entries = [entry for entry in load_model_catalog().backends["ds4"].entries
+                       if entry["family"] == family]
+            recommended = [entry for entry in entries if entry.get("recommended")]
+            self.assertEqual(len(recommended), 1)
+            self.assertIn("-TQ2-TQ2_5-", recommended[0]["filename"])
+            self.assertEqual(recommended[0]["artifact_role"], "main")
+            self.assertGreater(recommendation_priority(recommended[0], "strix-halo"), 0)
+            self.assertEqual(recommendation_priority(recommended[0], "gb10"), 0)
 
     def test_ds4_catalog_contains_supported_glm53_flash_artifacts(self) -> None:
         entries = {

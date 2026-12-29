@@ -510,6 +510,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
         inventory: list[dict[str, str]] = []
 
         with (
+            patch("ai_toolbox_cockpit.app.load_active_platform", return_value="strix-halo"),
             patch("ai_toolbox_cockpit.views.toolboxes.ToolboxesView.refresh_installed", return_value=None),
             patch("ai_toolbox_cockpit.app.AiToolboxCockpitApp.check_application_update", return_value=None),
             patch("ai_toolbox_cockpit.app.available_update", return_value=None),
@@ -526,10 +527,26 @@ class AppMountTests(IsolatedAsyncioTestCase):
             app = AiToolboxCockpitApp()
             async with app.run_test(size=(180, 45)):
                 panel = app.query_one("#model-panel-ds4")
+                menu = app.query_one("#ds4-download-model", SearchableSelect)
+                top = menu._get_filtered()[:3]
+                self.assertEqual(menu.value, top[0][1])
+                self.assertEqual([key.split("::")[1] for _, key in top], [
+                    "DeepSeek-V4.1-Flash-1214-TQ2-TQ2_5-layer.gguf",
+                    "NemoChonk-Flash-422B-A24B-Preview-Q8_0-TQ2-TQ2_5-layer.gguf",
+                    "NemoChonk-Nano-95B-A7B-Preview-Q8_0-TQ2-TQ2_5-block.gguf",
+                ])
+                self.assertTrue(all("Recommended" in label and "TQ2" in label[:12] for label, _ in top))
+                guide = panel.query_one("#ds4-download-guide", Static)
+                self.assertIn("lower perplexity", guide.render().plain)
+                self.assertIn("higher precision on Nano", guide.render().plain)
+                panel.set_platform("gb10")
+                self.assertNotIn("TQ2", guide.render().plain)
                 self.assertEqual(
-                    app.query_one("#ds4-download-model", SearchableSelect).value,
+                    menu.value,
                     "antirez/deepseek-v4-gguf::DeepSeek-V4-Flash-Vision-Exp-IQ2XXS-w2Q2K-AProjQ8-SExpQ8-OutQ8.gguf",
                 )
+                panel.set_platform("strix-halo")
+                self.assertEqual(menu.value, top[0][1])
                 panel._pending_repo = "example/model"
                 panel._pending_filename = "new-ds4-model.gguf"
                 inventory.append(
@@ -1254,6 +1271,9 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 await pilot.pause()
                 panel = app.query_one(Ds4ServerPanel)
                 model = panel.query_one("#ds4-model", SearchableSelect)
+                self.assertEqual(model.value, "/models/" + profiles[1][1])
+                self.assertEqual([v for _, v in model._get_filtered()[:2]],
+                                 ["/models/" + profiles[i][1] for i in (1, 3)])
                 mode = panel.query_one("#ds4-speculation", SearchableSelect)
                 context = panel.query_one("#ds4-context", Input)
                 panel.query_one("#ds4-mtp", SearchableSelect).value = "/models/mtp.gguf"
@@ -1282,6 +1302,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
                     with patch.object(app, "push_screen"):
                         panel.start_pressed()
                     cmd = panel._pending_command
+                    self.assertEqual(model.value, "/models/" + name)
                     self.assertNotIn("--mtp", cmd)
                     self.assertEqual(cmd[cmd.index("--ctx") + 1], "1200000")
                 model.value = "/models/" + old
@@ -1336,6 +1357,7 @@ class AppMountTests(IsolatedAsyncioTestCase):
                 app.query_one("#server-backend-select", SearchableSelect).value = "ds4"
                 await pilot.pause()
                 panel = app.query_one(Ds4ServerPanel)
+                self.assertEqual(panel.query_one("#ds4-model", SearchableSelect).value, "/models/" + tq2)
                 panel.query_one("#ds4-model", SearchableSelect).value = "/models/" + main
                 await pilot.pause()
                 enabled = panel.query_one("#ds4-dspark-enabled", Checkbox)

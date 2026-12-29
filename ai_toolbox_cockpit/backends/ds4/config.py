@@ -12,6 +12,7 @@ DEEPSEEK_V41_FAMILIES = frozenset({
 })
 TENSOR_PARALLEL_WORKER_BINARIES: dict[str, str] = {family: "ds4" for family in DEEPSEEK_V41_FAMILIES}
 DEFAULT_SERVER_BINARY = "ds4-server"
+TQ2_PRIORITY = 2
 
 
 def load_models() -> dict:
@@ -22,6 +23,15 @@ def load_models() -> dict:
         "default_server_defaults": dict(backend.config.get("default_server_defaults", {})),
         "models": [dict(entry) for entry in backend.entries],
     }
+
+
+def recommendation_priority(entry: dict, platform_id: str) -> int:
+    """Prefer the tested TQ2 files on Strix Halo only."""
+    if not entry.get("recommended"):
+        return 0
+    if "-TQ2-" in entry["filename"]:
+        return TQ2_PRIORITY if platform_id == "strix-halo" else 0
+    return 1
 
 
 def get_model_artifact(model_path: str) -> dict:
